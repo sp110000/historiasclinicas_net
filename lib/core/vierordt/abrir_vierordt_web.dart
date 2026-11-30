@@ -9,3 +9,9 @@ void abrirVierordt() {
   final url = Uri.base.resolve('vierordt/').toString();
   web.window.open(url, '_blank', 'noopener');
 }
+
+/// Abre [url] (una descarga o una página externa) en una pestaña nueva, sin
+/// darle acceso a esta (`noopener`).
+void abrirEnlace(String url) {
+  web.window.open(url, '_blank', 'noopener');
+}

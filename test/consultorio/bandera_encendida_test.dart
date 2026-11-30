@@ -38,6 +38,7 @@ void main() {
         '/medico',
         '/agenda',
         '/caja',
+        '/descargas',
         '/inventario',
         '/pacientes',
         '/procedimientos',
@@ -89,7 +90,7 @@ void main() {
         0,
       );
       // Inicio (rediseño R2), Agenda, Pacientes, Historia, Procedimientos,
-      // Caja, Inventario, Vierordt (herramientas, desde el 30/11/2026) y
+      // Caja, Inventario, Vierordt y Descargas (herramientas, desde el 30/11/2026) y
       // Ajustes (pregunta 51; Procedimientos, desde el 25/11/2026).
       expect(
         t
@@ -106,6 +107,7 @@ void main() {
           'Caja',
           'Inventario',
           'Vierordt',
+          'Descargas',
           'Ajustes',
         ],
       );

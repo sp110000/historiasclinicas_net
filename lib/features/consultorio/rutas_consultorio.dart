@@ -7,6 +7,7 @@ import '../../core/consultorio/documentos/plantillas.dart';
 import 'agenda/agenda_page.dart';
 import 'ajustes/ajustes_page.dart';
 import 'caja/caja_page.dart';
+import 'descargas/descargas_page.dart';
 import 'documentos/documento_clinico_page.dart';
 import 'estetica/editor_procedimiento_page.dart';
 import 'estetica/procedimientos_page.dart';
@@ -52,6 +53,10 @@ GoRouter crearRouterConsultorio({
           builder: (context, state) => const AgendaPage(),
         ),
         GoRoute(path: '/caja', builder: (context, state) => const CajaPage()),
+        GoRoute(
+          path: '/descargas',
+          builder: (context, state) => const DescargasPage(),
+        ),
         GoRoute(
           path: '/inventario',
           builder: (context, state) => const InventarioPage(),

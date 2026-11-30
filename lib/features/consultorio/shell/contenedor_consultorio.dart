@@ -115,6 +115,13 @@ const destinosConsultorio = [
     externo: true,
   ),
   DestinoConsultorio(
+    ruta: '/descargas',
+    etiqueta: 'Descargas',
+    icono: Icons.download_outlined,
+    iconoActivo: Icons.download,
+    requiereDesbloqueo: false,
+  ),
+  DestinoConsultorio(
     ruta: '/ajustes',
     etiqueta: 'Ajustes',
     icono: Icons.settings_outlined,
@@ -136,7 +143,8 @@ final _grupos = <int, String>{
 };
 
 /// Rutas que se muestran tal cual aunque el consultorio esté bloqueado.
-const _rutasLibres = {'/', '/receta', '/medico'};
+// Descargas no tiene datos del consultorio: se ve también bloqueado.
+const _rutasLibres = {'/', '/receta', '/medico', '/descargas'};
 
 /// Ancho desde el que la navegación es un riel lateral.
 const anchoRielConsultorio = 1100.0;
