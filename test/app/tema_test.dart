@@ -7,9 +7,9 @@ import 'package:historiasclinicas_net/core/widgets/campos.dart';
 
 void main() {
   // Un estilo sin familia sale con la fuente de respaldo del motor (Roboto),
-  // no con Inter: pasa si un tema de componente reemplaza el estilo en vez
+  // no con Instrument Sans: pasa si un tema de componente reemplaza el estilo en vez
   // de mezclarlo.
-  testWidgets('todos los textos del tema usan Inter', (t) async {
+  testWidgets('todos los textos del tema usan Instrument Sans', (t) async {
     await t.pumpWidget(
       MaterialApp(
         theme: temaClaro(),
@@ -59,7 +59,7 @@ void main() {
       'diálogo',
       'contenido',
     ]) {
-      expect(textos[texto], 'Inter', reason: texto);
+      expect(textos[texto], 'InstrumentSans', reason: texto);
     }
   });
 

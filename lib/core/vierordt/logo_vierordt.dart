@@ -26,7 +26,7 @@ class LogoVierordt extends StatelessWidget {
               'Ai',
               textScaler: TextScaler.noScaling,
               style: TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: 'InstrumentSans',
                 fontWeight: FontWeight.w700,
                 fontSize: lado,
                 height: 1,

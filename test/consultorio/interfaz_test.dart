@@ -113,7 +113,7 @@ void main() {
       t.element(find.text('Todavía no has respaldado el consultorio')),
     ).style;
     expect(estilo.decoration, isNot(TextDecoration.underline));
-    expect(estilo.fontFamily, 'Inter');
+    expect(estilo.fontFamily, 'InstrumentSans');
   });
 
   testWidgets('bloqueado: frase incorrecta muestra el error y la correcta '

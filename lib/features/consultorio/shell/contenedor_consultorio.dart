@@ -484,13 +484,13 @@ class _Riel extends StatelessWidget {
         // Con la fuente explícita: sin ella, la «á» de «Imágenes» pedía una
         // fuente de respaldo (Noto Sans Symbols) que el sitio no tiene.
         selectedLabelTextStyle: const TextStyle(
-          fontFamily: 'Inter',
+          fontFamily: 'InstrumentSans',
           color: ColoresMarca.primario,
           fontWeight: FontWeight.w600,
           fontSize: 12,
         ),
         unselectedLabelTextStyle: const TextStyle(
-          fontFamily: 'Inter',
+          fontFamily: 'InstrumentSans',
           color: ColoresMarca.textoSuave,
           fontSize: 12,
         ),

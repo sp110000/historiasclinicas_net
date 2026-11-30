@@ -1,43 +1,43 @@
 import 'package:flutter/material.dart';
 
-/// Dirección visual «Naranja cálido» (noviembre de 2026), con el naranja
-/// «Mandarina» desde el 26/11/2026: naranja de marca,
-/// neutros cálidos y color solo con significado: verde = todo bien,
-/// ámbar = atención, carmesí = peligro. Ver docs/REDISENO.md.
+/// Rediseño ERP (diciembre de 2026, design/erp/DISENO.md): naranja #FF6A13
+/// solo en la acción principal, neutros piedra (stone) y color solo con
+/// significado: verde = todo bien, ámbar = atención, rojo = solo alertas
+/// clínicas. Los nombres son los de siempre para no tocar cada pantalla.
 ///
 /// Los contrastes indicados son sobre blanco (WCAG AA pide 4,5:1 en texto).
 abstract final class ColoresMarca {
-  /// Naranja de marca «Mandarina» (#FF6A13), el del logo: acentos y barras
-  /// de avance. No se usa para texto ni para bordes de foco (2,9:1).
+  /// Naranja de marca (#FF6A13), el del logo: fondo de la acción principal
+  /// (con texto blanco), ítem activo y barras de avance. No para texto (2,9:1).
   static const marca = Color(0xFFFF6A13);
 
-  /// Naranja de botones, enlaces y foco: el de marca un poco más hondo para
-  /// que el texto blanco y el texto naranja se lean bien.
-  static const primario = Color(0xFFB8470A); // 5,3:1 · 4,8:1 sobre tinte
+  /// Texto y enlaces naranjas sobre blanco, y foco (brandText). Los BOTONES
+  /// principales usan [marca] con texto blanco (decisión de diseño).
+  static const primario = Color(0xFFC2410C); // brandText · 5,2:1
   static const secundario = primario; // ℞ y números de la receta
-  static const estadoOk = Color(0xFF1E6B3A); // «Completa», integridad · 6,5:1
-  static const estadoOkFondo = Color(0xFFE7F3EA);
-  static const aviso = Color(0xFF8A5A0B); // 5,9:1
-  static const error = Color(0xFF9B1C3A); // carmesí, lejos del naranja · 8:1
-  static const errorFondo = Color(0xFFFCE7EC);
-  static const fondo = Color(0xFFFAF6F3);
-  static const borde = Color(0xFFEADFD8);
-  static const bordeCampo = Color(0xFFD9C9BF);
-  static const separador = Color(0xFFF3ECE7); // bajo la cabecera de tarjeta
-  static const bloqueado = Color(0xFFF6F1ED);
-  static const deshabilitado = Color(0xFFEDE4DE);
-  static const textoDeshabilitado = Color(0xFF9C8E87);
-  static const interruptorApagado = Color(0xFFCFC3BB);
-  static const textoSuave = Color(0xFF6A5C55); // 6,4:1
-  static const tinta = Color(0xFF2B211D); // texto principal · 15,7:1
-  static const tintaSuave = Color(0xFF574A44); // etiquetas · 8,5:1
-  static const pista = Color(0xFF7A6B64); // textos de ayuda · 5,1:1
-  static const tinte = Color(0xFFFFF1E6); // selección y fondos tonales
-  static const tinteTexto = Color(0xFF9A3B07); // texto sobre tinte · 6,3:1
-  static const neutroFondo = Color(0xFFF4EEEA); // chips y avatares neutros
-  static const avisoFondo = Color(0xFFFFF6DD);
-  static const avisoBorde = Color(0xFFF3DC97);
-  static const avisoTexto = Color(0xFF5C3C06); // 9,3:1 sobre avisoFondo
+  static const estadoOk = Color(0xFF15803D); // success · 5,0:1
+  static const estadoOkFondo = Color(0xFFEDF7F0);
+  static const aviso = Color(0xFF92400E); // warning · 7,1:1
+  static const error = Color(0xFFB42318); // danger: solo alertas clínicas · 6,5:1
+  static const errorFondo = Color(0xFFFEF0EF);
+  static const fondo = Color(0xFFFFFFFF); // contenido sobre blanco
+  static const borde = Color(0xFFE7E5E4); // line
+  static const bordeCampo = Color(0xFFD6D3D1); // lineStrong
+  static const separador = Color(0xFFF5F5F4); // bajo la cabecera de tarjeta
+  static const bloqueado = Color(0xFFF5F5F4); // surface
+  static const deshabilitado = Color(0xFFE7E5E4);
+  static const textoDeshabilitado = Color(0xFFA8A29E);
+  static const interruptorApagado = Color(0xFFD6D3D1);
+  static const textoSuave = Color(0xFF57534E); // muted · 7,6:1
+  static const tinta = Color(0xFF1C1917); // ink · 17:1
+  static const tintaSuave = Color(0xFF44403C); // text2 · 10:1
+  static const pista = Color(0xFF78716C); // subtle · 4,8:1
+  static const tinte = Color(0xFFFFF1E8); // brandTint
+  static const tinteTexto = Color(0xFF9A3412); // brandTextStrong
+  static const neutroFondo = Color(0xFFF5F5F4); // surface
+  static const avisoFondo = Color(0xFFFEF6E4);
+  static const avisoBorde = Color(0xFFE9B872);
+  static const avisoTexto = Color(0xFF7C2D12); // sobre avisoFondo
 
   /// [c] mezclado sobre blanco: fondos de los recuadros de ícono y bordes
   /// suaves de los avisos.
@@ -45,19 +45,20 @@ abstract final class ColoresMarca {
       Color.alphaBlend(c.withValues(alpha: alfa), Colors.white);
 }
 
-/// Radios de esquina: redondeados y suaves; los botones son píldoras.
+/// Radios de esquina (DISENO.md §3): 10 en botones y campos, 12–14 en
+/// tarjetas, píldora solo en filtros y contadores.
 abstract final class RadiosMarca {
   /// Campos, avisos flotantes e índice.
-  static const control = BorderRadius.all(Radius.circular(12));
+  static const control = BorderRadius.all(Radius.circular(10));
 
   /// Menús y recuadros de ícono.
-  static const recuadro = BorderRadius.all(Radius.circular(14));
+  static const recuadro = BorderRadius.all(Radius.circular(12));
 
   /// Tarjetas y avisos.
-  static const tarjeta = BorderRadius.all(Radius.circular(20));
+  static const tarjeta = BorderRadius.all(Radius.circular(14));
 
   /// Diálogos.
-  static const dialogo = BorderRadius.all(Radius.circular(24));
+  static const dialogo = BorderRadius.all(Radius.circular(16));
 
   /// Píldoras.
   static const pildora = BorderRadius.all(Radius.circular(999));
@@ -99,7 +100,7 @@ ThemeData temaClaro() {
       );
   // Los estilos de los temas de componentes no heredan la familia del
   // TextTheme: sin [fuente] saldrían con la fuente de respaldo del motor.
-  const fuente = 'Inter';
+  const fuente = 'InstrumentSans';
   // La etiqueta va siempre sobre el borde y Flutter la dibuja al 75 %: con
   // 13 / 0,75 se ve a los 13 px del diseño.
   const etiqueta = TextStyle(
@@ -111,7 +112,7 @@ ThemeData temaClaro() {
   const botonTexto = TextStyle(
     fontFamily: fuente,
     fontSize: 14,
-    fontWeight: FontWeight.w600,
+    fontWeight: FontWeight.w500,
   );
 
   final base = ThemeData(
@@ -119,7 +120,7 @@ ThemeData temaClaro() {
     colorScheme: esquema,
     fontFamily: fuente,
   );
-  // Se mezcla (merge) sobre el TextTheme base para conservar Inter.
+  // Se mezcla (merge) sobre el TextTheme base para conservar la familia.
   final textos = base.textTheme.apply(
     bodyColor: ColoresMarca.tinta,
     displayColor: ColoresMarca.tinta,
@@ -197,9 +198,11 @@ ThemeData temaClaro() {
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        minimumSize: const Size(0, 44),
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        shape: const RoundedRectangleBorder(borderRadius: RadiosMarca.pildora),
+        backgroundColor: ColoresMarca.marca,
+        foregroundColor: Colors.white,
+        minimumSize: const Size(0, 40),
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        shape: const RoundedRectangleBorder(borderRadius: RadiosMarca.control),
         textStyle: botonTexto,
         disabledBackgroundColor: ColoresMarca.deshabilitado,
         disabledForegroundColor: ColoresMarca.textoDeshabilitado,
@@ -207,9 +210,9 @@ ThemeData temaClaro() {
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        minimumSize: const Size(0, 44),
-        padding: const EdgeInsets.symmetric(horizontal: 18),
-        shape: const RoundedRectangleBorder(borderRadius: RadiosMarca.pildora),
+        minimumSize: const Size(0, 40),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        shape: const RoundedRectangleBorder(borderRadius: RadiosMarca.control),
         foregroundColor: ColoresMarca.tinta,
         side: const BorderSide(color: ColoresMarca.bordeCampo),
         textStyle: botonTexto,
@@ -219,7 +222,7 @@ ThemeData temaClaro() {
       style: TextButton.styleFrom(
         minimumSize: const Size(0, 40),
         foregroundColor: ColoresMarca.primario,
-        shape: const RoundedRectangleBorder(borderRadius: RadiosMarca.pildora),
+        shape: const RoundedRectangleBorder(borderRadius: RadiosMarca.control),
         textStyle: botonTexto,
       ),
     ),

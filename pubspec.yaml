@@ -40,6 +40,17 @@ flutter:
     - assets/marca/logo.png
 
   fonts:
+    # Instrument Sans: letra del rediseño (design/erp/DISENO.md), empaquetada
+    # para funcionar sin conexión. Licencia: assets/fonts/OFL-InstrumentSans.txt.
+    - family: InstrumentSans
+      fonts:
+        - asset: assets/fonts/InstrumentSans_400Regular.ttf
+        - asset: assets/fonts/InstrumentSans_500Medium.ttf
+          weight: 500
+        - asset: assets/fonts/InstrumentSans_600SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/InstrumentSans_700Bold.ttf
+          weight: 700
     - family: Inter
       fonts:
         - asset: assets/fonts/Inter-Regular.ttf
