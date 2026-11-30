@@ -57,8 +57,8 @@ jobs:
 
       # Vierordt (IA local y sin conexión, github.com/sp110000/vierordt) en
       # /vierordt/, abierto por el botón del consultorio. Va DESPUÉS de
-      # construir_web.sh: así el service worker de este sitio no lo mete en su
-      # caché sin conexión. Si su compilación falla, el sitio se publica igual
+      # compilar este sitio (y de generar su service worker): así el service
+      # worker no lo mete en su caché sin conexión. Si su compilación falla, el sitio se publica igual
       # (sin /vierordt/): nunca bloquea historiasclinicas.net.
       # Se actualiza al publicar este sitio o al lanzar el workflow a mano.
       - uses: actions/checkout@v4
