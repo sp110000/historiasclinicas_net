@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/tema.dart';
+import '../../../core/vierordt/abrir_vierordt.dart';
 import '../../../core/widgets/marca.dart';
 import '../buscador/buscador.dart';
 import '../../historia/widgets/avisos.dart';
@@ -289,6 +290,22 @@ class _BotonCandado extends ConsumerWidget {
   }
 }
 
+/// Abre Vierordt, la IA local y sin conexión, en una pestaña nueva. Es una app
+/// aparte: no recibe nada del consultorio.
+class _BotonVierordt extends StatelessWidget {
+  const _BotonVierordt();
+
+  @override
+  Widget build(BuildContext context) {
+    if (!vierordtDisponible) return const SizedBox.shrink();
+    return const IconButton(
+      onPressed: abrirVierordt,
+      icon: Icon(Icons.auto_awesome_outlined),
+      tooltip: 'Vierordt · IA local (pestaña nueva)',
+    );
+  }
+}
+
 /// Enciende y apaga el modo presentación (pregunta 50). Solo con el
 /// consultorio abierto: al bloquear se apaga.
 class _BotonPresentacion extends ConsumerWidget {
@@ -474,7 +491,7 @@ class _Riel extends StatelessWidget {
           padding: EdgeInsets.only(bottom: 16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            children: [_BotonPresentacion(), _BotonCandado()],
+            children: [_BotonVierordt(), _BotonPresentacion(), _BotonCandado()],
           ),
         ),
         destinations: [
@@ -525,6 +542,7 @@ class _BarraCompacta extends StatelessWidget {
             icon: const Icon(Icons.search_rounded),
             tooltip: 'Buscar',
           ),
+          const _BotonVierordt(),
           const _BotonPresentacion(),
           const _BotonCandado(),
         ],
@@ -570,6 +588,18 @@ class _MenuLateral extends StatelessWidget {
             label: const Text('Buscar'),
           ),
         ),
+        if (vierordtDisponible)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: OutlinedButton.icon(
+              onPressed: () {
+                Navigator.pop(context);
+                abrirVierordt();
+              },
+              icon: const Icon(Icons.auto_awesome_outlined),
+              label: const Text('Vierordt · IA local'),
+            ),
+          ),
         for (final (i, d) in destinosConsultorio.indexed) ...[
           if (_grupos[i] case final g?)
             Padding(

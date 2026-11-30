@@ -55,6 +55,32 @@ jobs:
       - name: La publicación incluye el consultorio
         run: dart run tool/consultorio/verificar_compilacion.dart build/web --con-modulo
 
+      # Vierordt (IA local y sin conexión, github.com/sp110000/vierordt) en
+      # /vierordt/, abierto por el botón del consultorio. Va DESPUÉS de
+      # construir_web.sh: así el service worker de este sitio no lo mete en su
+      # caché sin conexión. Si su compilación falla, el sitio se publica igual
+      # (sin /vierordt/): nunca bloquea historiasclinicas.net.
+      # Se actualiza al publicar este sitio o al lanzar el workflow a mano.
+      - uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          repository: sp110000/vierordt
+          path: _vierordt
+          lfs: true # modelo de embeddings (búsqueda por significado en PDFs)
+
+      - name: Vierordt en /vierordt/
+        continue-on-error: true
+        working-directory: _vierordt
+        run: |
+          flutter pub get --enforce-lockfile
+          bash scripts/build_web.sh --base-href "${{ steps.pages.outputs.base_path }}/vierordt/"
+          rm -f build/web/_headers
+          mkdir -p build/web/catalog
+          cp catalog/models.json build/web/catalog/models.json
+          rm -rf "$GITHUB_WORKSPACE/build/web/vierordt"
+          cp -r build/web "$GITHUB_WORKSPACE/build/web/vierordt"
+          echo "Vierordt $(git rev-parse --short HEAD) publicado en /vierordt/"
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/web
