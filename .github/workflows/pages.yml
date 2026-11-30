@@ -77,6 +77,13 @@ jobs:
           rm -f build/web/_headers
           mkdir -p build/web/catalog
           cp catalog/models.json build/web/catalog/models.json
+          # Modelo de la búsqueda por significado (96 MB). Va en este sitio y no
+          # se descarga de GitHub desde el navegador porque esas descargas no
+          # llevan CORS. Si falla, Vierordt sigue funcionando sin ella.
+          mkdir -p build/web/embed
+          curl -fsSL -o build/web/embed/multilingual-e5-small-q5_0.gguf \
+            https://github.com/sp110000/vierordt/releases/download/modelos/multilingual-e5-small-q5_0.gguf \
+            || echo "::warning::sin modelo de embeddings para la web"
           rm -rf "$GITHUB_WORKSPACE/build/web/vierordt"
           cp -r build/web "$GITHUB_WORKSPACE/build/web/vierordt"
           echo "Vierordt $(git rev-parse --short HEAD) publicado en /vierordt/"
