@@ -33,19 +33,6 @@ class DescargasPage extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           _Plataforma(
-            icono: Icons.language,
-            titulo: 'Web',
-            subtitulo: 'En el navegador, sin instalar nada',
-            texto:
-                'Se abre en una pestaña nueva. La primera vez descarga el '
-                'modelo de IA (elige uno pequeño, como Qwen 2.5 0.5B) y después '
-                'funciona sin conexión.',
-            accion: 'Abrir Vierordt',
-            iconoAccion: Icons.open_in_new,
-            alPulsar: abrirVierordt,
-          ),
-          const SizedBox(height: 16),
-          _Plataforma(
             icono: Icons.android,
             titulo: 'Android',
             subtitulo: 'Teléfonos y tabletas de 64 bits · APK',
@@ -85,8 +72,8 @@ class DescargasPage extends StatelessWidget {
             titulo: 'macOS e iOS',
             subtitulo: 'Próximamente',
             texto:
-                'Todavía no hay instalador: mientras tanto, usa la versión web '
-                'desde Safari o Chrome.',
+                'Todavía no hay instalador: mientras tanto, usa Vierordt desde '
+                'el menú, en Safari o Chrome.',
           ),
           const SizedBox(height: 20),
           Center(
@@ -109,7 +96,6 @@ class _Plataforma extends StatelessWidget {
     required this.subtitulo,
     required this.texto,
     this.accion,
-    this.iconoAccion = Icons.download_outlined,
     this.alPulsar,
   });
 
@@ -118,7 +104,6 @@ class _Plataforma extends StatelessWidget {
   final String subtitulo;
   final String texto;
   final String? accion;
-  final IconData iconoAccion;
   final VoidCallback? alPulsar;
 
   @override
@@ -135,7 +120,7 @@ class _Plataforma extends StatelessWidget {
             const SizedBox(height: 12),
             FilledButton.icon(
               onPressed: alPulsar,
-              icon: Icon(iconoAccion),
+              icon: const Icon(Icons.download_outlined),
               label: Text(accion!),
             ),
           ],
