@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/tema.dart';
 import '../../../core/vierordt/abrir_vierordt.dart';
+import '../../../core/vierordt/logo_vierordt.dart';
 import '../../../core/widgets/marca.dart';
 import '../buscador/buscador.dart';
 import '../../historia/widgets/avisos.dart';
@@ -300,8 +301,8 @@ class _BotonVierordt extends StatelessWidget {
     if (!vierordtDisponible) return const SizedBox.shrink();
     return const IconButton(
       onPressed: abrirVierordt,
-      icon: Icon(Icons.auto_awesome_outlined),
-      tooltip: 'Vierordt · IA local (pestaña nueva)',
+      icon: LogoVierordt(),
+      tooltip: 'Vierordt',
     );
   }
 }
@@ -596,8 +597,8 @@ class _MenuLateral extends StatelessWidget {
                 Navigator.pop(context);
                 abrirVierordt();
               },
-              icon: const Icon(Icons.auto_awesome_outlined),
-              label: const Text('Vierordt · IA local'),
+              icon: const LogoVierordt(size: 18),
+              label: const Text('Vierordt'),
             ),
           ),
         for (final (i, d) in destinosConsultorio.indexed) ...[
