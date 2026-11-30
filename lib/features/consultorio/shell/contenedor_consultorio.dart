@@ -30,6 +30,7 @@ class DestinoConsultorio {
     required this.iconoActivo,
     this.requiereDesbloqueo = true,
     this.etiquetaRiel,
+    this.externo = false,
   });
 
   final String ruta;
@@ -42,6 +43,10 @@ class DestinoConsultorio {
 
   /// En el riel, si [etiqueta] no cabe (partida con guion).
   final String? etiquetaRiel;
+
+  /// No es una pantalla del consultorio: elegirlo abre otra app en una
+  /// pestaña nueva (Vierordt) y nunca queda seleccionado.
+  final bool externo;
 }
 
 /// Destinos del consultorio (pregunta 51); Imágenes (ecografías) y
@@ -98,6 +103,17 @@ const destinosConsultorio = [
     icono: Icons.inventory_2_outlined,
     iconoActivo: Icons.inventory_2,
   ),
+  // Herramientas: Vierordt (IA local, otra app) se abre en una pestaña nueva.
+  // Ruta sin «/» inicial: nunca coincide con la ubicación, así que nunca
+  // queda marcado como la pantalla actual.
+  DestinoConsultorio(
+    ruta: 'vierordt/',
+    etiqueta: 'Vierordt',
+    icono: Icons.auto_awesome_outlined,
+    iconoActivo: Icons.auto_awesome,
+    requiereDesbloqueo: false,
+    externo: true,
+  ),
   DestinoConsultorio(
     ruta: '/ajustes',
     etiqueta: 'Ajustes',
@@ -113,6 +129,8 @@ final _grupos = <int, String>{
       i: 'CONSULTA'
     else if (d.ruta == '/caja')
       i: 'CONSULTORIO'
+    else if (d.externo)
+      i: 'HERRAMIENTAS'
     else if (d.ruta == '/ajustes')
       i: 'AJUSTES',
 };
@@ -204,7 +222,14 @@ class _ContenedorConsultorioState extends ConsumerState<ContenedorConsultorio> {
     );
     final ancho = MediaQuery.sizeOf(context).width;
 
-    void ir(int i) => context.go(destinosConsultorio[i].ruta);
+    void ir(int i) {
+      final d = destinosConsultorio[i];
+      if (d.externo) {
+        abrirVierordt();
+      } else {
+        context.go(d.ruta);
+      }
+    }
 
     final Widget pantalla;
     if (ancho >= anchoRielConsultorio) {
@@ -287,22 +312,6 @@ class _BotonCandado extends ConsumerWidget {
       onPressed: () => ref.read(consultorioProvider.notifier).bloquear(),
       icon: const Icon(Icons.lock_open_outlined),
       tooltip: 'Bloquear el consultorio',
-    );
-  }
-}
-
-/// Abre Vierordt, la IA local y sin conexión, en una pestaña nueva. Es una app
-/// aparte: no recibe nada del consultorio.
-class _BotonVierordt extends StatelessWidget {
-  const _BotonVierordt();
-
-  @override
-  Widget build(BuildContext context) {
-    if (!vierordtDisponible) return const SizedBox.shrink();
-    return const IconButton(
-      onPressed: abrirVierordt,
-      icon: LogoVierordt(),
-      tooltip: 'Vierordt',
     );
   }
 }
@@ -492,14 +501,16 @@ class _Riel extends StatelessWidget {
           padding: EdgeInsets.only(bottom: 16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            children: [_BotonVierordt(), _BotonPresentacion(), _BotonCandado()],
+            children: [_BotonPresentacion(), _BotonCandado()],
           ),
         ),
         destinations: [
           for (final d in destinosConsultorio)
             NavigationRailDestination(
-              icon: Icon(d.icono),
-              selectedIcon: Icon(d.iconoActivo),
+              icon: d.externo ? const LogoVierordt() : Icon(d.icono),
+              selectedIcon: d.externo
+                  ? const LogoVierordt()
+                  : Icon(d.iconoActivo),
               // «Procedimientos» no cabe en el riel: va partido con guion,
               // del mismo tamaño que las demás; el lector dice la palabra.
               label: Semantics(
@@ -543,7 +554,6 @@ class _BarraCompacta extends StatelessWidget {
             icon: const Icon(Icons.search_rounded),
             tooltip: 'Buscar',
           ),
-          const _BotonVierordt(),
           const _BotonPresentacion(),
           const _BotonCandado(),
         ],
@@ -589,18 +599,6 @@ class _MenuLateral extends StatelessWidget {
             label: const Text('Buscar'),
           ),
         ),
-        if (vierordtDisponible)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: OutlinedButton.icon(
-              onPressed: () {
-                Navigator.pop(context);
-                abrirVierordt();
-              },
-              icon: const LogoVierordt(size: 18),
-              label: const Text('Vierordt'),
-            ),
-          ),
         for (final (i, d) in destinosConsultorio.indexed) ...[
           if (_grupos[i] case final g?)
             Padding(
@@ -608,8 +606,10 @@ class _MenuLateral extends StatelessWidget {
               child: Text(g, style: EstilosMarca.rotulo),
             ),
           NavigationDrawerDestination(
-            icon: Icon(d.icono),
-            selectedIcon: Icon(d.iconoActivo, color: ColoresMarca.primario),
+            icon: d.externo ? const LogoVierordt() : Icon(d.icono),
+            selectedIcon: d.externo
+                ? const LogoVierordt()
+                : Icon(d.iconoActivo, color: ColoresMarca.primario),
             label: Text(d.etiqueta),
           ),
         ],

@@ -26,7 +26,8 @@ typedef _Eleccion = ({_Accion accion, String valor});
 /// Pantallas a las que se puede ir desde el buscador.
 final _pantallas = <({String etiqueta, String ruta, IconData icono})>[
   for (final d in destinosConsultorio)
-    (etiqueta: d.etiqueta, ruta: d.ruta, icono: d.icono),
+    // Vierordt es otra app (pestaña nueva), no una pantalla a la que ir.
+    if (!d.externo) (etiqueta: d.etiqueta, ruta: d.ruta, icono: d.icono),
   (etiqueta: 'Receta', ruta: '/receta', icono: Icons.medication_outlined),
   (etiqueta: 'Datos del médico', ruta: '/medico', icono: Icons.badge_outlined),
 ];

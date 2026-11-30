@@ -89,8 +89,8 @@ void main() {
         0,
       );
       // Inicio (rediseño R2), Agenda, Pacientes, Historia, Procedimientos,
-      // Caja, Inventario y Ajustes (pregunta 51; Procedimientos, desde el
-      // 25/11/2026).
+      // Caja, Inventario, Vierordt (herramientas, desde el 30/11/2026) y
+      // Ajustes (pregunta 51; Procedimientos, desde el 25/11/2026).
       expect(
         t
             .widget<NavigationRail>(find.byType(NavigationRail))
@@ -105,6 +105,7 @@ void main() {
           'Procedimientos',
           'Caja',
           'Inventario',
+          'Vierordt',
           'Ajustes',
         ],
       );
