@@ -88,7 +88,16 @@ jobs:
           cp -r build/web "$GITHUB_WORKSPACE/build/web/vierordt"
           # Pestaña con el icono de historiasclinicas.net (no el oso): dentro
           # del sitio, /vierordt se reconoce como parte de él.
-          cp "$GITHUB_WORKSPACE/web/icons/logo-hc-48.png" "$GITHUB_WORKSPACE/build/web/vierordt/favicon.png"
+          # Todos los tamaños: Firefox (sobre todo en tablet) elige el icono MÁS
+          # GRANDE que declara la página (apple-touch-icon, manifest), no el
+          # favicon de 48 px, y seguía mostrando otro logo.
+          V="$GITHUB_WORKSPACE/build/web/vierordt"; I="$GITHUB_WORKSPACE/web/icons"
+          cp "$I/logo-hc-48.png" "$V/favicon.png"
+          cp "$I/logo-hc-192.png" "$V/icons/Icon-192.png"
+          cp "$I/logo-hc-512.png" "$V/icons/Icon-512.png"
+          cp "$I/logo-hc-maskable-192.png" "$V/icons/Icon-maskable-192.png"
+          cp "$I/logo-hc-maskable-512.png" "$V/icons/Icon-maskable-512.png"
+          sed -i 's|icons/Icon-192.png">|icons/Icon-192.png?v=2">|; s|manifest.json">|manifest.json?v=2">|' "$V/index.html"
           echo "Vierordt $(git rev-parse --short HEAD) publicado en /vierordt/"
 
       - uses: actions/upload-pages-artifact@v3
