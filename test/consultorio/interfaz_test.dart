@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:historiasclinicas_net/features/consultorio/shell/contenedor_consultorio.dart';
 import 'package:historiasclinicas_net/app/tema.dart';
 import 'package:historiasclinicas_net/core/consultorio/seguridad/llavero.dart';
 import 'package:historiasclinicas_net/core/storage/preferencias.dart';
@@ -166,7 +167,7 @@ void main() {
     await _montar(t, banco: banco, ruta: '/', tamano: const Size(1920, 1200));
     expect(find.text('HISTORIA NUEVA'), findsOneWidget);
     expect(find.text('El consultorio está bloqueado'), findsNothing);
-    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(find.byType(MenuEscritorio), findsOneWidget);
   });
 
   testWidgets('el riel es accesible también sobre las pantallas con su '
@@ -226,7 +227,7 @@ void main() {
     final banco = BancoConsultorio();
     await banco.servicio.crear(fraseDePrueba);
     await _montar(t, banco: banco, ruta: '/', tamano: const Size(390, 844));
-    expect(find.byType(NavigationRail), findsNothing);
+    expect(find.byType(MenuEscritorio), findsNothing);
     await t.tap(find.byTooltip('Menú del consultorio'));
     await t.pumpAndSettle();
     expect(find.text('Ajustes'), findsOneWidget);

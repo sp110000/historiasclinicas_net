@@ -6,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:historiasclinicas_net/features/consultorio/shell/contenedor_consultorio.dart';
 import 'package:historiasclinicas_net/app/tema.dart';
 import 'package:historiasclinicas_net/core/archivos/archivos.dart';
 import 'package:historiasclinicas_net/core/consultorio/modelos/ficha_paciente.dart';
@@ -423,20 +424,20 @@ void main() {
   ) async {
     final b = await _consultorioConPacientes();
     await _montar(t, banco: b);
-    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(find.byType(MenuEscritorio), findsOneWidget);
     await t.enterText(find.byType(TextField).first, 'pena');
     await t.pumpAndSettle();
     expect(find.text('1 paciente'), findsOneWidget);
 
     t.view.physicalSize = const Size(700, 900);
     await t.pumpAndSettle();
-    expect(find.byType(NavigationRail), findsNothing);
+    expect(find.byType(MenuEscritorio), findsNothing);
     expect(find.text('1 paciente'), findsOneWidget, reason: 'misma pantalla');
     expect(find.widgetWithText(TextField, 'pena'), findsOneWidget);
 
     t.view.physicalSize = const Size(1440, 1000);
     await t.pumpAndSettle();
-    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(find.byType(MenuEscritorio), findsOneWidget);
     expect(find.text('1 paciente'), findsOneWidget);
     expect(t.takeException(), isNull);
     await _terminar(t);

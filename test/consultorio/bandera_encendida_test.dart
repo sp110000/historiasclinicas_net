@@ -83,34 +83,25 @@ void main() {
       );
       await t.pumpAndSettle();
       expect(find.byType(ContenedorConsultorio), findsOneWidget);
-      expect(find.byType(NavigationRail), findsOneWidget);
+      expect(find.byType(MenuEscritorio), findsOneWidget);
       // El Inicio es el primero del riel y el que abre.
-      expect(
-        t.widget<NavigationRail>(find.byType(NavigationRail)).selectedIndex,
-        0,
-      );
+      expect(t.widget<MenuEscritorio>(find.byType(MenuEscritorio)).indice, 0);
       // Inicio (rediseño R2), Agenda, Pacientes, Historia, Procedimientos,
       // Caja, Inventario, Vierordt y Descargas (herramientas, desde el 30/11/2026) y
       // Ajustes (pregunta 51; Procedimientos, desde el 25/11/2026).
-      expect(
-        t
-            .widget<NavigationRail>(find.byType(NavigationRail))
-            .destinations
-            .map((d) => (d.label as Semantics).properties.label),
-        [
-          'Inicio',
-          'Agenda',
-          'Pacientes',
-          'Historia',
-          'Imágenes',
-          'Procedimientos',
-          'Caja',
-          'Inventario',
-          'Vierordt',
-          'Descargas',
-          'Ajustes',
-        ],
-      );
+      expect(t.widget<MenuEscritorio>(find.byType(MenuEscritorio)).etiquetas, [
+        'Inicio',
+        'Agenda',
+        'Pacientes',
+        'Historia',
+        'Imágenes',
+        'Procedimientos',
+        'Caja',
+        'Inventario',
+        'Vierordt',
+        'Descargas',
+        'Ajustes',
+      ]);
       await t.tap(find.text('Ajustes'));
       await t.pumpAndSettle();
       expect(find.text('Crea tu frase de acceso'), findsOneWidget);

@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:historiasclinicas_net/features/consultorio/shell/contenedor_consultorio.dart';
 import 'package:historiasclinicas_net/app/tema.dart';
 import 'package:historiasclinicas_net/core/archivos/archivo.dart';
 import 'package:historiasclinicas_net/core/consultorio/imagenes/estudio_imagen.dart';
@@ -118,11 +119,8 @@ void main() {
     (t) async {
       final (b, id) = await _conPaciente();
       final router = await _montar(t, b);
-      final riel = t.widget<NavigationRail>(find.byType(NavigationRail));
-      expect(
-        riel.destinations.map((d) => (d.label as Semantics).properties.label),
-        contains('Imágenes'),
-      );
+      final riel = t.widget<MenuEscritorio>(find.byType(MenuEscritorio));
+      expect(riel.etiquetas, contains('Imágenes'));
       expect(find.text('Todavía no hay estudios'), findsOneWidget);
 
       // Nuevo estudio: paciente y tipo.

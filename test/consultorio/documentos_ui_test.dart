@@ -166,7 +166,14 @@ void main() {
 
   testWidgets('ficha: firmar la autorización, verla y revocarla', (t) async {
     final (b, id) = await _conPaciente();
-    await _montar(t, banco: b, ruta: '/pacientes/$id');
+    // Alto de sobra: con el menú lateral de 248 px la ficha es más angosta y
+    // la línea de autorización queda más abajo.
+    await _montar(
+      t,
+      banco: b,
+      ruta: '/pacientes/$id',
+      tamano: const Size(1440, 1600),
+    );
     expect(
       find.text('Sin autorización de tratamiento de datos'),
       findsOneWidget,

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:historiasclinicas_net/features/consultorio/shell/contenedor_consultorio.dart';
 import 'package:historiasclinicas_net/app/tema.dart';
 import 'package:historiasclinicas_net/core/consultorio/agenda/cita.dart';
 import 'package:historiasclinicas_net/core/consultorio/modelos/registro_historia.dart';
@@ -176,8 +177,8 @@ void main() {
     (t) async {
       final (b, _) = await _conPaciente();
       await _montar(t, b);
-      final riel = t.widget<NavigationRail>(find.byType(NavigationRail));
-      expect(riel.selectedIndex, 0);
+      final riel = t.widget<MenuEscritorio>(find.byType(MenuEscritorio));
+      expect(riel.indice, 0);
       expect(find.byTooltip('Buscar (Ctrl + K)'), findsOneWidget);
       expect(find.byTooltip('Nueva consulta'), findsNothing);
     },

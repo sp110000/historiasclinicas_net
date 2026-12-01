@@ -38,6 +38,7 @@ flutter:
     - assets/ihce/catalogos_guia.json
     - assets/ihce/fhir.schema.json
     - assets/marca/logo.png
+    - assets/vierordt/icono.png
 
   fonts:
     # Instrument Sans: letra del rediseño (design/erp/DISENO.md), empaquetada

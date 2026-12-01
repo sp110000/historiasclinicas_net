@@ -125,7 +125,7 @@ void main() {
       final app = await _montarApp(t, tamano);
       expect(find.byType(HistoriaPage), findsOneWidget);
       expect(find.byType(ContenedorConsultorio), findsNothing);
-      expect(find.byType(NavigationRail), findsNothing);
+      expect(find.byType(MenuEscritorio), findsNothing);
       expect(find.byTooltip('Menú del consultorio'), findsNothing);
 
       await t.tap(find.byTooltip('Más opciones'));

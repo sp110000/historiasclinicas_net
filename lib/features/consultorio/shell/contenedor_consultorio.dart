@@ -133,13 +133,11 @@ const destinosConsultorio = [
 final _grupos = <int, String>{
   for (final (i, d) in destinosConsultorio.indexed)
     if (d.ruta == '/agenda')
-      i: 'CONSULTA'
+      i: 'Consulta'
     else if (d.ruta == '/caja')
-      i: 'CONSULTORIO'
+      i: 'Consultorio'
     else if (d.externo)
-      i: 'HERRAMIENTAS'
-    else if (d.ruta == '/ajustes')
-      i: 'AJUSTES',
+      i: 'Herramientas',
 };
 
 /// Rutas que se muestran tal cual aunque el consultorio esté bloqueado.
@@ -149,7 +147,8 @@ const _rutasLibres = {'/', '/receta', '/medico', '/descargas'};
 /// Ancho desde el que la navegación es un riel lateral.
 const anchoRielConsultorio = 1100.0;
 
-const _anchoRiel = 80.0;
+/// Ancho del menú lateral de escritorio (design/erp/DISENO.md §4).
+const _anchoRiel = 248.0;
 
 /// Contenedor de todas las pantallas con la bandera encendida: navegación
 /// del consultorio (riel en escritorio, menú lateral en pantallas
@@ -250,7 +249,7 @@ class _ContenedorConsultorioState extends ConsumerState<ContenedorConsultorio> {
         color: ColoresMarca.fondo,
         child: Row(
           children: [
-            _Riel(indice: _indice, alElegir: ir, alBuscar: _buscar),
+            MenuEscritorio(indice: _indice, alElegir: ir, alBuscar: _buscar),
             const VerticalDivider(width: 1, thickness: 1),
             Expanded(
               child: MediaQuery(
@@ -380,42 +379,6 @@ class _FranjaPresentacion extends ConsumerWidget {
   }
 }
 
-/// El logotipo del médico arriba del riel, con el nombre del consultorio
-/// al pasar el puntero (pregunta 51); sin logotipo, el de la marca.
-class _Logotipo extends ConsumerWidget {
-  const _Logotipo();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final m = ref.watch(medicoProvider);
-    final logo = m.logo;
-    if (logo == null) {
-      return const Padding(
-        padding: EdgeInsets.only(top: 12, bottom: 8),
-        child: Tooltip(
-          message: 'historiasclinicas.net',
-          child: LogoMarca(lado: 40),
-        ),
-      );
-    }
-    return Padding(
-      padding: const EdgeInsets.only(top: 12, bottom: 8),
-      child: Tooltip(
-        message: m.consultorio.trim().isEmpty ? m.nombre : m.consultorio,
-        child: Image.memory(
-          logo,
-          width: 44,
-          height: 44,
-          fit: BoxFit.contain,
-          semanticLabel: m.consultorio.trim().isEmpty
-              ? 'Logotipo'
-              : 'Logotipo de ${m.consultorio.trim()}',
-        ),
-      ),
-    );
-  }
-}
-
 /// En la barra del móvil: el logotipo y el nombre del consultorio.
 class _NombreConsultorio extends ConsumerWidget {
   const _NombreConsultorio();
@@ -450,8 +413,13 @@ class _NombreConsultorio extends ConsumerWidget {
   }
 }
 
-class _Riel extends StatelessWidget {
-  const _Riel({
+/// Menú lateral de escritorio (rediseño ERP): logo y nombre del consultorio,
+/// buscador (Ctrl + K), destinos agrupados (Consulta, Consultorio,
+/// Herramientas, Ajustes) y, abajo, el estado, el modo presentación y el
+/// candado. Mismos destinos y acciones que el riel anterior.
+class MenuEscritorio extends StatelessWidget {
+  const MenuEscritorio({
+    super.key,
     required this.indice,
     required this.alElegir,
     required this.alBuscar,
@@ -461,77 +429,278 @@ class _Riel extends StatelessWidget {
   final ValueChanged<int> alElegir;
   final VoidCallback alBuscar;
 
+  /// Etiquetas de los destinos, en orden (para los lectores y las pruebas).
+  List<String> get etiquetas => [
+    for (final d in destinosConsultorio) d.etiqueta,
+  ];
+
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    return Container(
       width: _anchoRiel,
-      child: NavigationRail(
-        selectedIndex: indice,
-        onDestinationSelected: alElegir,
-        labelType: NavigationRailLabelType.all,
-        // Con pantallas bajas, los destinos se desplazan; el logo, el
-        // buscador y el candado quedan fijos.
-        scrollable: true,
-        leadingAtTop: true,
-        trailingAtBottom: true,
-        backgroundColor: Colors.white,
-        minWidth: _anchoRiel,
-        indicatorColor: ColoresMarca.tinte,
-        selectedIconTheme: const IconThemeData(color: ColoresMarca.primario),
-        unselectedIconTheme: const IconThemeData(
-          color: ColoresMarca.textoSuave,
-        ),
-        // Con la fuente explícita: sin ella, la «á» de «Imágenes» pedía una
-        // fuente de respaldo (Noto Sans Symbols) que el sitio no tiene.
-        selectedLabelTextStyle: const TextStyle(
-          fontFamily: 'InstrumentSans',
-          color: ColoresMarca.primario,
-          fontWeight: FontWeight.w600,
-          fontSize: 12,
-        ),
-        unselectedLabelTextStyle: const TextStyle(
-          fontFamily: 'InstrumentSans',
-          color: ColoresMarca.textoSuave,
-          fontSize: 12,
-        ),
-        leading: Column(
-          children: [
-            const _Logotipo(),
-            IconButton.outlined(
-              onPressed: alBuscar,
-              icon: const Icon(Icons.search_rounded),
-              tooltip: 'Buscar (Ctrl + K)',
-            ),
-            const SizedBox(height: 10),
-          ],
-        ),
-        trailing: const Padding(
-          padding: EdgeInsets.only(bottom: 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [_BotonPresentacion(), _BotonCandado()],
+      color: ColoresMarca.lateral,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 16, 12, 12),
+            child: _CabeceraMenu(),
           ),
-        ),
-        destinations: [
-          for (final d in destinosConsultorio)
-            NavigationRailDestination(
-              icon: d.externo ? const LogoVierordt() : Icon(d.icono),
-              selectedIcon: d.externo
-                  ? const LogoVierordt()
-                  : Icon(d.iconoActivo),
-              // «Procedimientos» no cabe en el riel: va partido con guion,
-              // del mismo tamaño que las demás; el lector dice la palabra.
-              label: Semantics(
-                label: d.etiqueta,
-                excludeSemantics: true,
-                child: Text(
-                  d.etiquetaRiel ?? d.etiqueta,
-                  textAlign: TextAlign.center,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+            child: Tooltip(
+              excludeFromSemantics: false,
+              message: 'Buscar (Ctrl + K)',
+              child: Material(
+                color: Colors.white,
+                shape: const RoundedRectangleBorder(
+                  borderRadius: RadiosMarca.control,
+                  side: BorderSide(color: ColoresMarca.bordeCampo),
+                ),
+                child: InkWell(
+                  borderRadius: RadiosMarca.control,
+                  onTap: alBuscar,
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.search_rounded,
+                          size: 18,
+                          color: ColoresMarca.textoSuave,
+                        ),
+                        SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Buscar',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: ColoresMarca.pista,
+                            ),
+                          ),
+                        ),
+                        _Tecla('Ctrl K'),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
+          ),
+          Expanded(
+            // SingleChildScrollView y no ListView: el menú no debe ser el
+            // primer ListView del árbol (lo buscan las pantallas y sus pruebas).
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (i, d) in destinosConsultorio.indexed) ...[
+                    if (_grupos[i] case final g?)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(10, 14, 10, 4),
+                        child: Text(
+                          g,
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w500,
+                            color: ColoresMarca.textoSuave,
+                          ),
+                        ),
+                      ),
+                    _ItemMenu(
+                      destino: d,
+                      activo: i == indice && !d.externo,
+                      alPulsar: () => alElegir(i),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          const Divider(height: 1),
+          // Contenedores propios: la barrera modal de cada pantalla los
+          // ocultaría a los lectores de pantalla.
+          const Padding(
+            padding: EdgeInsets.fromLTRB(12, 8, 8, 10),
+            child: _PieMenu(),
+          ),
         ],
       ),
+    );
+  }
+}
+
+class _CabeceraMenu extends ConsumerWidget {
+  const _CabeceraMenu();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final m = ref.watch(medicoProvider);
+    final consultorio = m.consultorio.trim();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const NombreMarca(tamano: 16),
+        if (m.logo != null || consultorio.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: RadiosMarca.control,
+              border: Border.all(color: ColoresMarca.borde),
+            ),
+            child: Row(
+              children: [
+                if (m.logo != null) ...[
+                  Image.memory(
+                    m.logo!,
+                    width: 24,
+                    height: 24,
+                    fit: BoxFit.contain,
+                    semanticLabel: consultorio.isEmpty
+                        ? 'Logotipo'
+                        : 'Logotipo de $consultorio',
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                Expanded(
+                  child: Text(
+                    consultorio.isEmpty ? m.nombre : consultorio,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _Tecla extends StatelessWidget {
+  const _Tecla(this.texto);
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+    decoration: BoxDecoration(
+      borderRadius: const BorderRadius.all(Radius.circular(5)),
+      border: Border.all(color: ColoresMarca.borde),
+    ),
+    child: Text(
+      texto,
+      style: const TextStyle(fontSize: 11, color: ColoresMarca.textoSuave),
+    ),
+  );
+}
+
+class _ItemMenu extends StatelessWidget {
+  const _ItemMenu({
+    required this.destino,
+    required this.activo,
+    required this.alPulsar,
+  });
+
+  final DestinoConsultorio destino;
+  final bool activo;
+  final VoidCallback alPulsar;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = activo ? ColoresMarca.tinteTexto : ColoresMarca.tintaSuave;
+    // Contenedor propio: la barrera modal de cada pantalla (BlockSemantics)
+    // ocultaría el menú a los lectores de pantalla.
+    return Semantics(
+      container: true,
+      selected: activo,
+      button: true,
+      label: destino.etiqueta,
+      excludeSemantics: true,
+      child: Material(
+        color: activo ? ColoresMarca.tinte : Colors.transparent,
+        borderRadius: RadiosMarca.control,
+        child: InkWell(
+          borderRadius: RadiosMarca.control,
+          onTap: alPulsar,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            child: Row(
+              children: [
+                if (destino.externo)
+                  const LogoVierordt(size: 20)
+                else
+                  Icon(
+                    activo ? destino.iconoActivo : destino.icono,
+                    size: 20,
+                    color: activo
+                        ? ColoresMarca.marca
+                        : ColoresMarca.textoSuave,
+                  ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    destino.etiqueta,
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: activo ? FontWeight.w600 : FontWeight.w400,
+                      color: color,
+                    ),
+                  ),
+                ),
+                if (destino.externo)
+                  const Icon(
+                    Icons.open_in_new,
+                    size: 14,
+                    color: ColoresMarca.pista,
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Abajo del menú: estado del consultorio, modo presentación y candado.
+class _PieMenu extends ConsumerWidget {
+  const _PieMenu();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final abierto = ref.watch(consultorioProvider).desbloqueado;
+    return Row(
+      children: [
+        Icon(
+          Icons.circle,
+          size: 8,
+          color: abierto ? ColoresMarca.estadoOk : ColoresMarca.pista,
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            abierto
+                ? 'Cifrado y guardado en este equipo'
+                : 'Consultorio bloqueado',
+            style: TextStyle(
+              fontSize: 12.5,
+              color: abierto ? ColoresMarca.estadoOk : ColoresMarca.textoSuave,
+            ),
+          ),
+        ),
+        // Cada uno en su contenedor: la barrera modal de las pantallas los
+        // ocultaría, y en uno solo se leerían fundidos con el estado.
+        Semantics(container: true, child: const _BotonPresentacion()),
+        Semantics(container: true, child: const _BotonCandado()),
+      ],
     );
   }
 }

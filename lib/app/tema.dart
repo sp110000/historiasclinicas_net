@@ -18,9 +18,12 @@ abstract final class ColoresMarca {
   static const estadoOk = Color(0xFF15803D); // success · 5,0:1
   static const estadoOkFondo = Color(0xFFEDF7F0);
   static const aviso = Color(0xFF92400E); // warning · 7,1:1
-  static const error = Color(0xFFB42318); // danger: solo alertas clínicas · 6,5:1
+  static const error = Color(
+    0xFFB42318,
+  ); // danger: solo alertas clínicas · 6,5:1
   static const errorFondo = Color(0xFFFEF0EF);
   static const fondo = Color(0xFFFFFFFF); // contenido sobre blanco
+  static const lateral = Color(0xFFFAFAF9); // menú lateral y paneles derechos
   static const borde = Color(0xFFE7E5E4); // line
   static const bordeCampo = Color(0xFFD6D3D1); // lineStrong
   static const separador = Color(0xFFF5F5F4); // bajo la cabecera de tarjeta

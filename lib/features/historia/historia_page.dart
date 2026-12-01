@@ -747,19 +747,24 @@ class _HistoriaPageState extends ConsumerState<HistoriaPage> {
     return AppBar(
       titleSpacing: movil ? 12 : 20,
       toolbarHeight: 64,
-      title: Row(
-        children: [
-          // Logo y nombre.
-          Flexible(child: NombreMarca(conLogo: !movil)),
-          if (ancho >= 1000) ...[
-            const SizedBox(width: 12),
-            _SelectorPais(
-              pais: estado.historia.pais,
-              habilitado: !abierta,
-              alCambiar: _cambiarPais,
-            ),
+      // El selector de país va junto al nombre solo si cabe: con el menú
+      // lateral del consultorio y todas las acciones a la vista, el título
+      // puede quedarse en ~150 px.
+      title: LayoutBuilder(
+        builder: (context, c) => Row(
+          children: [
+            // Logo y nombre.
+            Flexible(child: NombreMarca(conLogo: !movil)),
+            if (ancho >= 1000 && c.maxWidth >= 340) ...[
+              const SizedBox(width: 12),
+              _SelectorPais(
+                pais: estado.historia.pais,
+                habilitado: !abierta,
+                alCambiar: _cambiarPais,
+              ),
+            ],
           ],
-        ],
+        ),
       ),
       bottom: franjaPaciente(estado.historia, ocupado: _ocupado, movil: movil),
       actions: [
