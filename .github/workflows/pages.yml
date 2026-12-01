@@ -86,6 +86,9 @@ jobs:
             || echo "::warning::sin modelo de embeddings para la web"
           rm -rf "$GITHUB_WORKSPACE/build/web/vierordt"
           cp -r build/web "$GITHUB_WORKSPACE/build/web/vierordt"
+          # Pestaña con el icono de historiasclinicas.net (no el oso): dentro
+          # del sitio, /vierordt se reconoce como parte de él.
+          cp "$GITHUB_WORKSPACE/web/icons/logo-hc-48.png" "$GITHUB_WORKSPACE/build/web/vierordt/favicon.png"
           echo "Vierordt $(git rev-parse --short HEAD) publicado en /vierordt/"
 
       - uses: actions/upload-pages-artifact@v3
