@@ -98,6 +98,22 @@ jobs:
           cp "$I/logo-hc-maskable-192.png" "$V/icons/Icon-maskable-192.png"
           cp "$I/logo-hc-maskable-512.png" "$V/icons/Icon-maskable-512.png"
           sed -i 's|icons/Icon-192.png">|icons/Icon-192.png?v=2">|; s|manifest.json">|manifest.json?v=2">|' "$V/index.html"
+          # Datos de la pantalla Descargas (versión, fecha, tamaños, novedades):
+          # de la última release y de su sección del CHANGELOG. El navegador no
+          # puede pedírselos a GitHub (CSP connect-src 'self'). Si falla, la
+          # pantalla funciona sin ellos.
+          if curl -fsSL -H "Authorization: Bearer ${{ github.token }}" \
+               https://api.github.com/repos/sp110000/vierordt/releases/latest -o /tmp/rel.json; then
+            TAG=$(jq -r .tag_name /tmp/rel.json); VER=${TAG#v}
+            awk -v v="## [$VER]" 'index($0,v)==1{f=1;next} /^## \[/{f=0} f && /^- /{sub(/^- /,""); gsub(/\*\*|`/,""); print}' CHANGELOG.md \
+              | head -n 6 | jq -R . | jq -s . > /tmp/nov.json
+            jq --slurpfile n /tmp/nov.json '{version: .tag_name, fecha: .published_at,
+                tamanos: (.assets | map({(.name): .size}) | add // {}), novedades: $n[0]}' \
+              /tmp/rel.json > "$V/release.json"
+            cat "$V/release.json"
+          else
+            echo "::warning::sin datos de la release para Descargas"
+          fi
           echo "Vierordt $(git rev-parse --short HEAD) publicado en /vierordt/"
 
       - uses: actions/upload-pages-artifact@v3

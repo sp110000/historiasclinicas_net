@@ -39,6 +39,10 @@ flutter:
     - assets/ihce/fhir.schema.json
     - assets/marca/logo.png
     - assets/vierordt/icono.png
+    - assets/vierordt/vista_1.jpg
+    - assets/vierordt/vista_2.jpg
+    - assets/vierordt/vista_3.jpg
+    - assets/vierordt/vista_4.jpg
 
   fonts:
     # Instrument Sans: letra del rediseño (design/erp/DISENO.md), empaquetada
