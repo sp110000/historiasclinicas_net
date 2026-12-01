@@ -227,49 +227,50 @@ class _ElementoIndice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Rediseño ERP: marca de estado a la izquierda, la sección actual con
+    // fondo naranja suave; el número se conserva (los avisos lo citan).
     return Padding(
       padding: const EdgeInsets.only(bottom: 2),
       child: Material(
-        color: activa ? Colors.white : Colors.transparent,
+        color: activa ? ColoresMarca.tinte : Colors.transparent,
         borderRadius: RadiosMarca.control,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: alPulsar,
-          child: Container(
-            decoration: BoxDecoration(
-              border: Border(
-                left: BorderSide(
-                  color: activa ? ColoresMarca.marca : Colors.transparent,
-                  width: 3,
-                ),
-              ),
-            ),
-            padding: const EdgeInsets.fromLTRB(9, 9, 10, 9),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
             child: Row(
               children: [
-                _NumeroIndice(
-                  numero: seccion.numero,
-                  estado: estado.estado,
-                  activa: activa,
-                ),
-                const SizedBox(width: 12),
+                _IconoEstado(estado, activa: activa),
+                const SizedBox(width: 10),
                 Expanded(
-                  child: Text(
-                    titulo,
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: '${seccion.numero}  ',
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            color: ColoresMarca.pista,
+                            fontFeatures: [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                        TextSpan(text: titulo),
+                      ],
+                    ),
                     semanticsLabel: '${seccion.numero}. $titulo',
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 14,
-                      fontWeight: activa ? FontWeight.w600 : FontWeight.w500,
+                      fontWeight: activa ? FontWeight.w600 : FontWeight.w400,
                       color: activa
-                          ? ColoresMarca.tinta
+                          ? ColoresMarca.tinteTexto
                           : ColoresMarca.tintaSuave,
                     ),
                   ),
                 ),
                 if (estado.contador != null && estado.contador! > 0)
                   Container(
-                    margin: const EdgeInsets.only(right: 6),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 7,
                       vertical: 1,
@@ -287,7 +288,6 @@ class _ElementoIndice extends StatelessWidget {
                       ),
                     ),
                   ),
-                _IconoEstado(estado),
               ],
             ),
           ),
@@ -297,86 +297,27 @@ class _ElementoIndice extends StatelessWidget {
   }
 }
 
-/// Círculo numerado del índice: se rellena según el estado de la sección.
-class _NumeroIndice extends StatelessWidget {
-  const _NumeroIndice({
-    required this.numero,
-    required this.estado,
-    required this.activa,
-  });
-
-  final int numero;
-  final _EstadoElemento estado;
-  final bool activa;
-
-  @override
-  Widget build(BuildContext context) {
-    final (Color fondo, Color borde, Color texto) = activa
-        ? (ColoresMarca.primario, ColoresMarca.primario, Colors.white)
-        : switch (estado) {
-            _EstadoElemento.completa => (
-              ColoresMarca.estadoOk,
-              ColoresMarca.estadoOk,
-              Colors.white,
-            ),
-            _EstadoElemento.parcial => (
-              ColoresMarca.avisoFondo,
-              ColoresMarca.aviso,
-              ColoresMarca.aviso,
-            ),
-            _EstadoElemento.bloqueada => (
-              ColoresMarca.bloqueado,
-              ColoresMarca.borde,
-              ColoresMarca.textoSuave,
-            ),
-            _EstadoElemento.activa => (
-              ColoresMarca.tinte,
-              ColoresMarca.marca,
-              ColoresMarca.tinteTexto,
-            ),
-            _EstadoElemento.vacia => (
-              Colors.white,
-              ColoresMarca.bordeCampo,
-              ColoresMarca.textoSuave,
-            ),
-          };
-    return ExcludeSemantics(
-      child: Container(
-        width: 24,
-        height: 24,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: fondo,
-          shape: BoxShape.circle,
-          border: Border.all(color: borde, width: 1.5),
-        ),
-        child: Text(
-          '$numero',
-          style: TextStyle(
-            fontSize: 11.5,
-            fontWeight: FontWeight.w600,
-            color: texto,
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _IconoEstado extends StatelessWidget {
-  const _IconoEstado(this.info, {this.pequeno = false});
+  const _IconoEstado(this.info, {this.pequeno = false, this.activa = false});
 
   final _InfoElemento info;
   final bool pequeno;
+
+  /// Sección actual: punto naranja (salvo que ya esté completa).
+  final bool activa;
 
   @override
   Widget build(BuildContext context) {
     final tam = pequeno ? 16.0 : 18.0;
     final (IconData icono, Color color, String ayuda) = switch (info.estado) {
+      _EstadoElemento.vacia when activa => (
+        Icons.radio_button_checked,
+        ColoresMarca.marca,
+        'Sin datos',
+      ),
       _EstadoElemento.vacia => (
         Icons.radio_button_unchecked,
-        ColoresMarca.borde,
+        ColoresMarca.bordeCampo,
         'Sin datos',
       ),
       _EstadoElemento.parcial => (
