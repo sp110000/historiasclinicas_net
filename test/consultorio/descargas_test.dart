@@ -52,10 +52,7 @@ void main() {
     expect(find.text('Botón para detener la voz'), findsOneWidget);
     expect(find.text('Descargar'), findsNWidgets(3));
     expect(find.text('Abrir web'), findsOneWidget);
-    expect(
-      find.textContaining('Descomprime la carpeta completa'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Descomprime el ZIP'), findsOneWidget);
   });
 
   testWidgets('sin datos: nada inventado y en móvil no desborda', (t) async {

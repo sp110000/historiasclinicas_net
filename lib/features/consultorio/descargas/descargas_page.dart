@@ -118,7 +118,7 @@ const _windows = _Plataforma(
   icono: Icons.desktop_windows_outlined,
   detalle: 'Windows 10 y 11 de 64 bits · ZIP',
   instrucciones:
-      'Descomprime la carpeta completa y ejecuta vierordt.exe. Si SmartScreen '
+      'Descomprime el ZIP y ejecuta vierordt/vierordt.exe. Si SmartScreen '
       'avisa, pulsa «Más información» → «Ejecutar de todas formas».',
   fichero: _zip,
 );
