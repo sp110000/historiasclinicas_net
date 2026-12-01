@@ -55,49 +55,29 @@ jobs:
       - name: La publicación incluye el consultorio
         run: dart run tool/consultorio/verificar_compilacion.dart build/web --con-modulo
 
-      # Vierordt (IA local y sin conexión, github.com/sp110000/vierordt) en
-      # /vierordt/, abierto por el botón del consultorio. Va DESPUÉS de
-      # compilar este sitio (y de generar su service worker): así el service
-      # worker no lo mete en su caché sin conexión. Si su compilación falla, el sitio se publica igual
-      # (sin /vierordt/): nunca bloquea historiasclinicas.net.
-      # Se actualiza al publicar este sitio o al lanzar el workflow a mano.
+      # Vierordt se publica en su PROPIO subdominio
+      # (https://vierordt.historiasclinicas.net, workflow «Publicar web» de
+      # sp110000/vierordt): otro origen, así no puede tocar el almacenamiento
+      # del consultorio. Aquí, en /vierordt/, solo quedan:
+      #   - un aviso de mudanza (quien tenga guardado el enlace viejo);
+      #   - catalog/models.json, que piden las apps de Vierordt ≤ 1.3.3;
+      #   - release.json, los datos de la pantalla Descargas.
+      # Sin coi_sw.js: al no encontrarlo, el navegador da de baja el service
+      # worker viejo de /vierordt/.
       - uses: actions/checkout@v4
         continue-on-error: true
         with:
           repository: sp110000/vierordt
           path: _vierordt
-          lfs: true # modelo de embeddings (búsqueda por significado en PDFs)
 
-      - name: Vierordt en /vierordt/
+      - name: /vierordt/ (aviso, catálogo y datos de Descargas)
         continue-on-error: true
         working-directory: _vierordt
         run: |
-          flutter pub get --enforce-lockfile
-          bash scripts/build_web.sh --base-href "${{ steps.pages.outputs.base_path }}/vierordt/"
-          rm -f build/web/_headers
-          mkdir -p build/web/catalog
-          cp catalog/models.json build/web/catalog/models.json
-          # Modelo de la búsqueda por significado (96 MB). Va en este sitio y no
-          # se descarga de GitHub desde el navegador porque esas descargas no
-          # llevan CORS. Si falla, Vierordt sigue funcionando sin ella.
-          mkdir -p build/web/embed
-          curl -fsSL -o build/web/embed/multilingual-e5-small-q5_0.gguf \
-            https://github.com/sp110000/vierordt/releases/download/modelos/multilingual-e5-small-q5_0.gguf \
-            || echo "::warning::sin modelo de embeddings para la web"
-          rm -rf "$GITHUB_WORKSPACE/build/web/vierordt"
-          cp -r build/web "$GITHUB_WORKSPACE/build/web/vierordt"
-          # Pestaña con el icono de historiasclinicas.net (no el oso): dentro
-          # del sitio, /vierordt se reconoce como parte de él.
-          # Todos los tamaños: Firefox (sobre todo en tablet) elige el icono MÁS
-          # GRANDE que declara la página (apple-touch-icon, manifest), no el
-          # favicon de 48 px, y seguía mostrando otro logo.
-          V="$GITHUB_WORKSPACE/build/web/vierordt"; I="$GITHUB_WORKSPACE/web/icons"
-          cp "$I/logo-hc-48.png" "$V/favicon.png"
-          cp "$I/logo-hc-192.png" "$V/icons/Icon-192.png"
-          cp "$I/logo-hc-512.png" "$V/icons/Icon-512.png"
-          cp "$I/logo-hc-maskable-192.png" "$V/icons/Icon-maskable-192.png"
-          cp "$I/logo-hc-maskable-512.png" "$V/icons/Icon-maskable-512.png"
-          sed -i 's|icons/Icon-192.png">|icons/Icon-192.png?v=2">|; s|manifest.json">|manifest.json?v=2">|' "$V/index.html"
+          V="$GITHUB_WORKSPACE/build/web/vierordt"
+          rm -rf "$V"; mkdir -p "$V/catalog"
+          cp catalog/models.json "$V/catalog/models.json"
+          cp "$GITHUB_WORKSPACE/tool/vierordt_mudanza.html" "$V/index.html"
           # Datos de la pantalla Descargas (versión, fecha, tamaños, novedades):
           # de la última release y de su sección del CHANGELOG. El navegador no
           # puede pedírselos a GitHub (CSP connect-src 'self'). Si falla, la
@@ -114,7 +94,6 @@ jobs:
           else
             echo "::warning::sin datos de la release para Descargas"
           fi
-          echo "Vierordt $(git rev-parse --short HEAD) publicado en /vierordt/"
 
       - uses: actions/upload-pages-artifact@v3
         with:

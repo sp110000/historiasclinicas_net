@@ -5,12 +5,13 @@ import 'package:web/web.dart' as web;
 
 bool get vierordtDisponible => true;
 
-/// Ruta relativa: se resuelve contra el `<base href>` del sitio, así que vale
-/// con el dominio propio (`/vierordt/`) y sin él (`/historiasclinicas_net/vierordt/`).
-/// `noopener`: la pestaña nueva no puede acceder a esta (ni a sus datos).
+/// Vierordt vive en su propio subdominio: para el navegador es OTRO sitio, así
+/// que no puede leer ni borrar el almacenamiento del consultorio.
+/// `noopener`: la pestaña nueva tampoco puede acceder a esta.
+const urlVierordt = 'https://vierordt.historiasclinicas.net/';
+
 void abrirVierordt() {
-  final url = Uri.base.resolve('vierordt/').toString();
-  web.window.open(url, '_blank', 'noopener');
+  web.window.open(urlVierordt, '_blank', 'noopener');
 }
 
 /// Abre [url] (una descarga o una página externa) en una pestaña nueva, sin
