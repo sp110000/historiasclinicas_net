@@ -930,8 +930,6 @@ class _MarcaAutor extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          TazaCafe(),
-          SizedBox(width: 8),
           Flexible(
             child: Text(
               'Desarrollado por Dr. Santiago Polo',
@@ -943,6 +941,8 @@ class _MarcaAutor extends StatelessWidget {
               ),
             ),
           ),
+          SizedBox(width: 6),
+          TazaCafe(),
         ],
       ),
     );
