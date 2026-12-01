@@ -251,6 +251,9 @@ class _CajaPageState extends ConsumerState<CajaPage> {
         titulo: esHoy ? 'Recaudado hoy' : 'Recaudado el ${formatoFecha(_dia)}',
         total: total,
         recibos: recibos.where((r) => !r.anulado).length,
+        porCobrar: saldos.fold(0, (a, c) => a + caja.saldo(c)),
+        cobrosConSaldo: saldos.length,
+        efectivo: totales[MedioPago.efectivo] ?? 0,
       ),
       const SizedBox(height: 16),
       TarjetaConsultorio(
@@ -287,8 +290,9 @@ class _CajaPageState extends ConsumerState<CajaPage> {
               spacing: 8,
               runSpacing: 8,
               children: [
+                // Secundario: el naranja es «Cobrar», la acción principal.
                 if (esHoy && cierre == null)
-                  FilledButton.icon(
+                  OutlinedButton.icon(
                     onPressed: _cerrar,
                     icon: const Icon(Icons.lock_clock_outlined),
                     label: const Text('Cerrar la caja'),
@@ -816,66 +820,126 @@ class _DialogoCierreState extends ConsumerState<_DialogoCierre> {
   }
 }
 
-/// Lo recaudado en el día, grande y en oscuro (rediseño), con su
-/// ilustración. El detalle por medio de pago sigue en «Totales del día».
+/// Franja de cifras del día (rediseño ERP, design/erp/DISENO.md §6.6):
+/// recaudado, por cobrar y efectivo, con números tabulares. Solo datos que
+/// ya lleva la caja (no hay registro de gastos). El detalle por medio de pago
+/// sigue en «Totales del día».
 class _Recaudado extends StatelessWidget {
   const _Recaudado({
     required this.titulo,
     required this.total,
     required this.recibos,
+    required this.porCobrar,
+    required this.cobrosConSaldo,
+    required this.efectivo,
   });
 
   final String titulo;
   final int total;
   final int recibos;
+  final int porCobrar;
+  final int cobrosConSaldo;
+  final int efectivo;
 
   @override
   Widget build(BuildContext context) {
-    final ancho = MediaQuery.sizeOf(context).width;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(24, 20, 20, 20),
-      decoration: const BoxDecoration(
-        color: ColoresMarca.tinta,
-        borderRadius: RadiosMarca.tarjeta,
+    final celdas = [
+      _Cifra(
+        titulo: titulo,
+        valor: formatoPesos(total),
+        detalle: recibos == 1 ? '1 recibo' : '$recibos recibos',
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  titulo,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFFFFCBA4),
-                  ),
+      _Cifra(
+        titulo: 'Por cobrar',
+        valor: formatoPesos(porCobrar),
+        detalle: cobrosConSaldo == 1
+            ? '1 cobro con saldo'
+            : '$cobrosConSaldo cobros con saldo',
+        color: porCobrar > 0 ? ColoresMarca.tinteTexto : null,
+      ),
+      _Cifra(
+        titulo: 'En efectivo',
+        valor: formatoPesos(efectivo),
+        detalle: 'Para el cierre',
+      ),
+    ];
+    return Container(
+      decoration: const BoxDecoration(
+        border: Border.symmetric(
+          horizontal: BorderSide(color: ColoresMarca.borde),
+        ),
+      ),
+      child: LayoutBuilder(
+        builder: (context, c) => c.maxWidth < 560
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: celdas,
+              )
+            : IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (i, celda) in celdas.indexed) ...[
+                      if (i > 0)
+                        const VerticalDivider(
+                          width: 1,
+                          color: ColoresMarca.borde,
+                        ),
+                      Expanded(child: celda),
+                    ],
+                  ],
                 ),
-                const SizedBox(height: 4),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    formatoPesos(total),
-                    style: const TextStyle(
-                      fontSize: 34,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: -0.5,
-                      color: Colors.white,
-                      fontFeatures: [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ),
-                Text(
-                  recibos == 1 ? '1 recibo' : '$recibos recibos',
-                  style: const TextStyle(color: Color(0xFFEBDDD6)),
-                ),
-              ],
-            ),
-          ),
-          if (ancho >= 600) const IlustracionMarca(Ilustracion.caja, alto: 86),
-        ],
+              ),
       ),
     );
   }
+}
+
+class _Cifra extends StatelessWidget {
+  const _Cifra({
+    required this.titulo,
+    required this.valor,
+    required this.detalle,
+    this.color,
+  });
+
+  final String titulo;
+  final String valor;
+  final String detalle;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          titulo,
+          style: const TextStyle(fontSize: 13, color: ColoresMarca.textoSuave),
+        ),
+        const SizedBox(height: 2),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(
+            valor,
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.w600,
+              color: color ?? ColoresMarca.tinta,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ),
+        Text(
+          detalle,
+          style: const TextStyle(
+            fontSize: 12.5,
+            color: ColoresMarca.textoSuave,
+          ),
+        ),
+      ],
+    ),
+  );
 }

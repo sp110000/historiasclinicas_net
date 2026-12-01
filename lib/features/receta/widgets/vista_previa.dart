@@ -164,10 +164,11 @@ class _VistaPreviaRecetaState extends ConsumerState<VistaPreviaReceta> {
                               margin: const EdgeInsets.only(bottom: 16),
                               decoration: const BoxDecoration(
                                 color: Colors.white,
+                                // La única sombra del diseño: la hoja impresa.
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Color(0x26000000),
-                                    blurRadius: 12,
+                                    color: Color(0x14000000),
+                                    blurRadius: 16,
                                     offset: Offset(0, 4),
                                   ),
                                 ],

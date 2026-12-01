@@ -450,8 +450,12 @@ class _RecetaPageState extends ConsumerState<RecetaPage> {
     ];
 
     final editor = _Editor(mostrarErrores: _mostrarErrores);
+    // Panel derecho del rediseño ERP: fondo claro con borde a la izquierda.
     final vistaPrevia = Container(
-      color: ColoresMarca.deshabilitado,
+      decoration: const BoxDecoration(
+        color: ColoresMarca.lateral,
+        border: Border(left: BorderSide(color: ColoresMarca.borde)),
+      ),
       child: const VistaPreviaReceta(),
     );
 

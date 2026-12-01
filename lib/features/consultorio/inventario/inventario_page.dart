@@ -141,7 +141,7 @@ class _InventarioPageState extends ConsumerState<InventarioPage> {
                   EtiquetaEstado(
                     icono: Icons.trending_down,
                     texto: '${alertas.bajoMinimo.length} bajo el mínimo',
-                    color: ColoresMarca.aviso,
+                    color: ColoresMarca.error,
                   ),
                 if (alertas.porVencer.isNotEmpty)
                   EtiquetaEstado(
@@ -288,7 +288,7 @@ class _TarjetaInsumoState extends ConsumerState<_TarjetaInsumo> {
                 const EtiquetaEstado(
                   icono: Icons.trending_down,
                   texto: 'Bajo el mínimo',
-                  color: ColoresMarca.aviso,
+                  color: ColoresMarca.error,
                 ),
             ],
           ),
@@ -330,8 +330,8 @@ class _TarjetaInsumoState extends ConsumerState<_TarjetaInsumo> {
             '${i.stockMinimo > 0 ? ' (mínimo ${formatoNumero(i.stockMinimo)})' : ''}',
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
-          // La barra se llena con el doble del mínimo: ámbar por debajo del
-          // mínimo, verde por encima.
+          // La barra se llena con el doble del mínimo: roja por debajo del
+          // mínimo (alerta, design/erp/DISENO.md §1), tinta por encima.
           if (i.activo && i.stockMinimo > 0)
             Padding(
               padding: const EdgeInsets.only(top: 6, bottom: 4),
@@ -340,11 +340,9 @@ class _TarjetaInsumoState extends ConsumerState<_TarjetaInsumo> {
                   borderRadius: RadiosMarca.pildora,
                   child: LinearProgressIndicator(
                     value: (existencia / (i.stockMinimo * 2)).clamp(0.0, 1.0),
-                    minHeight: 8,
-                    color: bajo
-                        ? const Color(0xFFE0A82E)
-                        : ColoresMarca.estadoOk,
-                    backgroundColor: ColoresMarca.separador,
+                    minHeight: 4,
+                    color: bajo ? ColoresMarca.error : ColoresMarca.tintaSuave,
+                    backgroundColor: ColoresMarca.borde,
                   ),
                 ),
               ),
@@ -355,8 +353,9 @@ class _TarjetaInsumoState extends ConsumerState<_TarjetaInsumo> {
             spacing: 6,
             runSpacing: 6,
             children: [
+              // Secundario: el naranja es la «Entrada» de la barra superior.
               if (i.activo)
-                FilledButton.tonalIcon(
+                OutlinedButton.icon(
                   onPressed: widget.alEntrada,
                   icon: const Icon(Icons.move_to_inbox_outlined),
                   label: const Text('Entrada'),
