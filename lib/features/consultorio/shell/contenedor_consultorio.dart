@@ -490,6 +490,7 @@ class MenuEscritorio extends StatelessWidget {
               ),
             ),
           ),
+          const _MarcaAutor(),
           Expanded(
             // SingleChildScrollView y no ListView: el menú no debe ser el
             // primer ListView del árbol (lo buscan las pantallas y sus pruebas).
@@ -779,6 +780,7 @@ class _MenuLateral extends StatelessWidget {
             label: const Text('Buscar'),
           ),
         ),
+        const _MarcaAutor(),
         for (final (i, d) in destinosConsultorio.indexed) ...[
           if (_grupos[i] case final g?)
             Padding(
@@ -911,6 +913,27 @@ class _VigilanteInactividadState extends ConsumerState<_VigilanteInactividad> {
       onPointerDown: (_) => _reiniciar(),
       onPointerSignal: (PointerSignalEvent _) => _reiniciar(),
       child: widget.child,
+    );
+  }
+}
+
+/// Marca de agua del autor, bajo «Buscar» en los dos menús.
+class _MarcaAutor extends StatelessWidget {
+  const _MarcaAutor();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.fromLTRB(16, 2, 16, 6),
+      child: Text(
+        'Desarrollado por Dr. Santiago Polo',
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontSize: 11.5,
+          fontStyle: FontStyle.italic,
+          color: ColoresMarca.textoDeshabilitado,
+        ),
+      ),
     );
   }
 }
