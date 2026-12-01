@@ -7,6 +7,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/tema.dart';
 import '../../../core/archivos/archivos.dart' as archivos;
+import '../../../core/consultorio/agenda/cita.dart';
+import '../../../core/consultorio/agenda/horario.dart' show horaTexto;
 import '../../../core/consultorio/indice/indice_pacientes.dart';
 import '../../../core/consultorio/modelos/ficha_paciente.dart';
 import '../../../core/utils/fechas.dart';
@@ -92,6 +94,8 @@ class _PacientesPageState extends ConsumerState<PacientesPage> {
     final ancho = MediaQuery.sizeOf(context).width;
     final movil = ancho < 700;
     final margen = math.max(movil ? 12.0 : 24.0, (ancho - 1100) / 2);
+    // Escritorio: tabla con columnas (rediseño ERP); móvil: tarjetas.
+    final tabla = ancho >= 900;
     final filtrando =
         _busqueda.text.trim().isNotEmpty ||
         _linea != null ||
@@ -212,20 +216,39 @@ class _PacientesPageState extends ConsumerState<PacientesPage> {
                     ),
                   ),
                 )
-              else
+              else ...[
+                if (tabla)
+                  SliverPadding(
+                    padding: EdgeInsets.fromLTRB(margen, 4, margen, 0),
+                    sliver: const SliverToBoxAdapter(child: _EncabezadoTabla()),
+                  ),
                 SliverPadding(
                   padding: EdgeInsets.fromLTRB(margen, 0, margen, 0),
                   sliver: SliverList.builder(
                     itemCount: resultados.length,
-                    itemBuilder: (context, i) => _FilaPaciente(
-                      resumen: resultados[i],
-                      ahora: ahora,
-                      primera: i == 0,
-                      ultima: i == resultados.length - 1,
-                      alAbrir: () => _abrir(resultados[i].ficha),
-                    ),
+                    itemBuilder: (context, i) {
+                      final r = resultados[i];
+                      return tabla
+                          ? _FilaTabla(
+                              resumen: r,
+                              ahora: ahora,
+                              proxima: s.agenda.proximaCita(r.ficha.id),
+                              alergias:
+                                  indice.alergiasDe(r.ficha.id)?.alergias ??
+                                  const [],
+                              alAbrir: () => _abrir(r.ficha),
+                            )
+                          : _FilaPaciente(
+                              resumen: r,
+                              ahora: ahora,
+                              primera: i == 0,
+                              ultima: i == resultados.length - 1,
+                              alAbrir: () => _abrir(r.ficha),
+                            );
+                    },
                   ),
                 ),
+              ],
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(margen, 12, margen, 96),
                 sliver: SliverToBoxAdapter(
@@ -505,6 +528,202 @@ class _FilaPaciente extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Anchos de las columnas de la tabla (la de Paciente ocupa el resto).
+const _colEdad = 64.0;
+const _colUltima = 120.0;
+const _colProxima = 150.0;
+const _colAlertas = 240.0;
+
+const _estiloEncabezado = TextStyle(
+  fontSize: 13,
+  fontWeight: FontWeight.w500,
+  color: ColoresMarca.textoSuave,
+);
+
+class _EncabezadoTabla extends StatelessWidget {
+  const _EncabezadoTabla();
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+    padding: EdgeInsets.fromLTRB(12, 6, 12, 8),
+    child: Row(
+      children: [
+        Expanded(child: Text('Nombre y documento', style: _estiloEncabezado)),
+        SizedBox(
+          width: _colEdad,
+          child: Text('Edad', style: _estiloEncabezado),
+        ),
+        SizedBox(
+          width: _colUltima,
+          child: Text('Última atención', style: _estiloEncabezado),
+        ),
+        SizedBox(
+          width: _colProxima,
+          child: Text('Próxima cita', style: _estiloEncabezado),
+        ),
+        SizedBox(
+          width: _colAlertas,
+          child: Text('Alertas', style: _estiloEncabezado),
+        ),
+        SizedBox(width: 24),
+      ],
+    ),
+  );
+}
+
+/// Fila de la tabla de pacientes (escritorio). Mismos datos que la tarjeta
+/// del móvil, más la próxima cita y las alergias, que ya existen en el
+/// consultorio. Tocarla abre la ficha.
+class _FilaTabla extends StatelessWidget {
+  const _FilaTabla({
+    required this.resumen,
+    required this.ahora,
+    required this.proxima,
+    required this.alergias,
+    required this.alAbrir,
+  });
+
+  final ResumenPaciente resumen;
+  final DateTime ahora;
+  final Cita? proxima;
+  final List<String> alergias;
+  final VoidCallback alAbrir;
+
+  @override
+  Widget build(BuildContext context) {
+    final f = resumen.ficha;
+    final edad = f.edadAnios(ahora);
+    final vencido = resumen.controlVencido(ahora);
+    final u = resumen.ultimaAtencion;
+    final p = proxima;
+    const cifras = TextStyle(
+      fontSize: 14,
+      fontFeatures: [FontFeature.tabularFigures()],
+    );
+    return Material(
+      color: Colors.white,
+      shape: const Border(bottom: BorderSide(color: ColoresMarca.borde)),
+      child: Shortcuts(
+        shortcuts: const {
+          SingleActivator(LogicalKeyboardKey.arrowDown): DirectionalFocusIntent(
+            TraversalDirection.down,
+          ),
+          SingleActivator(LogicalKeyboardKey.arrowUp): DirectionalFocusIntent(
+            TraversalDirection.up,
+          ),
+        },
+        child: InkWell(
+          onTap: alAbrir,
+          hoverColor: ColoresMarca.tinteSuave,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        f.nombreCompleto,
+                        style: const TextStyle(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      if (f.documentoTexto.isNotEmpty)
+                        Text(
+                          f.documentoTexto,
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            color: ColoresMarca.textoSuave,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                SizedBox(
+                  width: _colEdad,
+                  child: Text(edad == null ? '—' : '$edad', style: cifras),
+                ),
+                SizedBox(
+                  width: _colUltima,
+                  child: Text(u == null ? '—' : formatoFecha(u), style: cifras),
+                ),
+                SizedBox(
+                  width: _colProxima,
+                  child: Text(
+                    p == null
+                        ? '—'
+                        : '${formatoFecha(p.inicio)} · '
+                              '${horaTexto(p.inicio.hour * 60 + p.inicio.minute)}',
+                    style: cifras,
+                  ),
+                ),
+                SizedBox(
+                  width: _colAlertas,
+                  child: Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    children: [
+                      if (alergias.isNotEmpty)
+                        _Etiqueta(
+                          'Alergia: ${alergias.join(', ')}',
+                          fondo: ColoresMarca.errorFondo,
+                          color: ColoresMarca.error,
+                        ),
+                      if (vencido)
+                        const _Etiqueta(
+                          'Control vencido',
+                          fondo: ColoresMarca.avisoFondo,
+                          color: ColoresMarca.avisoTexto,
+                        ),
+                      for (final e in f.etiquetas)
+                        _Etiqueta(
+                          e,
+                          fondo: ColoresMarca.neutroFondo,
+                          color: ColoresMarca.tintaSuave,
+                        ),
+                    ],
+                  ),
+                ),
+                const Icon(
+                  Icons.chevron_right,
+                  size: 20,
+                  color: ColoresMarca.pista,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Etiqueta de alerta (design/erp/DISENO.md §5): 12/500, radio 6.
+class _Etiqueta extends StatelessWidget {
+  const _Etiqueta(this.texto, {required this.fondo, required this.color});
+
+  final String texto;
+  final Color fondo;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+    decoration: BoxDecoration(
+      color: fondo,
+      borderRadius: const BorderRadius.all(Radius.circular(6)),
+    ),
+    child: Text(
+      texto,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: color),
+    ),
+  );
 }
 
 class _Vacio extends StatelessWidget {

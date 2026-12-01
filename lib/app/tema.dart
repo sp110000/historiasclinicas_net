@@ -240,9 +240,10 @@ ThemeData temaClaro() {
     ),
     chipTheme: const ChipThemeData(
       shape: RoundedRectangleBorder(borderRadius: RadiosMarca.pildora),
-      side: BorderSide(color: ColoresMarca.bordeCampo),
+      side: BorderSide(color: ColoresMarca.borde),
       backgroundColor: Colors.white,
-      selectedColor: ColoresMarca.primario,
+      // Filtros tipo píldora: el activo en tinta (design/erp/DISENO.md §5).
+      selectedColor: ColoresMarca.tinta,
       labelStyle: TextStyle(
         fontFamily: fuente,
         fontSize: 13.5,
