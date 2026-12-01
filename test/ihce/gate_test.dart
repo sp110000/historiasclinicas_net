@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 // T20: control del propio gate. La capa 1 (JSON Schema oficial de FHIR R4)
 // acepta un recurso válido conocido y rechaza alteraciones; las reglas
 // locales rechazan Bundles mal formados; los ejemplos oficiales de la guía

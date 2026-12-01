@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+
 import 'package:flutter/material.dart';
 
 import '../../../app/tema.dart';
@@ -173,11 +176,27 @@ Future<void> mostrarAcercaDe(BuildContext context) {
                     ],
                   ),
                 ),
+              const SizedBox(height: 8),
+              const Text(
+                '© 2026 Santiago Polo Ballesteros. Todos los derechos '
+                'reservados. Software propietario: no se permite copiarlo, '
+                'modificarlo ni redistribuirlo sin autorización escrita.',
+                style: TextStyle(fontSize: 12, color: ColoresMarca.textoSuave),
+              ),
             ],
           ),
         ),
       ),
       actions: [
+        TextButton(
+          onPressed: () => showLicensePage(
+            context: context,
+            applicationName: 'historiasclinicas.net',
+            applicationLegalese:
+                '© 2026 Santiago Polo Ballesteros. Todos los derechos reservados.',
+          ),
+          child: const Text('Licencias de terceros'),
+        ),
         FilledButton(
           onPressed: () => Navigator.pop(context),
           child: const Text('Entendido'),

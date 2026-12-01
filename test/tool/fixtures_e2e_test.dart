@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 // Genera los PDF sintéticos de la e2e del consultorio
 // (tool/e2e/fixtures/consultorio/). Solo escribe si se pide:
 //

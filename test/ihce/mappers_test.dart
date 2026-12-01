@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 // T17: cada mapper con su fixture sintético. El recurso es válido contra el
 // JSON Schema oficial de FHIR R4, lleva el `meta.profile` de su perfil y los
 // `display` salen del catálogo cargado. Los códigos se toman de los

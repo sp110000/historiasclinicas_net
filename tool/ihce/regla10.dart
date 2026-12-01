@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 // Comprobación automática de la regla 10 (interfaz mínima) frente al commit
 // base de la rama: sin dependencias de UI nuevas, sin cambios en archivos de
 // tema o estilos, y todo archivo de presentación tocado figura en

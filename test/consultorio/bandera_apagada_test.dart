@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 // Fase 5.0: con CONSULTORIO_ENABLED apagada (por defecto), el sitio público
 // se comporta exactamente como antes de la Fase 5.
 import 'dart:io';

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+
 String _dos(int n) => n.toString().padLeft(2, '0');
 
 /// `02/10/2026`

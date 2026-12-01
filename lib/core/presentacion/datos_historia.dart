@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 /// Textos de cada sección de la historia, compartidos por la vista de solo
 /// lectura y el PDF (lo que se ve en pantalla es lo que se imprime).
 library;

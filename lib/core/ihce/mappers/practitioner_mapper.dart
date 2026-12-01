@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+
 import '../modelo/dto.dart';
 import '../perfiles/perfiles_rda.g.dart';
 import '../terminologia/equivalencias.dart';

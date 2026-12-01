@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+
 import 'package:historiasclinicas_net/core/consultorio/documentos/documento.dart';
 import 'package:historiasclinicas_net/core/consultorio/documentos/plantillas.dart';
 import 'package:historiasclinicas_net/core/consultorio/procedimientos/plantilla_procedimiento.dart';

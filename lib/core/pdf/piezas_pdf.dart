@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 /// Piezas comunes a los PDF de la historia y de la receta: imágenes del
 /// médico, datos del encabezado y bloque de firma.
 library;

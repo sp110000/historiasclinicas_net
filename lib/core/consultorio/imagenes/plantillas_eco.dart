@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 /// Plantillas base del informe ecográfico (parte 1 de Imágenes). Cada una
 /// trae las secciones de hallazgos con un texto normal que el médico edita,
 /// las medidas habituales y una impresión normal. Son una base: el informe

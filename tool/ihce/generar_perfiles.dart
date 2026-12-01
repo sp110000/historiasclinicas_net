@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 // Genera, desde los artefactos de la guía fijados en vendor/fhir/VERSIONS.lock
 // (tool/ihce/fetch_fhir_tooling.sh), todo lo que el código y la
 // documentación toman de los perfiles del RDA. Ninguna regla de perfil se

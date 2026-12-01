@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 /// Catálogo CIE-10: el incluido en la app (tabla de referencia de SISPRO,
 /// ver `catalogo_incluido.dart`) o el que el médico importe (una versión
 /// más reciente de SISPRO, la CIE-10-ES…).

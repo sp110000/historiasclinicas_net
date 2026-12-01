@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+
 import '../modelo/documento_rda.dart';
 
 /// Categorías de error (Fase 5.6), dirigidas por tabla.

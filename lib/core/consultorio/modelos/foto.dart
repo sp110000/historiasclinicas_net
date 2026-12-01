@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+
 import '../../models/mapa.dart';
 
 /// Vistas de las fotos (pregunta 19), en el orden de la secuencia.

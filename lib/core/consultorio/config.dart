@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 /// Módulo del consultorio (Fase 5): índice de pacientes y datos de gestión
 /// en un almacén local cifrado. Ver docs/FASE5.md.
 library;

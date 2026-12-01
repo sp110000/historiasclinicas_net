@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 // Genera el catálogo CIE-10 incluido en la app desde la tabla de referencia
 // de SISPRO (Excel tal como se descarga) o cualquier archivo que acepte
 // "Importar" (CSV, TXT, JSON).

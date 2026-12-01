@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 /// DTO tipados y normalizados que reciben los mappers (Fase 4: «normalizar»).
 /// No llevan lógica de FHIR: solo los datos del repositorio, con su origen
 /// (`tabla`, `pk`) para el grafo.

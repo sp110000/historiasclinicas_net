@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 // T21: build web sin relevo de servidor. Con el adaptador «no disponible»
 // el documento queda SIN_TRANSPORTE, sin red y sin excepciones hacia la
 // presentación; al registrar un adaptador válido se envía el mismo

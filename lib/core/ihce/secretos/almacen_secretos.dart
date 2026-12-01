@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../config/config_ihce.dart';

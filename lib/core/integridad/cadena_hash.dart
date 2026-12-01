@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 /// Sellado de la historia con SHA-256 encadenado.
 ///
 /// * `hashBase = SHA-256("historiasclinicas.net|base|" + JSON canónico de

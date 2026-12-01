@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 /// Lo que el consultorio pide al navegador: almacenamiento persistente,
 /// espacio usado y un candado para que una sola pestaña escriba a la vez.
 /// En la VM (pruebas) todo responde como si estuviera concedido.

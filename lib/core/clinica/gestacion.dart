@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 /// Edad gestacional en semanas y días.
 class EdadGestacional {
   const EdadGestacional(this.semanas, this.dias);

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 /// Registros persistidos del módulo IHCE. Son las «tablas» del esquema
 /// lógico (`ihce_rda_documento`, `ihce_rda_nodo`, `ihce_rda_arista`,
 /// `ihce_transmision_intento`) traducidas a colecciones del almacén local,

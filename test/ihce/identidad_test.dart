@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 // T19: validador de identidad del paciente (Fase 4.3), casos por tabla.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:historiasclinicas_net/core/ihce/identidad/validador_identidad.dart';

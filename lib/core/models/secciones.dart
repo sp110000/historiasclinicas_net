@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 /// Secciones de la historia, en el orden del formulario y del PDF.
 enum SeccionHistoria {
   paciente('Datos del paciente', 'Paciente'),

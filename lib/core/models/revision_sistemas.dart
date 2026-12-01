@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+
 import 'mapa.dart';
 
 /// Sistema de la revisión de síntomas, con ejemplos para orientar el

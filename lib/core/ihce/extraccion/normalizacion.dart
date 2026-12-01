@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 /// Normalización de textos de identidad (Fase 4.3): recorte, colapso de
 /// espacios y composición canónica (NFC) de las letras del español.
 library;

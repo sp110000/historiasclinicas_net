@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 // Fase 5.0: interfaz del consultorio con la bandera encendida (contenedor,
 // crear frase, código de recuperación, desbloqueo, inactividad, aviso de
 // respaldo, móvil y 320 px).

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 /// "Mis medicamentos": plantillas que el médico guarda desde la receta para
 /// reutilizarlas. Empieza vacía; se puede exportar e importar en JSON (y en
 /// el futuro, cargar un catálogo).

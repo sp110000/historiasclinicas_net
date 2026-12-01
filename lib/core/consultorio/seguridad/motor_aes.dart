@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 /// AES-256-GCM con datos asociados (AAD).
 ///
 /// En el navegador usa la Web Cryptography API con la llave importada como

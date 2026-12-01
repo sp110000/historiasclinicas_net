@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 // T18: ensamblado del Bundle de consulta, parametrizado con los dos estilos
 // de referencia (D1) y con el Encounter dentro y fuera de `entry` (D2).
 import 'package:flutter_test/flutter_test.dart';

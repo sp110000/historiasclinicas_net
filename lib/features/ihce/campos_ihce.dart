@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 // Campos y botones mínimos del RDA (regla 10). Cada widget no muestra nada
 // con IHCE_ENABLED=false. Usan los componentes de la app (CampoTexto,
 // CampoDesplegable, FilaCampos, Aviso) sin temas ni estilos nuevos. La

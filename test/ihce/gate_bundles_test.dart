@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 // Fase 8: Bundles del gate a partir de fixtures sintéticos, con fechas
 // relativas a hoy (los invariantes del perfil exigen menos de un año y no
 // futuro). Cada Bundle pasa la capa 1 (JSON Schema FHIR R4) y las reglas

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 /// Índice de masa corporal en kg/m², o `null` si faltan datos o no son
 /// plausibles.
 double? calcularImc({double? pesoKg, double? tallaCm}) {

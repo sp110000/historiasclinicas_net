@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 /// Tablas de equivalencia de los códigos locales del repositorio a los
 /// catálogos de la guía. Solo traducen códigos que el repositorio ya guarda
 /// como dato estructurado: nunca se infiere un código desde texto libre.

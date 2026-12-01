@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:historiasclinicas_net/core/consultorio/agenda/cita.dart';
 import 'package:historiasclinicas_net/core/consultorio/indice/eliminar_paciente.dart';

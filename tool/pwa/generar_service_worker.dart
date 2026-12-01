@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 // Genera build/web/sw.js: la lista de archivos de la app con su huella
 // SHA-256, para que el service worker los guarde y la app funcione sin
 // conexión. Se ejecuta después de `flutter build web` (tool/construir_web.sh):

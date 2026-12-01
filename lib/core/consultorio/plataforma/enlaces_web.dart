@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+
 import 'package:web/web.dart' as web;
 
 /// Abre [url] en otra pestaña, sin darle acceso a esta (`noopener`) ni

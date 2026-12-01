@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 /// Almacén del consultorio: tres depósitos de bytes con escritura atómica.
 ///
 /// En la web es la base de IndexedDB `historiasclinicas_consultorio`; en la

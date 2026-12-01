@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+# Software propietario: ver el fichero LICENSE en la raíz del repositorio.
 # Compila la versión para publicar en build/web: sin CDN y con el service
 # worker que deja la app funcionando sin conexión. Los argumentos se pasan a
 # `flutter build web` (por ejemplo, --base-href /historias/), salvo:

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 // Cierre 1.2: ningún RDA declara «nada conocido» (`emptyReason = nilknown`)
 // en una sección para la que la atención sí tiene contenido. Ningún perfil
 // de entrada admite el contenido de texto libre sin inventar códigos

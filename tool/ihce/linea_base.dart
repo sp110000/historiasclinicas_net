@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 // Línea base de la capa 2 del gate (Fase 8). Solo dart:io y dart:convert.
 //
 //   dart tool/ihce/linea_base.dart extraer

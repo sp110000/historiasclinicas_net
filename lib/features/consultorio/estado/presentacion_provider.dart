@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Modo presentación (pregunta 50): cuando te ve un paciente o un auditor

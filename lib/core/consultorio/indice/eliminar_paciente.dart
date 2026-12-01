@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+
 import '../agenda/cita.dart';
 import '../modelos/ficha_paciente.dart';
 import '../repositorio/bitacora.dart';

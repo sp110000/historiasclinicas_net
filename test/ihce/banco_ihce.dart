@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 // Banco de pruebas del módulo IHCE: todo en memoria, sin red ni secretos
 // reales. El transporte es un MockClient de package:http/testing.dart.
 import 'dart:convert';

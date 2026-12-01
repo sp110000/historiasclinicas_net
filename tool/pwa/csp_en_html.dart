@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 // Copia la Content-Security-Policy de web/_headers dentro de index.html
 // (<meta http-equiv>), para hostings que no permiten cabeceras propias, como
 // GitHub Pages. La usa `tool/construir_web.sh --csp-en-html`, antes de

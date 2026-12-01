@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 /// Paquete del equipo secundario (`.hcpaquete`, pregunta 3).
 ///
 /// El secundario (p. ej. el celular) se configura restaurando un respaldo

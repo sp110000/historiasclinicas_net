@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 // Comprueba en una compilación web si el módulo del consultorio quedó
 // dentro de main.dart.js. Con la bandera apagada (el sitio público) no debe
 // estar: la constante CONSULTORIO_ENABLED hace que el compilador descarte

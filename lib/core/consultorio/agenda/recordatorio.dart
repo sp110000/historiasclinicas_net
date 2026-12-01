@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+
 import 'cita.dart';
 
 /// Número para `wa.me` desde el teléfono de la ficha: un celular colombiano

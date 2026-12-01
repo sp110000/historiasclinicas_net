@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 // Con el módulo IHCE/RDA apagado (IHCE_ENABLED distinto de "true", el valor
 // por defecto), quita de la compilación sus datos: el JSON Schema de FHIR
 // (3,4 MB) y los catálogos derivados de la guía de MinSalud (CC BY-NC-SA).

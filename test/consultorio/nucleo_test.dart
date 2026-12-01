@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 // Fase 5.0: núcleo cifrado del consultorio (almacén, AES-GCM con AAD,
 // llavero en sobre, bóveda, repositorio, migraciones, candado y ajustes).
 import 'dart:convert';

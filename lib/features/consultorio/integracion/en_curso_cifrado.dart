@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 /// Borrador de la historia y receta en curso cifrados (pregunta 6).
 ///
 /// Con la bandera encendida, los providers de la historia y la receta usan

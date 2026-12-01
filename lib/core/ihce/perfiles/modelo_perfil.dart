@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 /// Estructuras que describen los perfiles del RDA. Los datos los genera
 /// `tool/ihce/generar_perfiles.dart` en `perfiles_rda.g.dart`.
 library;

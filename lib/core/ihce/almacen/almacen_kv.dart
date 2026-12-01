@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 /// Almacenamiento clave → texto del módulo IHCE: IndexedDB en la web (base
 /// propia `historiasclinicas_ihce`, aparte de la del CIE-10) y memoria en
 /// las pruebas y en las plataformas sin IndexedDB.

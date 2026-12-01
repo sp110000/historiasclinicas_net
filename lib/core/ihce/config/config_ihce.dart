@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 /// Configuración del módulo IHCE (RDA y VIDA, Resolución 1888 de 2025).
 ///
 /// Solo valores **no secretos**: se leen de `--dart-define` o

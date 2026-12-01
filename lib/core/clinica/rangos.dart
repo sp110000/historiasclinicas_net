@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 /// Rangos para revisar los signos vitales mientras se escriben.
 ///
 /// * Fuera de lo **plausible**: casi seguro un error de digitación; se

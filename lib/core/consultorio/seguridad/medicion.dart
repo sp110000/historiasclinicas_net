@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+
 import 'derivacion.dart';
 
 /// Cuánto tarda en este equipo derivar una llave con [p] (para decidir

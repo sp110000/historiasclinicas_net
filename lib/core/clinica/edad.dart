@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 /// Edad cumplida en años, meses y días.
 class Edad {
   const Edad(this.anios, this.meses, this.dias);

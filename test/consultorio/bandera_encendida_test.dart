@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 // Fase 5.0: con --dart-define=CONSULTORIO_ENABLED=true, la app usa el
 // contenedor y las rutas del consultorio. La CI la corre con la bandera
 // encendida (job «consultorio»); sin bandera se omite, porque lo que

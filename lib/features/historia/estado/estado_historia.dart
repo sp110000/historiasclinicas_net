@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+
 import '../../../core/integridad/cadena_hash.dart';
 import '../../../core/models/historia.dart';
 import '../../../core/models/mapa.dart';

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 /// Enganche de la receta con el consultorio. La receta solo lo llama dentro
 /// de `if (consultorioHabilitado)`; nunca lanza: la receta ya está impresa o
 /// guardada.

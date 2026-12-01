@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 // Fase 5.0: código de recuperación nuevo, fortaleza de la frase y hoja de
 // recuperación en PDF.
 import 'dart:convert';

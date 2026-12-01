@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+
 import '../../models/mapa.dart';
 
 /// Ajustes del consultorio que se guardan cifrados en el almacén.

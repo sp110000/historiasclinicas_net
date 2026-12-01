@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 /// Qué tan difícil de adivinar es una frase de acceso (orientativo).
 enum NivelFrase {
   corta('Muy corta: usa al menos 12 caracteres'),

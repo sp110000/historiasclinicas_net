@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 // Plantillas de fábrica de los documentos clínicos (5.4): certificados,
 // incapacidad, órdenes y remisión. Son borradores (VERIFICAR): la app no
 // las deja usar hasta que las revises y apruebes en Ajustes. Los «______»

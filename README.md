@@ -92,3 +92,8 @@ firebase.json, vercel.json, .vercelignore   configuración de esos proveedores
 - **Inter** (fuentes de la interfaz y de los PDF): SIL Open Font License 1.1.
 - **pdf.js** 3.2.146 de Mozilla (`web/pdfjs/`): Apache License 2.0 (ver `web/pdfjs/LICENSE`).
 - **CIE-10** (`assets/cie10/`): tabla de referencia de SISPRO, del Ministerio de Salud y Protección Social de Colombia, actualizada el 15/09/2026. La CIE-10 es una clasificación de la OMS: **VERIFICAR** las condiciones de redistribución si el sitio se vuelve comercial.
+
+## Licencia
+
+Software propietario. © 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+Ver [LICENSE](LICENSE). Que este repositorio sea visible no concede ningún permiso de uso.

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 /// Festivos de Colombia (Ley 51 de 1983, «ley Emiliani», y la Ley 35 de
 /// 1939; VERIFICAR cada año contra el calendario oficial).
 ///

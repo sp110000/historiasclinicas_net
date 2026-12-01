@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 // T22: almacén de secretos. Credenciales y llave de cifrado solo a través de
 // AlmacenSecretos; con el almacén vacío el módulo queda inactivo sin lanzar;
 // ningún secreto en la configuración compilada ni en los logs.

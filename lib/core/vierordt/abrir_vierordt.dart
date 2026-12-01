@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 // Abre Vierordt (IA local, offline) en una pestaña nueva.
 //
 // Vierordt es una app aparte (github.com/sp110000/vierordt) que se publica

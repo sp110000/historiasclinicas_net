@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 /// Diferencias de formulario entre los países donde se usa la app.
 ///
 /// Todo lo normativo es **VERIFICAR** (ver docs/PLAN.md, "Perfiles por

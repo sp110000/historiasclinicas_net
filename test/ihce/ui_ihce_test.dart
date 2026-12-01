@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
 // T23: formulario de credenciales. T24: línea de estado del RDA y
 // reintento. Widgets reales de la app con el servicio del banco de pruebas
 // (sin red) y secretos en memoria.
