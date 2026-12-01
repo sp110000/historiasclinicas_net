@@ -2,6 +2,7 @@
 // Software propietario: ver el fichero LICENSE en la raíz del repositorio.
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -490,7 +491,6 @@ class MenuEscritorio extends StatelessWidget {
               ),
             ),
           ),
-          const _MarcaAutor(),
           Expanded(
             // SingleChildScrollView y no ListView: el menú no debe ser el
             // primer ListView del árbol (lo buscan las pantallas y sus pruebas).
@@ -518,6 +518,7 @@ class MenuEscritorio extends StatelessWidget {
                       alPulsar: () => alElegir(i),
                     ),
                   ],
+                  const _MarcaAutor(),
                 ],
               ),
             ),
@@ -780,7 +781,6 @@ class _MenuLateral extends StatelessWidget {
             label: const Text('Buscar'),
           ),
         ),
-        const _MarcaAutor(),
         for (final (i, d) in destinosConsultorio.indexed) ...[
           if (_grupos[i] case final g?)
             Padding(
@@ -795,6 +795,7 @@ class _MenuLateral extends StatelessWidget {
             label: Text(d.etiqueta),
           ),
         ],
+        const _MarcaAutor(),
       ],
     );
   }
@@ -917,23 +918,150 @@ class _VigilanteInactividadState extends ConsumerState<_VigilanteInactividad> {
   }
 }
 
-/// Marca de agua del autor, bajo «Buscar» en los dos menús.
+/// Marca de agua del autor, bajo «Ajustes» en los dos menús, con una taza de
+/// café humeante.
 class _MarcaAutor extends StatelessWidget {
   const _MarcaAutor();
 
   @override
   Widget build(BuildContext context) {
     return const Padding(
-      padding: EdgeInsets.fromLTRB(16, 2, 16, 6),
-      child: Text(
-        'Desarrollado por Dr. Santiago Polo',
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          fontSize: 11.5,
-          fontStyle: FontStyle.italic,
-          color: ColoresMarca.textoDeshabilitado,
-        ),
+      padding: EdgeInsets.fromLTRB(16, 14, 16, 10),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          TazaCafe(),
+          SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              'Desarrollado por Dr. Santiago Polo',
+              style: TextStyle(
+                fontSize: 13,
+                fontStyle: FontStyle.italic,
+                fontWeight: FontWeight.w500,
+                color: ColoresMarca.textoSuave,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
+}
+
+/// Taza de café con tres hilos de vapor que suben y se desvanecen.
+///
+/// En las pruebas (binding de test) y con «reducir animaciones» queda quieta:
+/// una animación infinita haría que `pumpAndSettle` no terminara nunca.
+class TazaCafe extends StatefulWidget {
+  const TazaCafe({super.key});
+
+  @override
+  State<TazaCafe> createState() => _TazaCafeState();
+}
+
+class _TazaCafeState extends State<TazaCafe>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2400),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final animar =
+        WidgetsBinding.instance is WidgetsFlutterBinding &&
+        !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+    if (animar && !_c.isAnimating) {
+      _c.repeat();
+    } else if (!animar) {
+      _c.value = 0.35;
+      _c.stop();
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 22,
+      height: 26,
+      child: AnimatedBuilder(
+        animation: _c,
+        builder: (context, _) => CustomPaint(painter: _PintorTaza(_c.value)),
+      ),
+    );
+  }
+}
+
+class _PintorTaza extends CustomPainter {
+  _PintorTaza(this.t);
+
+  final double t;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const color = ColoresMarca.textoSuave;
+    final trazo = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round;
+
+    // Taza: cuerpo, asa y plato.
+    final w = size.width, h = size.height;
+    final cuerpo = Path()
+      ..moveTo(w * 0.10, h * 0.55)
+      ..lineTo(w * 0.72, h * 0.55)
+      ..lineTo(w * 0.66, h * 0.88)
+      ..quadraticBezierTo(w * 0.64, h * 0.93, w * 0.58, h * 0.93)
+      ..lineTo(w * 0.24, h * 0.93)
+      ..quadraticBezierTo(w * 0.18, h * 0.93, w * 0.16, h * 0.88)
+      ..close();
+    canvas.drawPath(cuerpo, trazo);
+    canvas.drawArc(
+      Rect.fromLTWH(w * 0.62, h * 0.60, w * 0.28, h * 0.18),
+      -1.4,
+      2.8,
+      false,
+      trazo,
+    );
+    canvas.drawLine(
+      Offset(w * 0.04, h * 0.98),
+      Offset(w * 0.80, h * 0.98),
+      trazo,
+    );
+
+    // Vapor: tres hilos ondulados, desfasados, que suben y se apagan.
+    for (var k = 0; k < 3; k++) {
+      final f = (t + k / 3) % 1.0;
+      final opacidad = (f < 0.2 ? f / 0.2 : (1 - f) / 0.8).clamp(0.0, 1.0);
+      final vapor = Paint()
+        ..color = color.withValues(alpha: 0.85 * opacidad)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4
+        ..strokeCap = StrokeCap.round;
+      final x = w * (0.24 + 0.17 * k);
+      final base = h * 0.48 - f * h * 0.14;
+      final alto = h * 0.30;
+      final camino = Path()..moveTo(x, base);
+      const pasos = 24;
+      for (var j = 1; j <= pasos; j++) {
+        final y = base - alto * j / pasos;
+        // Media onda suave que se desplaza: el hilo «serpentea» al subir.
+        final dx = 1.6 * math.sin(j / pasos * math.pi * 1.5 + f * 2 * math.pi);
+        camino.lineTo(x + dx, y);
+      }
+      canvas.drawPath(camino, vapor);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PintorTaza old) => old.t != t;
 }
