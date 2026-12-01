@@ -36,6 +36,9 @@ abstract final class ColoresMarca {
   static const tintaSuave = Color(0xFF44403C); // text2 · 10:1
   static const pista = Color(0xFF78716C); // subtle · 4,8:1
   static const tinte = Color(0xFFFFF1E8); // brandTint
+  static const tinteSuave = Color(
+    0xFFFFF7F2,
+  ); // brandTintSoft: hoy, fila activa
   static const tinteTexto = Color(0xFF9A3412); // brandTextStrong
   static const neutroFondo = Color(0xFFF5F5F4); // surface
   static const avisoFondo = Color(0xFFFEF6E4);

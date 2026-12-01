@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -121,6 +122,8 @@ class _AgendaPageState extends ConsumerState<AgendaPage> {
           if (v.abs() > 300) _mover(v < 0 ? 1 : -1);
         },
         child: CuerpoConsultorio(
+          // La semana usa todo el ancho (siete columnas); el día, el habitual.
+          anchoMaximo: vista == _Vista.semana ? 1400 : 900,
           children: [
             Wrap(
               spacing: 8,
@@ -669,147 +672,418 @@ class TarjetaCita extends ConsumerWidget {
   }
 }
 
+/// Semana en cuadrícula horaria (rediseño ERP, design/erp/DISENO.md §6.2):
+/// horas a la izquierda, un día por columna, citas colocadas por hora y
+/// duración, fuera de horario en gris, bloqueos rayados, el día de hoy con
+/// fondo suave y una línea naranja en la hora actual. Tocar el encabezado de
+/// un día o una cita abre ese día.
 class _VistaSemana extends ConsumerWidget {
   const _VistaSemana({required this.lunes, required this.alElegirDia});
 
   final DateTime lunes;
   final ValueChanged<DateTime> alElegirDia;
 
+  /// Alto de media hora.
+  static const _altoMedia = 44.0;
+  static double get _porMinuto => _altoMedia / 30;
+  static const _anchoHoras = 56.0;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.read(servicioConsultorioProvider);
     final agenda = s.agenda;
-    final hoy = s.reloj.ahora();
+    final ahora = s.reloj.ahora();
     final dias = [
       for (var i = 0; i < 7; i++)
         DateTime(lunes.year, lunes.month, lunes.day + i),
     ];
+    final citas = {for (final d in dias) d: agenda.citasDelDia(d)};
+
+    // Rango de horas: el del horario y el de las citas, redondeado a la hora.
+    var desde = 24 * 60, hasta = 0;
+    for (final d in dias) {
+      for (final f in agenda.horario.franjasDe(d.weekday)) {
+        desde = math.min(desde, f.inicio);
+        hasta = math.max(hasta, f.fin);
+      }
+      for (final c in citas[d]!) {
+        desde = math.min(desde, c.inicio.hour * 60 + c.inicio.minute);
+        final fin = c.fin.day == c.inicio.day
+            ? c.fin.hour * 60 + c.fin.minute
+            : 24 * 60;
+        hasta = math.max(hasta, fin);
+      }
+    }
+    if (desde >= hasta) (desde, hasta) = (8 * 60, 18 * 60);
+    desde = (desde ~/ 60) * 60;
+    hasta = math.min(24 * 60, ((hasta + 59) ~/ 60) * 60);
+    final alto = (hasta - desde) * _porMinuto;
+
+    bool esHoy(DateTime d) =>
+        d.year == ahora.year && d.month == ahora.month && d.day == ahora.day;
+
     return LayoutBuilder(
       builder: (context, cons) {
-        final anchoColumna = (cons.maxWidth / 7).clamp(132.0, 400.0);
-        final columnas = Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (final d in dias)
-              SizedBox(
-                width: anchoColumna,
-                child: _ColumnaDia(
-                  dia: d,
-                  citas: agenda.citasDelDia(d),
-                  esHoy:
-                      d.year == hoy.year &&
-                      d.month == hoy.month &&
-                      d.day == hoy.day,
-                  bloqueado: agenda.horario.bloqueos.any(
-                    (b) => b.cruza(d, DateTime(d.year, d.month, d.day + 1)),
-                  ),
-                  sinAtencion: agenda.horario.franjasDe(d.weekday).isEmpty,
-                  alElegir: () => alElegirDia(d),
+        final anchoColumna = ((cons.maxWidth - _anchoHoras) / 7).clamp(
+          120.0,
+          400.0,
+        );
+        final ancho = _anchoHoras + anchoColumna * 7;
+        final rejilla = SizedBox(
+          width: ancho,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Encabezados de los días.
+              Row(
+                children: [
+                  const SizedBox(width: _anchoHoras),
+                  for (final d in dias)
+                    SizedBox(
+                      width: anchoColumna,
+                      child: _EncabezadoDia(
+                        dia: d,
+                        hoy: esHoy(d),
+                        bloqueado: agenda.horario.bloqueos.any(
+                          (b) =>
+                              b.cruza(d, DateTime(d.year, d.month, d.day + 1)),
+                        ),
+                        alElegir: () => alElegirDia(d),
+                      ),
+                    ),
+                ],
+              ),
+              Container(
+                height: alto,
+                decoration: const BoxDecoration(
+                  border: Border(top: BorderSide(color: ColoresMarca.borde)),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _ColumnaHoras(desde: desde, hasta: hasta),
+                    for (final d in dias)
+                      SizedBox(
+                        width: anchoColumna,
+                        child: _ColumnaDia(
+                          dia: d,
+                          citas: citas[d]!,
+                          desde: desde,
+                          hasta: hasta,
+                          hoy: esHoy(d),
+                          ahora: ahora,
+                          alElegir: () => alElegirDia(d),
+                        ),
+                      ),
+                  ],
                 ),
               ),
-          ],
+            ],
+          ),
         );
-        return anchoColumna * 7 > cons.maxWidth
+        return ancho > cons.maxWidth
             ? SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                child: columnas,
+                child: rejilla,
               )
-            : columnas;
+            : rejilla;
       },
     );
   }
+}
+
+class _EncabezadoDia extends StatelessWidget {
+  const _EncabezadoDia({
+    required this.dia,
+    required this.hoy,
+    required this.bloqueado,
+    required this.alElegir,
+  });
+
+  final DateTime dia;
+  final bool hoy;
+  final bool bloqueado;
+  final VoidCallback alElegir;
+
+  @override
+  Widget build(BuildContext context) {
+    final nombreFestivo = festivo(dia);
+    return InkWell(
+      onTap: alElegir,
+      borderRadius: RadiosMarca.control,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '${nombreDia(dia)} ${dia.day}',
+              style: TextStyle(
+                fontSize: 13.5,
+                fontWeight: hoy ? FontWeight.w600 : FontWeight.w500,
+                color: hoy ? ColoresMarca.primario : ColoresMarca.tinta,
+              ),
+            ),
+            if (nombreFestivo != null)
+              const Text(
+                'Festivo',
+                style: TextStyle(fontSize: 12, color: ColoresMarca.aviso),
+              ),
+            if (bloqueado)
+              const Text(
+                'Con bloqueo',
+                style: TextStyle(fontSize: 12, color: ColoresMarca.textoSuave),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ColumnaHoras extends StatelessWidget {
+  const _ColumnaHoras({required this.desde, required this.hasta});
+
+  final int desde;
+  final int hasta;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: _VistaSemana._anchoHoras,
+    child: Stack(
+      clipBehavior: Clip.none,
+      children: [
+        for (var m = desde; m < hasta; m += 30)
+          Positioned(
+            top: (m - desde) * _VistaSemana._porMinuto - 7,
+            right: 8,
+            child: Text(
+              horaTexto(m),
+              style: const TextStyle(
+                fontSize: 12,
+                color: ColoresMarca.pista,
+                fontFeatures: [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
 }
 
 class _ColumnaDia extends ConsumerWidget {
   const _ColumnaDia({
     required this.dia,
     required this.citas,
-    required this.esHoy,
-    required this.bloqueado,
-    required this.sinAtencion,
+    required this.desde,
+    required this.hasta,
+    required this.hoy,
+    required this.ahora,
     required this.alElegir,
   });
 
   final DateTime dia;
   final List<Cita> citas;
-  final bool esHoy;
-  final bool bloqueado;
-  final bool sinAtencion;
+  final int desde;
+  final int hasta;
+  final bool hoy;
+  final DateTime ahora;
   final VoidCallback alElegir;
+
+  double _y(int minuto) => (minuto - desde) * _VistaSemana._porMinuto;
+
+  int _min(DateTime f) =>
+      f.year == dia.year && f.month == dia.month && f.day == dia.day
+      ? f.hour * 60 + f.minute
+      : (f.isBefore(dia) ? 0 : 24 * 60);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final agenda = ref.read(servicioConsultorioProvider).agenda;
-    final nombreFestivo = festivo(dia);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 3),
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 260),
-        decoration: BoxDecoration(
-          color: sinAtencion || nombreFestivo != null
-              ? ColoresMarca.bloqueado
-              : Colors.white,
-          borderRadius: RadiosMarca.recuadro,
-          border: Border.all(
-            color: esHoy ? ColoresMarca.primario : ColoresMarca.borde,
-            width: esHoy ? 1.5 : 1,
+    final franjas = festivo(dia) != null
+        ? const <Franja>[]
+        : agenda.horario.franjasDe(dia.weekday);
+    final finDia = DateTime(dia.year, dia.month, dia.day + 1);
+    final bloqueos = [
+      for (final b in agenda.horario.bloqueos)
+        if (b.cruza(dia, finDia)) b,
+    ];
+
+    // Carriles para las citas que se solapan (una al lado de la otra).
+    final ordenadas = [...citas]..sort((a, b) => a.inicio.compareTo(b.inicio));
+    final carril = <Cita, int>{};
+    final finCarril = <DateTime>[];
+    for (final c in ordenadas) {
+      var i = finCarril.indexWhere((f) => !f.isAfter(c.inicio));
+      if (i < 0) {
+        finCarril.add(c.fin);
+        i = finCarril.length - 1;
+      } else {
+        finCarril[i] = c.fin;
+      }
+      carril[c] = i;
+    }
+    final carriles = math.max(1, finCarril.length);
+
+    return LayoutBuilder(
+      builder: (context, cons) {
+        final w = cons.maxWidth;
+        return Container(
+          decoration: BoxDecoration(
+            color: hoy ? ColoresMarca.tinteSuave : ColoresMarca.bloqueado,
+            border: const Border(left: BorderSide(color: ColoresMarca.borde)),
           ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            InkWell(
-              onTap: alElegir,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${nombreDia(dia)} ${dia.day}',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        color: esHoy
-                            ? ColoresMarca.primario
-                            : ColoresMarca.tinta,
+          child: Stack(
+            clipBehavior: Clip.hardEdge,
+            children: [
+              // Horario de atención en blanco (fuera de él, gris).
+              for (final f in franjas)
+                if (f.fin > desde && f.inicio < hasta)
+                  Positioned(
+                    top: _y(math.max(f.inicio, desde)),
+                    height:
+                        _y(math.min(f.fin, hasta)) -
+                        _y(math.max(f.inicio, desde)),
+                    left: 0,
+                    right: 0,
+                    child: ColoredBox(
+                      color: hoy ? ColoresMarca.tinteSuave : Colors.white,
+                    ),
+                  ),
+              // Líneas de cada media hora.
+              for (var m = desde + 30; m < hasta; m += 30)
+                Positioned(
+                  top: _y(m),
+                  left: 0,
+                  right: 0,
+                  child: Container(
+                    height: 1,
+                    color: m % 60 == 0
+                        ? ColoresMarca.borde
+                        : ColoresMarca.separador,
+                  ),
+                ),
+              // Bloqueos, rayados.
+              for (final b in bloqueos)
+                Positioned(
+                  top: _y(math.max(_min(b.inicio), desde)),
+                  height: math.max(
+                    0,
+                    _y(math.min(_min(b.fin), hasta)) -
+                        _y(math.max(_min(b.inicio), desde)),
+                  ),
+                  left: 0,
+                  right: 0,
+                  child: Tooltip(
+                    message: b.motivo.isEmpty ? 'Bloqueo' : b.motivo,
+                    child: const CustomPaint(painter: _Rayado()),
+                  ),
+                ),
+              for (final c in ordenadas)
+                if (_min(c.fin) > desde && _min(c.inicio) < hasta)
+                  Positioned(
+                    top: _y(math.max(_min(c.inicio), desde)) + 1,
+                    height: math.max(
+                      24,
+                      _y(math.min(_min(c.fin), hasta)) -
+                          _y(math.max(_min(c.inicio), desde)) -
+                          2,
+                    ),
+                    left: 3 + (w - 6) / carriles * carril[c]!,
+                    width: (w - 6) / carriles - 2,
+                    child: _BloqueCita(
+                      cita: c,
+                      nombre: agenda.fichaDe(c)?.nombreCompleto ?? '—',
+                      alTocar: alElegir,
+                    ),
+                  ),
+              // Hora actual.
+              if (hoy) ...[
+                if (_min(ahora) >= desde && _min(ahora) <= hasta)
+                  Positioned(
+                    top: _y(_min(ahora)) - 1,
+                    left: 0,
+                    right: 0,
+                    child: Semantics(
+                      label: 'Hora actual',
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: const BoxDecoration(
+                              color: ColoresMarca.marca,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          Expanded(
+                            child: Container(
+                              height: 2,
+                              color: ColoresMarca.marca,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    if (nombreFestivo != null)
-                      Text(
-                        'Festivo',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: ColoresMarca.aviso,
-                        ),
-                      ),
-                    if (bloqueado)
-                      const Text(
-                        'Con bloqueo',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: ColoresMarca.textoSuave,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-            const Divider(height: 1),
-            for (final c in citas)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(6, 6, 6, 0),
-                child: _BloqueCita(
-                  cita: c,
-                  nombre: agenda.fichaDe(c)?.nombreCompleto ?? '—',
-                  alTocar: alElegir,
-                ),
-              ),
-            const SizedBox(height: 6),
-          ],
-        ),
-      ),
+                  ),
+              ],
+            ],
+          ),
+        );
+      },
     );
   }
+}
+
+/// Rayado diagonal de los bloqueos.
+class _Rayado extends CustomPainter {
+  const _Rayado();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()..color = ColoresMarca.bloqueado,
+    );
+    final p = Paint()
+      ..color = ColoresMarca.bordeCampo
+      ..strokeWidth = 1;
+    canvas.save();
+    canvas.clipRect(Offset.zero & size);
+    for (var x = -size.height; x < size.width; x += 8) {
+      canvas.drawLine(Offset(x, size.height), Offset(x + size.height, 0), p);
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_Rayado old) => false;
+}
+
+/// Borde punteado (cita sin confirmar).
+class _BordePunteado extends CustomPainter {
+  const _BordePunteado();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = RRect.fromRectAndRadius(
+      (Offset.zero & size).deflate(0.5),
+      const Radius.circular(8),
+    );
+    final p = Paint()
+      ..color = ColoresMarca.bordeCampo
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+    final camino = Path()..addRRect(r);
+    for (final m in camino.computeMetrics()) {
+      for (var d = 0.0; d < m.length; d += 7) {
+        canvas.drawPath(m.extractPath(d, math.min(d + 4, m.length)), p);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_BordePunteado old) => false;
 }
 
 class _BloqueCita extends StatelessWidget {
@@ -823,34 +1097,60 @@ class _BloqueCita extends StatelessWidget {
   final String nombre;
   final VoidCallback alTocar;
 
+  /// Sesiones, ecografías y valoraciones: «procedimiento» (fondo naranja
+  /// claro); las demás, consultas (borde).
+  bool get _procedimiento => switch (cita.tipo) {
+    TipoCita.sesion ||
+    TipoCita.ecografia ||
+    TipoCita.valoracionEstetica => true,
+    _ => false,
+  };
+
   @override
   Widget build(BuildContext context) {
     final t = estiloTipo(cita.tipo);
-    final apagada = !cita.estado.ocupa;
-    return Material(
-      color: apagada ? ColoresMarca.bloqueado : ColoresMarca.neutroFondo,
-      shape: const RoundedRectangleBorder(
-        borderRadius: RadiosMarca.control,
-        side: BorderSide(color: ColoresMarca.borde),
-      ),
-      child: InkWell(
-        onTap: alTocar,
-        borderRadius: RadiosMarca.control,
-        child: Padding(
-          padding: const EdgeInsets.all(6),
+    final atendida = cita.estado == EstadoCita.atendida;
+    final anulada = !cita.estado.ocupa;
+    final sinConfirmar = cita.estado == EstadoCita.agendada;
+    final fondo = atendida || anulada
+        ? ColoresMarca.neutroFondo
+        : _procedimiento
+        ? ColoresMarca.tinte
+        : Colors.white;
+    final texto = atendida || anulada ? ColoresMarca.pista : ColoresMarca.tinta;
+    final borde = _procedimiento && !atendida && !anulada
+        ? ColoresMarca.sobreBlanco(ColoresMarca.marca, 0.35)
+        : ColoresMarca.bordeCampo;
+    final contenido = Padding(
+      padding: const EdgeInsets.fromLTRB(6, 3, 6, 3),
+      // En las citas cortas no caben las tres líneas: se recorta lo que
+      // sobra (sin aviso de desborde).
+      child: ClipRect(
+        child: OverflowBox(
+          alignment: Alignment.topLeft,
+          minHeight: 0,
+          maxHeight: double.infinity,
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  Icon(t.icono, size: 15, color: t.color),
+                  Icon(
+                    atendida ? Icons.check : t.icono,
+                    size: 13,
+                    color: atendida ? ColoresMarca.pista : t.color,
+                  ),
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
                       rangoHoras(cita),
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
+                      maxLines: 1,
+                      overflow: TextOverflow.clip,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: texto,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                   ),
@@ -862,7 +1162,9 @@ class _BloqueCita extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 12.5,
-                  decoration: apagada ? TextDecoration.lineThrough : null,
+                  fontWeight: FontWeight.w500,
+                  color: texto,
+                  decoration: anulada ? TextDecoration.lineThrough : null,
                 ),
               ),
               Text(
@@ -870,13 +1172,91 @@ class _BloqueCita extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: 11.5,
+                  fontSize: 11,
                   color: ColoresMarca.textoSuave,
                 ),
               ),
             ],
           ),
         ),
+      ),
+    );
+    // Citas cortas (menos de ~30 min): una sola línea, hora y nombre.
+    final compacta = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      child: Row(
+        children: [
+          Icon(
+            atendida ? Icons.check : t.icono,
+            size: 13,
+            color: atendida ? ColoresMarca.pista : t.color,
+          ),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              rangoHoras(cita),
+              maxLines: 1,
+              overflow: TextOverflow.clip,
+              softWrap: false,
+              style: TextStyle(
+                fontSize: 11.5,
+                color: texto,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              nombre,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w500,
+                color: texto,
+                decoration: anulada ? TextDecoration.lineThrough : null,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    final cuerpo = LayoutBuilder(
+      builder: (_, c) => c.maxHeight < 46
+          ? Semantics(
+              label:
+                  '${rangoHoras(cita)} $nombre, ${cita.tipo.etiqueta}, '
+                  '${cita.estado.etiqueta}',
+              excludeSemantics: true,
+              child: Tooltip(
+                message:
+                    '${rangoHoras(cita)} · $nombre\n'
+                    '${cita.tipo.etiqueta} · ${cita.estado.etiqueta}',
+                child: compacta,
+              ),
+            )
+          : contenido,
+    );
+    return Material(
+      color: fondo,
+      shape: sinConfirmar
+          ? const RoundedRectangleBorder(
+              borderRadius: BorderRadius.all(Radius.circular(8)),
+            )
+          : RoundedRectangleBorder(
+              borderRadius: const BorderRadius.all(Radius.circular(8)),
+              side: BorderSide(color: borde),
+            ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: alTocar,
+        child: sinConfirmar
+            ? CustomPaint(
+                foregroundPainter: const _BordePunteado(),
+                child: cuerpo,
+              )
+            : cuerpo,
       ),
     );
   }
