@@ -829,8 +829,10 @@ class _AvisoRespaldo extends ConsumerWidget {
                 'borran los datos del navegador, solo el respaldo recupera '
                 'el consultorio.',
               ),
+        // Secundario: el naranja queda para la acción principal de cada
+        // pantalla (design/erp/DISENO.md §1).
         acciones: [
-          FilledButton.icon(
+          OutlinedButton.icon(
             onPressed: () => respaldarYDescargar(context, ref),
             icon: const Icon(Icons.download_outlined),
             label: const Text('Respaldar ahora'),

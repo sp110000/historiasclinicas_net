@@ -142,11 +142,9 @@ class TarjetaSeccion extends StatelessWidget {
   }
 }
 
-/// Sombra suave de las tarjetas blancas sobre el fondo cálido.
-const sombraTarjeta = [
-  BoxShadow(color: Color(0x0D3C1E0F), blurRadius: 2, offset: Offset(0, 1)),
-  BoxShadow(color: Color(0x0F3C1E0F), blurRadius: 28, offset: Offset(0, 10)),
-];
+/// Sin sombra: el rediseño ERP (design/erp/DISENO.md §3) separa las tarjetas
+/// solo con el borde de 1 px. Se conserva el nombre para no tocar cada uso.
+const sombraTarjeta = <BoxShadow>[];
 
 /// Colores (fondo, texto) de cada estado: verde = completa, ámbar = falta
 /// algo, neutro = solo lectura o sin datos, tinte naranja = zona activa.
@@ -192,7 +190,7 @@ class _NumeroSeccion extends StatelessWidget {
           '$numero',
           style: TextStyle(
             fontSize: chico ? 13 : 15,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w600,
             color: texto,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
@@ -242,7 +240,7 @@ class _Insignia extends StatelessWidget {
                   texto,
                   style: TextStyle(
                     fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     color: color,
                   ),
                 ),

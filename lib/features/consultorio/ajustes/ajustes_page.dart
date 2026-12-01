@@ -36,7 +36,7 @@ class AjustesConsultorioPage extends ConsumerWidget {
       appBar: AppBar(
         title: const Text(
           'Ajustes del consultorio',
-          style: TextStyle(fontWeight: FontWeight.w700),
+          style: TextStyle(fontWeight: FontWeight.w600),
         ),
       ),
       body: const CuerpoConsultorio(
@@ -106,7 +106,7 @@ class _TuConsultorio extends ConsumerWidget {
                   'TU CONSULTORIO',
                   style: TextStyle(
                     fontSize: 12,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: 0.8,
                     color: ColoresMarca.tinteTexto,
                   ),
@@ -116,7 +116,7 @@ class _TuConsultorio extends ConsumerWidget {
                   nombre.isEmpty ? 'Aún sin tus datos de médico' : nombre,
                   style: const TextStyle(
                     fontSize: 20,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     color: ColoresMarca.tinta,
                   ),
                 ),

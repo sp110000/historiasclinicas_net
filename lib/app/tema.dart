@@ -80,7 +80,7 @@ abstract final class EstilosMarca {
   /// Título de tarjeta y de diálogo.
   static const titulo = TextStyle(
     fontSize: 19,
-    fontWeight: FontWeight.w700,
+    fontWeight: FontWeight.w600,
     letterSpacing: -0.3,
     color: ColoresMarca.tinta,
   );

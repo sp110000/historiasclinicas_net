@@ -266,7 +266,7 @@ class _DocumentoClinicoPageState extends ConsumerState<DocumentoClinicoPage> {
         titleSpacing: 0,
         title: Text(
           '${widget.tipo.etiqueta} · ${ficha.nombreCompleto}',
-          style: const TextStyle(fontWeight: FontWeight.w700),
+          style: const TextStyle(fontWeight: FontWeight.w600),
           overflow: TextOverflow.ellipsis,
         ),
       ),
@@ -602,7 +602,7 @@ class _Bloque extends StatelessWidget {
           titulo.toUpperCase(),
           style: const TextStyle(
             fontSize: 12,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
             letterSpacing: 0.6,
             color: ColoresMarca.textoSuave,
           ),

@@ -274,7 +274,7 @@ class _FilaDiagnosticoState extends ConsumerState<_FilaDiagnostico> {
             child: Text(
               '${indice + 1}',
               style: const TextStyle(
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 color: ColoresMarca.primario,
               ),
             ),

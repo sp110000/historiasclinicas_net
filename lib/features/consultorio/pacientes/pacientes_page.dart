@@ -103,7 +103,7 @@ class _PacientesPageState extends ConsumerState<PacientesPage> {
       appBar: AppBar(
         title: Text(
           total == 0 ? 'Pacientes' : 'Pacientes · $total',
-          style: const TextStyle(fontWeight: FontWeight.w700),
+          style: const TextStyle(fontWeight: FontWeight.w600),
         ),
         actions: [
           if (movil)
@@ -458,7 +458,7 @@ class _FilaPaciente extends StatelessWidget {
                       inicialesFicha(f),
                       style: TextStyle(
                         fontSize: 14,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                         color: vencido
                             ? ColoresMarca.avisoTexto
                             : ColoresMarca.tinta,
@@ -475,7 +475,7 @@ class _FilaPaciente extends StatelessWidget {
                         f.nombreCompleto,
                         style: const TextStyle(
                           fontSize: 15,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       if (detalles.isNotEmpty)

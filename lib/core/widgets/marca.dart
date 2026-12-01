@@ -42,14 +42,14 @@ class NombreMarca extends StatelessWidget {
           const TextSpan(
             text: 'historiasclinicas',
             style: TextStyle(
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w600,
               color: ColoresMarca.tinta,
             ),
           ),
           const TextSpan(
             text: '.net',
             style: TextStyle(
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               color: ColoresMarca.marca,
             ),
           ),

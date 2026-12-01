@@ -315,7 +315,7 @@ class MedicoPage extends ConsumerWidget {
         ),
         title: const Text(
           'Datos del médico',
-          style: TextStyle(fontWeight: FontWeight.w700),
+          style: TextStyle(fontWeight: FontWeight.w600),
         ),
         actions: [
           if (m.configurado)
@@ -734,7 +734,7 @@ class VistaPreviaMedico extends StatelessWidget {
                     Text(
                       o(m.nombre, 'Tu nombre'),
                       style: TextStyle(
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                         fontSize: 15,
                         color: m.nombre.trim().isEmpty
                             ? ColoresMarca.textoSuave

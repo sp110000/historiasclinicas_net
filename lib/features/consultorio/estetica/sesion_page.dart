@@ -138,7 +138,7 @@ class _SesionPageState extends ConsumerState<SesionPage> {
         ),
         title: Text(
           s == null || d == null ? 'Sesión' : '${s.titulo} · ${d.nombre}',
-          style: const TextStyle(fontWeight: FontWeight.w700),
+          style: const TextStyle(fontWeight: FontWeight.w600),
           overflow: TextOverflow.ellipsis,
         ),
       ),

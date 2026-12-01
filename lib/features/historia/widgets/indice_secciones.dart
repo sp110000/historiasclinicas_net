@@ -48,7 +48,7 @@ class IndiceLateral extends ConsumerWidget {
                   style: const TextStyle(
                     fontSize: 12,
                     letterSpacing: 0.9,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     color: ColoresMarca.textoSuave,
                   ),
                 ),
@@ -70,7 +70,7 @@ class IndiceLateral extends ConsumerWidget {
                         TextSpan(
                           text: '$completas de ${conAvance.length}',
                           style: const TextStyle(
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w600,
                             color: ColoresMarca.tinta,
                           ),
                         ),
@@ -260,7 +260,7 @@ class _ElementoIndice extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 14,
-                      fontWeight: activa ? FontWeight.w800 : FontWeight.w500,
+                      fontWeight: activa ? FontWeight.w600 : FontWeight.w500,
                       color: activa
                           ? ColoresMarca.tinta
                           : ColoresMarca.tintaSuave,
@@ -354,7 +354,7 @@ class _NumeroIndice extends StatelessWidget {
           '$numero',
           style: TextStyle(
             fontSize: 11.5,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
             color: texto,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
@@ -441,7 +441,7 @@ class _ListaParaFinalizar extends StatelessWidget {
                   lista ? 'Lista para finalizar' : 'Para finalizar falta',
                   style: TextStyle(
                     fontSize: 14,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     color: lista
                         ? ColoresMarca.estadoOk
                         : ColoresMarca.avisoTexto,

@@ -465,7 +465,7 @@ class _RecetaPageState extends ConsumerState<RecetaPage> {
         titleSpacing: 0,
         title: const Text(
           'Receta',
-          style: TextStyle(fontWeight: FontWeight.w700),
+          style: TextStyle(fontWeight: FontWeight.w600),
         ),
         actions: acciones,
       ),

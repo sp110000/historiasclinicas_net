@@ -115,7 +115,7 @@ class _ValoracionPageState extends ConsumerState<ValoracionPage> {
         ),
         title: Text(
           d == null ? 'Valoración' : 'Valoración · ${d.nombre}',
-          style: const TextStyle(fontWeight: FontWeight.w700),
+          style: const TextStyle(fontWeight: FontWeight.w600),
         ),
       ),
       body: v == null || d == null

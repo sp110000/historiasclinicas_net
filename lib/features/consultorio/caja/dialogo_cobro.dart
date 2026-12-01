@@ -288,7 +288,7 @@ class FilaValor extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final estilo = TextStyle(
-      fontWeight: fuerte ? FontWeight.w700 : FontWeight.w400,
+      fontWeight: fuerte ? FontWeight.w600 : FontWeight.w400,
       fontSize: fuerte ? 16 : 14,
       color: color,
     );

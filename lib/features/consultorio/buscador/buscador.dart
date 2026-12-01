@@ -347,7 +347,7 @@ class _FilaPaciente extends StatelessWidget {
             ),
             child: Text(
               inicialesFicha(f),
-              style: const TextStyle(fontWeight: FontWeight.w800),
+              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
           ),
         ),
@@ -360,7 +360,7 @@ class _FilaPaciente extends StatelessWidget {
                 f.nombreCompleto,
                 style: const TextStyle(
                   fontSize: 15.5,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               Text(

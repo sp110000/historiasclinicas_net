@@ -350,7 +350,7 @@ class _EstudioPageState extends ConsumerState<EstudioPage> {
         title: Text(
           e.titulo,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontWeight: FontWeight.w700),
+          style: const TextStyle(fontWeight: FontWeight.w600),
         ),
       ),
       body: CuerpoConsultorio(
@@ -809,7 +809,7 @@ class _Franja extends StatelessWidget {
               Text(
                 paciente ?? 'Paciente',
                 style: const TextStyle(
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   fontSize: 16,
                 ),
               ),

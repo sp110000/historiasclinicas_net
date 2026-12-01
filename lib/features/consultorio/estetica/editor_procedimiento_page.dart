@@ -98,7 +98,7 @@ class _EditorProcedimientoPageState
         ),
         title: Text(
           '${d.nombre} · ${_esBorrador ? 'borrador' : 'nueva versión'} v$_version',
-          style: const TextStyle(fontWeight: FontWeight.w700),
+          style: const TextStyle(fontWeight: FontWeight.w600),
         ),
       ),
       body: CuerpoConsultorio(

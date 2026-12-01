@@ -222,7 +222,7 @@ class _Alerta extends StatelessWidget {
                     titulo,
                     style: TextStyle(
                       fontSize: 12,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: 0.5,
                       color: color,
                     ),

@@ -91,7 +91,7 @@ class _AgendaPageState extends ConsumerState<AgendaPage> {
       appBar: AppBar(
         title: const Text(
           'Agenda',
-          style: TextStyle(fontWeight: FontWeight.w700),
+          style: TextStyle(fontWeight: FontWeight.w600),
         ),
         actions: [
           if (!movil)
@@ -151,7 +151,7 @@ class _AgendaPageState extends ConsumerState<AgendaPage> {
                   titulo,
                   style: const TextStyle(
                     fontSize: 17,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 if (!movil)
@@ -502,7 +502,7 @@ class TarjetaCita extends ConsumerWidget {
                             if (conFecha) diaYFecha(c.inicio),
                             rangoHoras(c),
                           ].join(' · '),
-                          style: const TextStyle(fontWeight: FontWeight.w700),
+                          style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
                         Row(
                           mainAxisSize: MainAxisSize.min,
@@ -768,7 +768,7 @@ class _ColumnaDia extends ConsumerWidget {
                     Text(
                       '${nombreDia(dia)} ${dia.day}',
                       style: TextStyle(
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                         color: esHoy
                             ? ColoresMarca.primario
                             : ColoresMarca.tinta,
@@ -850,7 +850,7 @@ class _BloqueCita extends StatelessWidget {
                       rangoHoras(cita),
                       style: const TextStyle(
                         fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),

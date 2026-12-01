@@ -98,7 +98,7 @@ class _InventarioPageState extends ConsumerState<InventarioPage> {
       appBar: AppBar(
         title: const Text(
           'Inventario',
-          style: TextStyle(fontWeight: FontWeight.w700),
+          style: TextStyle(fontWeight: FontWeight.w600),
         ),
         actions: [
           if (movil)

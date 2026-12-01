@@ -8,7 +8,6 @@ import '../../../core/consultorio/agenda/horario.dart';
 import '../../../core/consultorio/agenda/recordatorio.dart' show diaLargo;
 import '../../../core/consultorio/caja/catalogo.dart' show formatoPesos;
 import '../../../core/widgets/ilustraciones.dart';
-import '../../../core/widgets/tarjeta_seccion.dart' show sombraTarjeta;
 import '../../medico/medico_provider.dart';
 import '../agenda/acciones_cita.dart';
 import '../buscador/buscador.dart' show inicialesFicha;
@@ -78,8 +77,8 @@ class InicioPage extends ConsumerWidget {
                   Text(
                     '${fecha[0].toUpperCase()}${fecha.substring(1)}',
                     style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w400,
                       color: ColoresMarca.textoSuave,
                     ),
                   ),
@@ -89,9 +88,9 @@ class InicioPage extends ConsumerWidget {
                     child: Text(
                       nombre.isEmpty ? saludo : '$saludo, $nombre',
                       style: TextStyle(
-                        fontSize: movil ? 24 : 30,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.5,
+                        fontSize: movil ? 22 : 26,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -0.26,
                         height: 1.15,
                         color: ColoresMarca.tinta,
                       ),
@@ -127,7 +126,7 @@ class InicioPage extends ConsumerWidget {
   }
 }
 
-/// Tarjeta blanca con la sombra cálida de la marca.
+/// Tarjeta blanca con borde fino (sin sombra, rediseño ERP).
 class _Tarjeta extends StatelessWidget {
   const _Tarjeta({required this.child, this.relleno});
 
@@ -140,8 +139,7 @@ class _Tarjeta extends StatelessWidget {
     decoration: BoxDecoration(
       color: Colors.white,
       borderRadius: RadiosMarca.tarjeta,
-      border: Border.all(color: ColoresMarca.separador),
-      boxShadow: sombraTarjeta,
+      border: Border.all(color: ColoresMarca.borde),
     ),
     child: child,
   );
@@ -164,8 +162,8 @@ class _TituloBloque extends StatelessWidget {
             child: Text(
               texto,
               style: const TextStyle(
-                fontSize: 19,
-                fontWeight: FontWeight.w800,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
                 color: ColoresMarca.tinta,
               ),
             ),
@@ -239,7 +237,7 @@ class _SiguientePaciente extends ConsumerWidget {
                   inicialesFicha(ficha),
                   style: const TextStyle(
                     fontSize: 20,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     color: ColoresMarca.tinta,
                   ),
                 ),
@@ -254,7 +252,7 @@ class _SiguientePaciente extends ConsumerWidget {
                     ficha.nombreCompleto,
                     style: const TextStyle(
                       fontSize: 24,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: -0.4,
                       height: 1.2,
                       color: ColoresMarca.tinta,
@@ -319,7 +317,7 @@ class _SiguientePaciente extends ConsumerWidget {
               icon: const Icon(Icons.arrow_forward_rounded),
               label: const Text(
                 'Empezar consulta',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
             ),
             OutlinedButton(
@@ -463,7 +461,7 @@ class _FilaCita extends StatelessWidget {
                 _hora(cita.inicio),
                 style: const TextStyle(
                   fontSize: 15.5,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                   fontFeatures: [FontFeature.tabularFigures()],
                 ),
               ),
@@ -475,7 +473,7 @@ class _FilaCita extends StatelessWidget {
                       children: [
                         Text(
                           nombre,
-                          style: const TextStyle(fontWeight: FontWeight.w700),
+                          style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
                         Text(
                           cita.tipo.etiqueta,
@@ -492,7 +490,7 @@ class _FilaCita extends StatelessWidget {
                           child: Text(
                             nombre,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontWeight: FontWeight.w700),
+                            style: const TextStyle(fontWeight: FontWeight.w600),
                           ),
                         ),
                         Expanded(
@@ -642,7 +640,7 @@ class _FilaPendiente extends StatelessWidget {
               children: [
                 Text(
                   titulo,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+                  style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
                 if (texto.isNotEmpty)
                   Text(
@@ -752,7 +750,7 @@ class _FilaNumero extends StatelessWidget {
             valor,
             style: const TextStyle(
               fontSize: 17,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w600,
               fontFeatures: [FontFeature.tabularFigures()],
             ),
           ),
@@ -808,7 +806,7 @@ class _Chip extends StatelessWidget {
             texto,
             style: TextStyle(
               fontSize: 13.5,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               color: color,
             ),
           ),

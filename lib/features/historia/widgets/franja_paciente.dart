@@ -96,7 +96,7 @@ class _Franja extends StatelessWidget {
                   iniciales(paciente.nombre),
                   style: const TextStyle(
                     fontSize: 13,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     color: ColoresMarca.tinta,
                   ),
                 ),
@@ -113,7 +113,7 @@ class _Franja extends StatelessWidget {
                     text: paciente.nombre,
                     style: const TextStyle(
                       fontSize: 15,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                       color: ColoresMarca.tinta,
                     ),
                   ),
@@ -192,7 +192,7 @@ class _ChipAlergias extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 13,
-                  fontWeight: niega ? FontWeight.w600 : FontWeight.w800,
+                  fontWeight: niega ? FontWeight.w600 : FontWeight.w600,
                   color: niega ? ColoresMarca.tintaSuave : ColoresMarca.error,
                 ),
               ),

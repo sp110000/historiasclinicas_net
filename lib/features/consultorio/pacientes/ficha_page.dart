@@ -129,7 +129,7 @@ class _FichaPageState extends ConsumerState<FichaPage> {
         ),
         title: const Text(
           'Ficha del paciente',
-          style: TextStyle(fontWeight: FontWeight.w700),
+          style: TextStyle(fontWeight: FontWeight.w600),
         ),
       ),
       body: ListView(

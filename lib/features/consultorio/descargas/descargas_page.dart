@@ -20,7 +20,7 @@ class DescargasPage extends StatelessWidget {
       appBar: AppBar(
         title: const Text(
           'Descargas',
-          style: TextStyle(fontWeight: FontWeight.w700),
+          style: TextStyle(fontWeight: FontWeight.w600),
         ),
       ),
       body: CuerpoConsultorio(

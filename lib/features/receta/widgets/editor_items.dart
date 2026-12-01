@@ -282,7 +282,7 @@ class _TarjetaItemRecetaState extends ConsumerState<TarjetaItemReceta> {
                     '$numero',
                     style: const TextStyle(
                       color: Colors.white,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),

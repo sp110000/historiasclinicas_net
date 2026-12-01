@@ -116,7 +116,7 @@ class _CajaPageState extends ConsumerState<CajaPage> {
       appBar: AppBar(
         title: const Text(
           'Caja',
-          style: TextStyle(fontWeight: FontWeight.w700),
+          style: TextStyle(fontWeight: FontWeight.w600),
         ),
         actions: [
           FilledButton.icon(
@@ -571,7 +571,7 @@ class _Renglon extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 formatoPesos(valor!),
-                style: const TextStyle(fontWeight: FontWeight.w700),
+                style: const TextStyle(fontWeight: FontWeight.w600),
               ),
             ],
           ],
@@ -847,7 +847,7 @@ class _Recaudado extends StatelessWidget {
                 Text(
                   titulo,
                   style: const TextStyle(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     color: Color(0xFFFFCBA4),
                   ),
                 ),
@@ -859,7 +859,7 @@ class _Recaudado extends StatelessWidget {
                     formatoPesos(total),
                     style: const TextStyle(
                       fontSize: 34,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: -0.5,
                       color: Colors.white,
                       fontFeatures: [FontFeature.tabularFigures()],

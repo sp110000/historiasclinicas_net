@@ -792,7 +792,7 @@ class _HistoriaPageState extends ConsumerState<HistoriaPage> {
             onPressed: _formularReceta,
             icon: const Text(
               '℞',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
             ),
             label: const Text('Formular receta'),
           ),
@@ -840,7 +840,7 @@ class _HistoriaPageState extends ConsumerState<HistoriaPage> {
                 onPressed: _formularReceta,
                 icon: const Text(
                   '℞',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
                 ),
                 label: const Text('Receta'),
               ),

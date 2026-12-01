@@ -90,7 +90,7 @@ class _FilaSistema extends StatelessWidget {
       side: BorderSide(color: estado == e ? fondo : ColoresMarca.bordeCampo),
       labelStyle: TextStyle(
         color: estado == e ? color : ColoresMarca.tintaSuave,
-        fontWeight: estado == e ? FontWeight.w700 : FontWeight.w500,
+        fontWeight: estado == e ? FontWeight.w600 : FontWeight.w500,
       ),
       onSelected: (si) => alCambiar(
         HallazgoSistema(estado: si ? e : null, detalle: hallazgo.detalle),

@@ -25,7 +25,7 @@ class ProcedimientosPage extends ConsumerWidget {
       appBar: AppBar(
         title: const Text(
           'Procedimientos',
-          style: TextStyle(fontWeight: FontWeight.w700),
+          style: TextStyle(fontWeight: FontWeight.w600),
         ),
         actions: [
           if (movil)
