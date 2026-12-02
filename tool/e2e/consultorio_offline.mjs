@@ -528,7 +528,8 @@ await context.close();
   await escribir(p, 'Nueva evolución *', 'Control. Peso estable, buena tolerancia.');
   await escribir(p, 'Próximo control', '15/12/2026');
   await captura(p, 'p6_evolucion_con_franja.png');
-  await pulsar(p, 'Descargar historia actualizada');
+  // El riel del consultorio deja ~1190 px: la barra usa la etiqueta corta.
+  await boton(p, /^Descargar( historia actualizada)?$/).click();
   const opcion = p.getByText('Guardar como nueva versión', { exact: false }).first();
   const v3 = await descargar(p, async () => {
     await p.waitForTimeout(500);

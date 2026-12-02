@@ -491,7 +491,8 @@ let medicoGuardado;
   await boton(page, 'Agregar evolución').click();
   await escribir(page, 'Nueva evolución *', 'Afebril. Mejoría de la odinofagia. Continúa manejo.');
   await captura(page, '06_evolucion_nueva.png');
-  await boton(page, 'Descargar historia actualizada').click();
+  // Con el riel del consultorio la barra usa la etiqueta corta («Descargar»).
+  await boton(page, /^Descargar( historia actualizada)?$/).click();
   v2 = await descargar(page, () =>
     page.getByText('Guardar como nueva versión (_v2)', { exact: true }).first().click(),
   );
