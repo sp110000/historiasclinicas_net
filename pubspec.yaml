@@ -38,7 +38,6 @@ flutter:
     - assets/ihce/catalogos_guia.json
     - assets/ihce/fhir.schema.json
     - assets/marca/logo.png
-    - assets/vierordt/icono.png
     - assets/vierordt/vista_1.jpg
     - assets/vierordt/vista_2.jpg
     - assets/vierordt/vista_3.jpg

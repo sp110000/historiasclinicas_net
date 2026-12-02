@@ -233,7 +233,7 @@ class _DescargasPageState extends State<DescargasPage> {
 
   Widget _cabecera(bool movil) {
     final p = _detectada;
-    final logo = LogoVierordt(size: movil ? 88 : 150);
+    final logo = LogoVierordt(size: movil ? 88 : 150, animate: false);
     final textos = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
