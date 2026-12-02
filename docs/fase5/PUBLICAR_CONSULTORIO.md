@@ -28,7 +28,10 @@ Desde el 25/11/2026 el consultorio se publica en la misma dirección del sitio, 
    - Safari: *Compartir* → *Agregar a pantalla de inicio*. Así es menos probable que Safari borre lo guardado.
 3. **Ajustes** → crea la frase de acceso, descarga e imprime la **hoja de recuperación** y confirma los últimos 4 caracteres.
 4. **Ajustes → Respaldo → Respaldar ahora.** Guarda el archivo `.hcrespaldo` en dos lugares distintos, por ejemplo una memoria USB y tu nube.
-5. **Ajustes → Seguridad → Medir la derivación.** Envíame los dos tiempos (PBKDF2 y Argon2id) de tu Mac y de tu celular.
+5. **Ajustes → Respaldo → Respaldo automático → Elegir carpeta…** (Chrome o Edge en un computador). Elige una carpeta de ese equipo —o la de Google Drive, OneDrive o Dropbox— y desde ahí el consultorio guardará **solo** un respaldo cada 4 horas de uso y al bloquearse, releído y comprobado, y conservará los últimos 30. Van cifrados: en la nube nadie más puede abrirlos. Si al reiniciar el navegador aparece **«Respaldo automático en pausa»**, pulsa **Reanudar** (es un toque, por seguridad del navegador).
+6. **Ajustes → Seguridad → Medir la derivación.** Envíame los dos tiempos (PBKDF2 y Argon2id) de tu Mac y de tu celular.
+
+En el celular no hay carpeta: allí **Respaldar ahora** abre *Compartir* para que elijas Drive, iCloud o Archivos.
 
 **En un segundo equipo** (por ejemplo, el celular): abre la misma dirección, elige *«Tengo un respaldo: restaurarlo»* y usa el respaldo del equipo principal. Así los dos comparten la llave. Luego, en **Ajustes → Equipo secundario**, marca el celular como secundario: lo que hagas allí vuelve al principal en un paquete cifrado (*«Exportar paquete de este equipo»* en el celular y *«Combinar un paquete»* en el portátil).
 

@@ -1465,6 +1465,7 @@ lib/
       widgets/                       # gráficas, CampoMoneda, CampoCantidad, etiquetas neutras
 test/consultorio/                    # unitarias y de widgets por subfase
 tool/e2e/consultorio_offline.mjs     # flujo sin conexión con la bandera encendida
+tool/e2e/respaldo_carpeta.mjs        # respaldo automático a una carpeta (Chromium y OPFS)
 docs/FASE5.md, docs/fase5/           # este plan, resultados y capturas
 ```
 
@@ -1733,3 +1734,37 @@ Si en la implementación algo exigiera un paquete nuevo (por ejemplo, `image` pa
   volumen»), impresión normal y si pide consentimiento; copiar como plantilla
   propia; volver a la original o quitar la propia. Se guardan cifradas en
   `configuracion/plantillasEco`. Los informes ya creados no cambian.
+
+## Respaldo automático a una carpeta (01/12/2026)
+
+Pediste que el respaldo no dependiera de acordarse: que se guarde solo.
+
+- **Carpeta elegida una vez** (Ajustes → Respaldo → Respaldo automático): el
+  consultorio escribe ahí un `.hcrespaldo` **cada 4 horas de uso**, al abrirlo
+  si toca y **al bloquearse** si el último tiene más de 30 minutos. Sirve
+  cualquier carpeta del equipo, incluida la de Google Drive, OneDrive o
+  Dropbox: los respaldos suben cifrados y nadie más puede abrirlos.
+- **Se comprueba al escribir:** se relee el archivo y su SHA-256 debe
+  coincidir con el del respaldo; si no, avisa y no lo da por bueno.
+  **Conserva los 30 más nuevos** (`Respaldo_consultorio_auto_AAAA-MM-DD_HHMM.hcrespaldo`)
+  y nunca toca otros archivos de la carpeta.
+- **Solo Chrome y Edge de escritorio** pueden escribir en una carpeta sin
+  abrir un diálogo cada vez. En los demás navegadores (Firefox, Safari) no hay
+  respaldo automático y la app lo explica. Allí, y en el celular, «Respaldar
+  ahora» es de un toque: abre **Compartir** (Drive, iCloud, Archivos…) en
+  Android y iOS, y descarga el archivo en el resto.
+- **Si el navegador pide reautorizar la carpeta** al reiniciarlo, aparece el
+  aviso «Respaldo automático en pausa» con **Reanudar**, en Ajustes y en la
+  franja de avisos. Mientras está activo y sin errores, el aviso de «hace días
+  que no respaldas» no molesta.
+- **Al bloquear** se respalda antes de cerrar la llave (máximo 2 minutos); si
+  falla, el bloqueo sigue igual.
+- **Pruebas:** reglas (nombre, cuándo toca, retención y que no toca archivos
+  ajenos), controlador con una carpeta falsa (respaldo al elegir, cadencia,
+  verificación, retención, pausa y reanudar, y desactivar) y una **e2e en
+  Chromium** con la CSP de producción que sustituye el selector de carpetas
+  por OPFS y comprueba que el archivo es un respaldo íntegro y que la carpeta
+  sigue elegida tras recargar. La e2e corre en la CI.
+- **Decisión:** el respaldo automático no reemplaza el manual. El primero
+  sigue siendo a mano y en dos lugares (ver
+  [fase5/PUBLICAR_CONSULTORIO.md](fase5/PUBLICAR_CONSULTORIO.md)).

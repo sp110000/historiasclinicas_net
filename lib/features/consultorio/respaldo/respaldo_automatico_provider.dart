@@ -51,6 +51,7 @@ class EstadoRespaldoAutomatico {
     bool borrarCarpeta = false,
     PermisoCarpeta? permiso,
     DateTime? ultimo,
+    bool borrarUltimo = false,
     String? error,
     bool borrarError = false,
     bool? trabajando,
@@ -59,7 +60,7 @@ class EstadoRespaldoAutomatico {
     puedeCompartir: puedeCompartir,
     carpeta: borrarCarpeta ? null : carpeta ?? this.carpeta,
     permiso: permiso ?? this.permiso,
-    ultimo: ultimo ?? this.ultimo,
+    ultimo: borrarUltimo ? null : ultimo ?? this.ultimo,
     error: borrarError ? null : error ?? this.error,
     trabajando: trabajando ?? this.trabajando,
   );
@@ -123,7 +124,7 @@ class ControladorRespaldoAutomatico extends Notifier<EstadoRespaldoAutomatico> {
         puedeCompartir: state.puedeCompartir,
         carpeta: nombre,
         permiso: permiso,
-        ultimo: ultimo ?? state.ultimo,
+        ultimo: ultimo,
         error: state.error,
       );
     } catch (e) {
@@ -157,9 +158,12 @@ class ControladorRespaldoAutomatico extends Notifier<EstadoRespaldoAutomatico> {
 
   Future<void> desactivar() async {
     await _c.olvidar();
-    state = EstadoRespaldoAutomatico(
-      disponible: state.disponible,
-      puedeCompartir: state.puedeCompartir,
+    state = state.copyWith(
+      borrarCarpeta: true,
+      borrarUltimo: true,
+      borrarError: true,
+      permiso: PermisoCarpeta.sinCarpeta,
+      trabajando: false,
     );
   }
 

@@ -30,11 +30,12 @@ Future<void> respaldarYDescargar(BuildContext context, WidgetRef ref) async {
           .read(respaldoAutomaticoProvider.notifier)
           .respaldarSiToca(forzar: true);
       final despues = ref.read(respaldoAutomaticoProvider);
+      final destino = despues.carpeta ?? auto.carpeta;
+      final guardado = destino == null
+          ? 'Respaldo guardado en la carpeta.'
+          : 'Respaldo guardado en la carpeta «$destino».';
       if (context.mounted) {
-        mostrarMensaje(
-          context,
-          despues.error ?? 'Respaldo guardado en la carpeta «${auto.carpeta}».',
-        );
+        mostrarMensaje(context, despues.error ?? guardado);
       }
       return;
     }

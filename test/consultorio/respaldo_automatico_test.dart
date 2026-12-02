@@ -15,22 +15,34 @@ import 'package:historiasclinicas_net/features/consultorio/respaldo/respaldo_aut
 import 'ayudas_consultorio.dart';
 
 class _CarpetaFalsa implements CarpetaRespaldo {
+  _CarpetaFalsa({this.disponible = true});
+
+  @override
+  final bool disponible;
   final archivos = <String, List<int>>{};
   String? elegida;
   var permisoActual = PermisoCarpeta.concedido;
   var corromper = false;
 
-  @override
-  bool get disponible => true;
+  /// Llamadas al navegador; en los equipos sin carpeta debe quedarse en 0.
+  var llamadas = 0;
+
   @override
   bool get puedeCompartir => false;
   @override
   Future<String?> elegir() async => elegida = 'Google Drive';
   @override
-  Future<String?> nombre() async => elegida;
+  Future<String?> nombre() async {
+    llamadas++;
+    return elegida;
+  }
+
   @override
-  Future<PermisoCarpeta> permiso() async =>
-      elegida == null ? PermisoCarpeta.sinCarpeta : permisoActual;
+  Future<PermisoCarpeta> permiso() async {
+    llamadas++;
+    return elegida == null ? PermisoCarpeta.sinCarpeta : permisoActual;
+  }
+
   @override
   Future<PermisoCarpeta> pedirPermiso() async =>
       permisoActual = PermisoCarpeta.concedido;
@@ -44,8 +56,11 @@ class _CarpetaFalsa implements CarpetaRespaldo {
   }
 
   @override
-  Future<List<String>> listar(String prefijo) async =>
-      archivos.keys.where((n) => n.startsWith(prefijo)).toList();
+  Future<List<String>> listar(String prefijo) async {
+    llamadas++;
+    return archivos.keys.where((n) => n.startsWith(prefijo)).toList();
+  }
+
   @override
   Future<void> borrar(String nombre) async => archivos.remove(nombre);
   @override
@@ -176,5 +191,40 @@ void main() {
       expect(c.read(respaldoAutomaticoProvider).activo, isTrue);
       expect(carpeta.archivos, hasLength(2));
     });
+
+    test('desactivar olvida la carpeta y el último respaldo', () async {
+      await ctrl().elegirCarpeta();
+      expect(c.read(respaldoAutomaticoProvider).ultimo, isNotNull);
+      await ctrl().desactivar();
+      final e = c.read(respaldoAutomaticoProvider);
+      expect(e.carpeta, isNull);
+      expect(e.permiso, PermisoCarpeta.sinCarpeta);
+      expect(e.ultimo, isNull);
+      expect(e.activo, isFalse);
+      expect(e.error, isNull);
+    });
+  });
+
+  test('sin navegador con carpetas no toca nada', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final banco = BancoConsultorio();
+    final carpeta = _CarpetaFalsa(disponible: false);
+    final c = ProviderContainer(
+      overrides: [
+        servicioConsultorioProvider.overrideWithValue(banco.servicio),
+        carpetaRespaldoProvider.overrideWithValue(carpeta),
+        preferenciasProvider.overrideWithValue(prefs),
+      ],
+    );
+    addTearDown(c.dispose);
+    c.read(respaldoAutomaticoProvider);
+    await c.read(consultorioProvider.notifier).crear(fraseDePrueba);
+    final control = c.read(respaldoAutomaticoProvider.notifier);
+    expect(c.read(respaldoAutomaticoProvider).disponible, isFalse);
+    await control.actualizar();
+    await control.respaldarSiToca(forzar: true);
+    expect(carpeta.llamadas, 0);
+    expect(carpeta.archivos, isEmpty);
   });
 }

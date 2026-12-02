@@ -4,7 +4,7 @@ Historia clínica y receta en el navegador. Sin servidor, sin base de datos y si
 
 **Estado:** las cuatro fases están completadas: historia clínica, datos del médico con firma y sello, receta A5, CIE-10 de SISPRO incluido, PDF final, app instalable sin conexión y guía de despliegue. Diseño visual 2b «Clínico sobrio» en [docs/DISENO.md](docs/DISENO.md). Ver [docs/FASE4.md](docs/FASE4.md), [docs/FASE3.md](docs/FASE3.md), [docs/FASE2.md](docs/FASE2.md), [docs/FASE1.md](docs/FASE1.md), [docs/FASE0.md](docs/FASE0.md) y el plan en [docs/PLAN.md](docs/PLAN.md). **Para publicar: [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md).**
 
-**Fase 5, el consultorio (terminada y aprobada el 25/11/2026; publicada en `historiasclinicas.net`):** el sistema del consultorio en el navegador, sin servidor y sin conexión, detrás de la bandera `CONSULTORIO_ENABLED` (apagada por defecto; con ella apagada, el sitio se comporta como antes; `pages.yml` la enciende). Almacén local cifrado con frase y código de recuperación, y respaldo cifrado (5.0); pacientes con ficha longitudinal e importación de PDF (5.1); seguimiento y fotos cifradas (5.2); programa de peso con GLP-1, valoración, consentimiento y sesión de hidrolipoclasia (5.3); certificados, incapacidad, órdenes y remisión (5.4); agenda (5.5); caja, recibos y paquetes (5.6); inventario con lotes (5.7); y notas «VERIFICAR» con su registro y modo presentación (5.8). Plan, avance y cierre en [docs/FASE5.md](docs/FASE5.md); para usarlo (la frase, el respaldo y los equipos): [docs/fase5/PUBLICAR_CONSULTORIO.md](docs/fase5/PUBLICAR_CONSULTORIO.md).
+**Fase 5, el consultorio (terminada y aprobada el 25/11/2026; publicada en `historiasclinicas.net`):** el sistema del consultorio en el navegador, sin servidor y sin conexión, detrás de la bandera `CONSULTORIO_ENABLED` (apagada por defecto; con ella apagada, el sitio se comporta como antes; `pages.yml` la enciende). Almacén local cifrado con frase y código de recuperación, y respaldo cifrado (5.0); pacientes con ficha longitudinal e importación de PDF (5.1); seguimiento y fotos cifradas (5.2); programa de peso con GLP-1, valoración, consentimiento y sesión de hidrolipoclasia (5.3); certificados, incapacidad, órdenes y remisión (5.4); agenda (5.5); caja, recibos y paquetes (5.6); inventario con lotes (5.7); y notas «VERIFICAR» con su registro y modo presentación (5.8); desde el 01/12/2026, respaldo automático a una carpeta en Chrome y Edge, y «Compartir» en el celular. Plan, avance y cierre en [docs/FASE5.md](docs/FASE5.md); para usarlo (la frase, el respaldo y los equipos): [docs/fase5/PUBLICAR_CONSULTORIO.md](docs/fase5/PUBLICAR_CONSULTORIO.md).
 
 ## Requisitos
 - Flutter **3.38.10** (stable), Dart 3.10.9.
@@ -33,6 +33,7 @@ node tool/e2e/pwa_offline.mjs      # app instalada: recargar sin conexión, actu
 # con BASE_URL=http://localhost:8766/ y SITIO=build/web-consultorio:
 node tool/e2e/servidor.mjs 8766 build/web-consultorio &
 node tool/e2e/consultorio_offline.mjs  # frase, bloqueo, respaldo y restauración; pacientes, ficha, autorización y receta; mediciones, fotos e informe; programa de peso, valoración, consentimiento y sesión; certificado, incapacidad, orden y remisión, y su reimportación; agenda, WhatsApp interceptado y «Atender»; caja con abono, paquete, recibos y cierre; inventario con lotes; notas verificadas y modo presentación (sin conexión)
+node tool/e2e/respaldo_carpeta.mjs     # respaldo automático a una carpeta (Chromium y OPFS); usa el servidor de 8766
 ```
 GitHub Actions: `.github/workflows/ci.yml` ejecuta formato, análisis, tests, las dos compilaciones (sin y con el consultorio) y las pruebas en Chromium en cada push, y `.github/workflows/pages.yml` publica el sitio con el consultorio en GitHub Pages (`historiasclinicas.net`) en cada push a `main`. Pasos en [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md).
 
@@ -45,7 +46,8 @@ lib/
     cie10/          catálogo CIE-10: el incluido (SISPRO) y el importado (Excel, CSV, JSON; IndexedDB)
     clinica/        edad, IMC, gestación, rangos de signos vitales
     consultorio/    Fase 5 (bandera CONSULTORIO_ENABLED): almacén cifrado en IndexedDB, llavero y
-                    AES-256-GCM, repositorio, migraciones, respaldo .hcrespaldo, hoja de recuperación;
+                    AES-256-GCM, repositorio, migraciones, respaldo .hcrespaldo y automático a una
+                    carpeta, hoja de recuperación;
                     índice de pacientes (fichas, historias, recetas), plantillas y documentos firmados;
                     mediciones, fotos (sin EXIF), informe de seguimiento y paquete .hcpaquete;
                     programa de peso y GLP-1, plantillas de procedimiento, valoración,

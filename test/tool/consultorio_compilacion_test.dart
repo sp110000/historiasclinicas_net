@@ -36,6 +36,12 @@ void main() {
     expect(ci, contains('--con-modulo'));
   });
 
+  test('la CI prueba el respaldo automático a una carpeta', () {
+    final ci = File('.github/workflows/ci.yml').readAsStringSync();
+    expect(ci, contains('tool/e2e/respaldo_carpeta.mjs'));
+    expect(ci, contains('build/e2e-consultorio/respaldo-carpeta'));
+  });
+
   test('la marca del módulo se detecta en el JS compilado', () {
     expect(contieneModulo('var a="historiasclinicas_consultorio";'), isTrue);
     expect(contieneModulo('var a="historiasclinicas_ihce";'), isFalse);

@@ -172,6 +172,14 @@ jobs:
           sleep 1
           node tool/e2e/consultorio_offline.mjs
 
+      # El respaldo automático a una carpeta usa OPFS (el selector de carpetas
+      # no se puede pulsar en una prueba) y la CSP de producción.
+      - name: Respaldo automático a una carpeta (Chromium y OPFS)
+        run: |
+          node tool/e2e/servidor.mjs 8768 build/web-consultorio &
+          sleep 1
+          BASE_URL=http://localhost:8768/ OUT_DIR=build/e2e-consultorio/respaldo-carpeta node tool/e2e/respaldo_carpeta.mjs
+
       # Las de siempre, sobre lo publicado: la historia y la receta sin
       # consultorio creado, y la app instalada (actualizar sin perder lo
       # escrito).
