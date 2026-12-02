@@ -795,7 +795,13 @@ class _HistoriaPageState extends ConsumerState<HistoriaPage> {
             onPressed: _formularReceta,
             icon: const Text(
               '℞',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+              // Instrument Sans no trae ℞: Inter (empaquetada) lo dibuja sin
+              // pedir la fuente a la red.
+              style: TextStyle(
+                fontFamilyFallback: ['Inter'],
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+              ),
             ),
             label: const Text('Formular receta'),
           ),
@@ -843,7 +849,11 @@ class _HistoriaPageState extends ConsumerState<HistoriaPage> {
                 onPressed: _formularReceta,
                 icon: const Text(
                   '℞',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    fontFamilyFallback: ['Inter'],
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 label: const Text('Receta'),
               ),

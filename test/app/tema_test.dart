@@ -47,7 +47,7 @@ void main() {
       for (final p in t.renderObjectList<RenderParagraph>(
         find.byType(RichText),
       ))
-        p.text.toPlainText(): _familia(p.text),
+        p.text.toPlainText(): (_familia(p.text), _respaldo(p.text)),
     };
     for (final texto in [
       'cuerpo',
@@ -62,7 +62,14 @@ void main() {
       'diálogo',
       'contenido',
     ]) {
-      expect(textos[texto], 'InstrumentSans', reason: texto);
+      expect(textos[texto]!.$1, 'InstrumentSans', reason: texto);
+      // Inter trae los símbolos de la app (℞, flechas, «»): sin respaldo, el
+      // motor los buscaría en la red.
+      expect(
+        textos[texto]!.$2,
+        contains('Inter'),
+        reason: '$texto sin respaldo',
+      );
     }
   });
 
@@ -142,4 +149,17 @@ String? _familia(InlineSpan span) {
     return true;
   });
   return familia ?? span.style?.fontFamily;
+}
+
+/// Letras de respaldo del primer tramo con texto.
+List<String> _respaldo(InlineSpan span) {
+  List<String>? respaldo;
+  span.visitChildren((s) {
+    if (s is TextSpan && (s.text ?? '').isNotEmpty) {
+      respaldo = s.style?.fontFamilyFallback ?? span.style?.fontFamilyFallback;
+      return false;
+    }
+    return true;
+  });
+  return respaldo ?? span.style?.fontFamilyFallback ?? const [];
 }

@@ -42,8 +42,9 @@ quedaba cerca del carmesí de las alergias) al 22°. Lo demás no cambió.
 | Fondo de la app | `fondo` | #FAF6F3 | — |
 | Selección | `tinte` / `tinteTexto` | #FFF1E6 / #9A3B07 | 6,3:1 sobre el tinte |
 
-La fuente sigue siendo Inter, incluida en el sitio (sin peticiones a
-terceros).
+La tipografía del rediseño es Instrument Sans, incluida en el sitio; Inter
+queda como respaldo para los símbolos que Instrument Sans no trae (℞,
+flechas, «»). Sin peticiones a terceros.
 
 ## Partes
 

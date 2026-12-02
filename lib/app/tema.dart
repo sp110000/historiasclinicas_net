@@ -110,16 +110,22 @@ ThemeData temaClaro() {
   // Los estilos de los temas de componentes no heredan la familia del
   // TextTheme: sin [fuente] saldrían con la fuente de respaldo del motor.
   const fuente = 'InstrumentSans';
+  // Inter viaja con la app y trae los símbolos que Instrument Sans no tiene
+  // (℞ de «Formular receta», flechas, «»): sin respaldo, el motor los pediría
+  // a la red y, al no encontrar los archivos, reintentaría sin parar.
+  const respaldo = ['Inter'];
   // La etiqueta va siempre sobre el borde y Flutter la dibuja al 75 %: con
   // 13 / 0,75 se ve a los 13 px del diseño.
   const etiqueta = TextStyle(
     fontFamily: fuente,
+    fontFamilyFallback: respaldo,
     fontSize: 13 / 0.75,
     fontWeight: FontWeight.w500,
     color: ColoresMarca.tintaSuave,
   );
   const botonTexto = TextStyle(
     fontFamily: fuente,
+    fontFamilyFallback: respaldo,
     fontSize: 14,
     fontWeight: FontWeight.w500,
   );
@@ -128,6 +134,7 @@ ThemeData temaClaro() {
     useMaterial3: true,
     colorScheme: esquema,
     fontFamily: fuente,
+    fontFamilyFallback: respaldo,
   );
   // Se mezcla (merge) sobre el TextTheme base para conservar la familia.
   final textos = base.textTheme.apply(
@@ -168,14 +175,20 @@ ThemeData temaClaro() {
       floatingLabelBehavior: FloatingLabelBehavior.always,
       labelStyle: etiqueta,
       floatingLabelStyle: etiqueta,
-      hintStyle: TextStyle(fontFamily: fuente, color: ColoresMarca.pista),
+      hintStyle: TextStyle(
+        fontFamily: fuente,
+        fontFamilyFallback: respaldo,
+        color: ColoresMarca.pista,
+      ),
       helperStyle: TextStyle(
         fontFamily: fuente,
+        fontFamilyFallback: respaldo,
         fontSize: 12.5,
         color: ColoresMarca.textoSuave,
       ),
       errorStyle: TextStyle(
         fontFamily: fuente,
+        fontFamilyFallback: respaldo,
         fontSize: 12.5,
         fontWeight: FontWeight.w500,
         color: ColoresMarca.error,
@@ -249,11 +262,13 @@ ThemeData temaClaro() {
       selectedColor: ColoresMarca.tinta,
       labelStyle: TextStyle(
         fontFamily: fuente,
+        fontFamilyFallback: respaldo,
         fontSize: 13.5,
         color: ColoresMarca.tinta,
       ),
       secondaryLabelStyle: TextStyle(
         fontFamily: fuente,
+        fontFamilyFallback: respaldo,
         fontSize: 13.5,
         fontWeight: FontWeight.w600,
         color: Colors.white,
@@ -267,6 +282,7 @@ ThemeData temaClaro() {
       shape: RoundedRectangleBorder(borderRadius: RadiosMarca.dialogo),
       titleTextStyle: TextStyle(
         fontFamily: fuente,
+        fontFamilyFallback: respaldo,
         fontSize: 19,
         fontWeight: FontWeight.w600,
         letterSpacing: -0.3,
@@ -274,6 +290,7 @@ ThemeData temaClaro() {
       ),
       contentTextStyle: TextStyle(
         fontFamily: fuente,
+        fontFamilyFallback: respaldo,
         fontSize: 15,
         height: 1.5,
         color: ColoresMarca.tintaSuave,
@@ -283,6 +300,7 @@ ThemeData temaClaro() {
       backgroundColor: ColoresMarca.tinta,
       contentTextStyle: TextStyle(
         fontFamily: fuente,
+        fontFamilyFallback: respaldo,
         fontSize: 14,
         color: Colors.white,
       ),
@@ -338,6 +356,7 @@ ThemeData temaClaro() {
       ),
       textStyle: TextStyle(
         fontFamily: fuente,
+        fontFamilyFallback: respaldo,
         fontSize: 12.5,
         color: Colors.white,
       ),
