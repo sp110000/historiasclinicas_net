@@ -780,6 +780,21 @@ await context.close();
   // Ajustes → Equipo secundario (en el principal: combinar un paquete).
   await pulsar(p, 'Ajustes');
   await texto(p, 'Equipo secundario').waitFor();
+  // La prueba dura más de los 10 minutos del bloqueo por inactividad y sus
+  // clics van por el árbol semántico (no llegan al Listener que reinicia el
+  // vigilante): a mitad del formulario de imágenes el consultorio se
+  // bloquearía y el campo «Rótulo» desaparecería. Se sube a 60 minutos.
+  await p.getByRole('button', { name: /^Bloquear tras/ }).last().dispatchEvent('click');
+  await p.waitForTimeout(400);
+  await p
+    .getByRole('menuitem', { name: '60 minutos', exact: true })
+    .or(p.getByRole('option', { name: '60 minutos', exact: true }))
+    .or(p.locator('flt-semantics[aria-label="60 minutos"]'))
+    .or(p.locator('flt-semantics[flt-tappable]').filter({ hasText: /^60 minutos$/ }))
+    .last()
+    .dispatchEvent('click');
+  await p.waitForTimeout(400);
+  await texto(p, '60 minutos').waitFor();
   // Flutter dibuja en un lienzo: se baja con la rueda hasta ver la tarjeta.
   const combinar = p.getByRole('button', { name: 'Combinar un paquete' }).first();
   for (let i = 0; i < 20; i++) {
