@@ -22,6 +22,7 @@ import '../estado/consultorio_provider.dart';
 import '../estetica/certificaciones.dart';
 import '../peso/ajustes_peso.dart';
 import '../respaldo/flujos_respaldo.dart';
+import '../respaldo/respaldo_automatico_provider.dart';
 import '../widgets/comunes.dart';
 import 'equipo_secundario.dart';
 import 'prestador.dart';
@@ -354,6 +355,8 @@ class _RespaldoState extends ConsumerState<_Respaldo> {
               ),
             ],
           ),
+          const SizedBox(height: 18),
+          const _RespaldoAutomatico(),
           const SizedBox(height: 16),
           SizedBox(
             width: 300,
@@ -678,6 +681,113 @@ class _DialogoCodigoNuevoState extends ConsumerState<_DialogoCodigoNuevo> {
           child: Text(_trabajando ? 'Generando…' : 'Generar código nuevo'),
         ),
       ],
+    );
+  }
+}
+
+/// Respaldo automático: carpeta (Chrome y Edge de escritorio) o, en los demás
+/// navegadores, la explicación del respaldo de un toque.
+class _RespaldoAutomatico extends ConsumerWidget {
+  const _RespaldoAutomatico();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final a = ref.watch(respaldoAutomaticoProvider);
+    final ctrl = ref.read(respaldoAutomaticoProvider.notifier);
+    const suave = TextStyle(color: ColoresMarca.textoSuave, fontSize: 13.5);
+    final hijos = <Widget>[
+      const Text(
+        'Respaldo automático',
+        style: TextStyle(fontWeight: FontWeight.w600),
+      ),
+      const SizedBox(height: 6),
+    ];
+    if (!a.disponible) {
+      hijos.add(
+        Text(
+          a.puedeCompartir
+              ? 'En este equipo el navegador no puede guardar solo en una '
+                    'carpeta. «Respaldar ahora» abre «Compartir»: elige Drive, '
+                    'iCloud o Archivos y el respaldo queda en tu nube. Para '
+                    'respaldos automáticos, usa el consultorio en Chrome o '
+                    'Edge de un computador.'
+              : 'Este navegador no puede guardar solo en una carpeta: '
+                    '«Respaldar ahora» lo descarga. Para respaldos '
+                    'automáticos, usa Chrome o Edge en un computador.',
+          style: suave,
+        ),
+      );
+    } else if (a.carpeta == null) {
+      hijos.addAll([
+        const Text(
+          'Elige una carpeta y el consultorio guardará ahí un respaldo cada '
+          '4 horas de uso y al bloquearse, sin que hagas nada. Conserva los '
+          'últimos 30. Si eliges la carpeta de Google Drive, OneDrive o '
+          'Dropbox de este computador, los respaldos suben solos a tu nube '
+          '(van cifrados: nadie más puede abrirlos).',
+          style: suave,
+        ),
+        const SizedBox(height: 10),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: OutlinedButton.icon(
+            onPressed: a.trabajando ? null : ctrl.elegirCarpeta,
+            icon: const Icon(Icons.folder_open_outlined),
+            label: const Text('Elegir carpeta…'),
+          ),
+        ),
+      ]);
+    } else {
+      final ultimo = a.ultimo;
+      hijos.addAll([
+        Text(
+          a.activo
+              ? 'Activo: se guarda en la carpeta «${a.carpeta}».'
+                    '${a.trabajando
+                        ? ' Guardando…'
+                        : ultimo == null
+                        ? ''
+                        : ' Último: ${formatoFechaHora(ultimo)}.'}'
+              : 'En pausa: el navegador pide volver a autorizar la carpeta '
+                    '«${a.carpeta}».',
+          style: TextStyle(
+            color: a.activo ? ColoresMarca.estadoOk : ColoresMarca.aviso,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            if (a.enPausa)
+              FilledButton.icon(
+                onPressed: ctrl.reanudar,
+                icon: const Icon(Icons.play_arrow_outlined),
+                label: const Text('Reanudar'),
+              ),
+            OutlinedButton.icon(
+              onPressed: a.trabajando ? null : ctrl.elegirCarpeta,
+              icon: const Icon(Icons.folder_open_outlined),
+              label: const Text('Cambiar carpeta…'),
+            ),
+            TextButton(
+              onPressed: a.trabajando ? null : ctrl.desactivar,
+              child: const Text('Desactivar'),
+            ),
+          ],
+        ),
+      ]);
+    }
+    if (a.error != null) {
+      hijos.addAll([
+        const SizedBox(height: 8),
+        Text(a.error!, style: const TextStyle(color: ColoresMarca.error)),
+      ]);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: hijos,
     );
   }
 }

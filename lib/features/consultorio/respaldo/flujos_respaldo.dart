@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
 // Software propietario: ver el fichero LICENSE en la raíz del repositorio.
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -13,11 +14,49 @@ import '../../../core/widgets/titulo_dialogo.dart';
 import '../../historia/widgets/dialogos.dart';
 import '../estado/consultorio_provider.dart';
 import '../widgets/comunes.dart';
+import 'respaldo_automatico_provider.dart';
 
-/// Arma el respaldo y lo descarga.
+/// «Respaldar ahora», por el mejor camino de cada equipo:
+///
+/// * con carpeta de respaldo automático activa: lo guarda ahí;
+/// * en celulares y tabletas con hoja de «Compartir»: la abre, para
+///   guardarlo en Drive, Archivos, el correo…;
+/// * en los demás: lo descarga.
 Future<void> respaldarYDescargar(BuildContext context, WidgetRef ref) async {
+  final auto = ref.read(respaldoAutomaticoProvider);
   try {
+    if (auto.activo) {
+      await ref
+          .read(respaldoAutomaticoProvider.notifier)
+          .respaldarSiToca(forzar: true);
+      final despues = ref.read(respaldoAutomaticoProvider);
+      if (context.mounted) {
+        mostrarMensaje(
+          context,
+          despues.error ?? 'Respaldo guardado en la carpeta «${auto.carpeta}».',
+        );
+      }
+      return;
+    }
     final archivo = await ref.read(consultorioProvider.notifier).respaldar();
+    final movil =
+        defaultTargetPlatform == TargetPlatform.android ||
+        defaultTargetPlatform == TargetPlatform.iOS;
+    if (movil && auto.puedeCompartir) {
+      final hecho = await ref
+          .read(carpetaRespaldoProvider)
+          .compartir(archivo.nombre, archivo.bytes);
+      if (context.mounted) {
+        mostrarMensaje(
+          context,
+          hecho
+              ? 'Respaldo listo (${formatoTamano(archivo.bytes.length)}). '
+                    'Guárdalo en tu nube (Drive, iCloud…) y en otro lugar.'
+              : 'Cancelaste: el respaldo no quedó guardado.',
+        );
+      }
+      return;
+    }
     archivos.descargar(
       archivo.nombre,
       archivo.bytes,

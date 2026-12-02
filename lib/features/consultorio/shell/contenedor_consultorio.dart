@@ -22,6 +22,7 @@ import '../estado/consultorio_provider.dart';
 import '../estado/presentacion_provider.dart';
 import '../pacientes/franja_ficha.dart';
 import '../respaldo/flujos_respaldo.dart';
+import '../respaldo/respaldo_automatico_provider.dart';
 import '../widgets/comunes.dart';
 import '../widgets/texto_normativo.dart';
 
@@ -807,18 +808,49 @@ class _AvisoRespaldo extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Se observa antes de todo: así el respaldo automático existe desde el
+    // arranque y se entera de cuándo se abre o se bloquea el consultorio.
+    final auto = ref.watch(respaldoAutomaticoProvider);
     final e = ref.watch(consultorioProvider);
     if (!e.desbloqueado || e.codigoPendiente != null) {
       return const SizedBox.shrink();
     }
+    final movil = MediaQuery.sizeOf(context).width < 700;
+    final margen = EdgeInsets.fromLTRB(movil ? 12 : 24, 12, movil ? 12 : 24, 0);
+    // Carpeta elegida pero el navegador pide autorizarla otra vez (pasa al
+    // reiniciarlo): un toque y sigue respaldando solo.
+    if (auto.enPausa) {
+      return Padding(
+        padding: margen,
+        child: Aviso(
+          icono: Icons.backup_outlined,
+          color: ColoresMarca.aviso,
+          titulo: 'Respaldo automático en pausa',
+          texto: movil
+              ? null
+              : Text(
+                  'El navegador pide permiso otra vez para guardar en la '
+                  'carpeta «${auto.carpeta}».',
+                ),
+          acciones: [
+            OutlinedButton.icon(
+              onPressed: ref.read(respaldoAutomaticoProvider.notifier).reanudar,
+              icon: const Icon(Icons.play_arrow_outlined),
+              label: const Text('Reanudar'),
+            ),
+          ],
+        ),
+      );
+    }
+    // Guardando solo y sin errores: nada que avisar.
+    if (auto.activo && auto.error == null) return const SizedBox.shrink();
     final ahora = ref.read(servicioConsultorioProvider).reloj.ahora();
     final r = e.respaldo;
     if (r != null && !r.vencido(ahora, e.configuracion.diasRespaldo)) {
       return const SizedBox.shrink();
     }
-    final movil = MediaQuery.sizeOf(context).width < 700;
     return Padding(
-      padding: EdgeInsets.fromLTRB(movil ? 12 : 24, 12, movil ? 12 : 24, 0),
+      padding: margen,
       child: Aviso(
         icono: Icons.backup_outlined,
         color: ColoresMarca.aviso,

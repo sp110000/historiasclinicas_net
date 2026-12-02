@@ -136,7 +136,23 @@ class ControladorConsultorio extends Notifier<EstadoConsultorio> {
   /// Devuelve el código nuevo (se muestra una sola vez).
   Future<String> regenerarCodigo(String frase) => _s.regenerarCodigo(frase);
 
+  final _antesDeBloquear = <Future<void> Function()>{};
+
+  /// Registra algo que se hace antes de bloquear. Devuelve cómo quitarlo.
+  /// (Lo usa el respaldo automático; leerlo desde aquí sería circular.)
+  void Function() alBloquear(Future<void> Function() f) {
+    _antesDeBloquear.add(f);
+    return () => _antesDeBloquear.remove(f);
+  }
+
   Future<void> bloquear({bool automatico = false}) async {
+    // Lo que debe pasar con la llave aún abierta (el respaldo automático,
+    // si hay carpeta y toca). Nunca impide bloquear.
+    for (final f in List.of(_antesDeBloquear)) {
+      try {
+        await f().timeout(const Duration(minutes: 2));
+      } catch (_) {}
+    }
     await _s.bloquear(automatico: automatico);
     state = EstadoConsultorio(
       fase: FaseConsultorio.bloqueado,
