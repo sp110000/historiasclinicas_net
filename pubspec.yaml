@@ -42,6 +42,7 @@ flutter:
     - assets/vierordt/vista_2.jpg
     - assets/vierordt/vista_3.jpg
     - assets/vierordt/vista_4.jpg
+    - assets/teletreinta/logo.png
 
   fonts:
     # Instrument Sans: letra del rediseño (design/erp/DISENO.md), empaquetada

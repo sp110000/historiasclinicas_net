@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/tema.dart';
+import '../../../core/consultorio/plataforma/enlaces.dart';
 import '../../../core/vierordt/abrir_vierordt.dart';
 import '../../../core/vierordt/logo_vierordt.dart';
 import '../../../core/widgets/marca.dart';
@@ -25,6 +26,8 @@ import '../respaldo/flujos_respaldo.dart';
 import '../respaldo/respaldo_automatico_provider.dart';
 import '../widgets/comunes.dart';
 import '../widgets/texto_normativo.dart';
+
+const _urlTeletreinta = 'https://www.youtube.com/@TeleTreinta';
 
 /// Un destino de la navegación del consultorio.
 class DestinoConsultorio {
@@ -116,6 +119,14 @@ const destinosConsultorio = [
     etiqueta: 'Vierordt',
     icono: Icons.auto_awesome_outlined,
     iconoActivo: Icons.auto_awesome,
+    requiereDesbloqueo: false,
+    externo: true,
+  ),
+  DestinoConsultorio(
+    ruta: 'teletreinta/',
+    etiqueta: 'Teletreinta',
+    icono: Icons.ondemand_video_outlined,
+    iconoActivo: Icons.ondemand_video,
     requiereDesbloqueo: false,
     externo: true,
   ),
@@ -237,7 +248,11 @@ class _ContenedorConsultorioState extends ConsumerState<ContenedorConsultorio> {
     void ir(int i) {
       final d = destinosConsultorio[i];
       if (d.externo) {
-        abrirVierordt();
+        if (d.etiqueta == 'Teletreinta') {
+          abrirEnlaceExterno(_urlTeletreinta);
+        } else {
+          abrirVierordt();
+        }
       } else {
         context.go(d.ruta);
       }
@@ -641,7 +656,9 @@ class _ItemMenu extends StatelessWidget {
             child: Row(
               children: [
                 if (destino.externo)
-                  const LogoVierordt(size: 20)
+                  destino.ruta == 'teletreinta/'
+                      ? const _LogoTeletreinta(size: 20)
+                      : const LogoVierordt(size: 20)
                 else
                   Icon(
                     activo ? destino.iconoActivo : destino.icono,
@@ -789,9 +806,15 @@ class _MenuLateral extends StatelessWidget {
               child: Text(g, style: EstilosMarca.rotulo),
             ),
           NavigationDrawerDestination(
-            icon: d.externo ? const LogoVierordt() : Icon(d.icono),
+            icon: d.externo
+                ? d.ruta == 'teletreinta/'
+                      ? const _LogoTeletreinta()
+                      : const LogoVierordt()
+                : Icon(d.icono),
             selectedIcon: d.externo
-                ? const LogoVierordt()
+                ? d.ruta == 'teletreinta/'
+                      ? const _LogoTeletreinta()
+                      : const LogoVierordt()
                 : Icon(d.iconoActivo, color: ColoresMarca.primario),
             label: Text(d.etiqueta),
           ),
@@ -800,6 +823,23 @@ class _MenuLateral extends StatelessWidget {
       ],
     );
   }
+}
+
+class _LogoTeletreinta extends StatelessWidget {
+  const _LogoTeletreinta({this.size = 24});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(size * .18),
+    child: Image.asset(
+      'assets/teletreinta/logo.png',
+      width: size,
+      height: size,
+      fit: BoxFit.cover,
+    ),
+  );
 }
 
 /// «Último respaldo hace N días» cuando se pasa del plazo configurado.
