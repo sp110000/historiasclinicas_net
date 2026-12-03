@@ -233,12 +233,18 @@ void main() {
     expect(find.byType(MenuEscritorio), findsNothing);
     await t.tap(find.byTooltip('Menú del consultorio'));
     await t.pumpAndSettle();
-    expect(find.text('Ajustes'), findsOneWidget);
-    // Con Herramientas (Vierordt y Descargas), Ajustes queda por debajo del
-    // borde en una pantalla baja: se desplaza el menú, como haría una persona.
-    await t.ensureVisible(find.text('Ajustes'));
+    final menu = find.byType(NavigationDrawer);
+    expect(menu, findsOneWidget);
+    final ajustes = find.descendant(of: menu, matching: find.text('Ajustes'));
+    // El menú construye las opciones a medida que se desplaza.
+    await t.scrollUntilVisible(
+      ajustes,
+      200,
+      scrollable: find.descendant(of: menu, matching: find.byType(Scrollable)),
+    );
     await t.pumpAndSettle();
-    await t.tap(find.text('Ajustes'));
+    expect(ajustes.hitTestable(), findsOneWidget);
+    await t.tap(ajustes);
     await t.pumpAndSettle();
     expect(find.text('Ajustes del consultorio'), findsOneWidget);
   });
