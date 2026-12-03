@@ -146,7 +146,7 @@ GitHub Pages no permite cabeceras propias. Por eso la compilación para Pages (`
 5. Guarda cada uno con el ✓ verde.
 
 **B. Verificar el dominio en GitHub** (recomendado: evita que otra cuenta lo use)
-1. En GitHub: tu foto (arriba a la derecha) → **Settings** → **Pages** → **Add a domain** → `historiasclinicas.net` → *Add domain*.
+1. En GitHub: tu foto (arriba a la derecha) → **Settings** → **Pages** → **Add a domain** → `www.historiasclinicas.net` → *Add domain*.
 2. GitHub muestra un registro TXT. En Namecheap → Advanced DNS → *Add New Record* → **TXT Record**:
    - *Host*: lo que GitHub indique (`_github-pages-challenge-sp110000`).
    - *Value*: el código que muestra GitHub.
@@ -155,25 +155,25 @@ GitHub Pages no permite cabeceras propias. Por eso la compilación para Pages (`
 **C. Activar Pages en el repositorio**
 1. Repositorio → **Settings** → **Pages**.
 2. *Build and deployment* → *Source*: **GitHub Actions**.
-3. *Custom domain*: `historiasclinicas.net` → **Save**. Espera a "DNS check successful".
+3. *Custom domain*: `www.historiasclinicas.net` → **Save**. Espera a "DNS check successful". GitHub Pages usará `www` como dirección principal y redirigirá el dominio raíz.
 
 **D. Publicar:** lleva los cambios a `main` (sección 9). El flujo **"Publicar en GitHub Pages"** se ejecuta solo y tarda unos 5 minutos; se ve en la pestaña *Actions*. Si falló porque Pages aún no estaba activado, entra en *Actions* → "Publicar en GitHub Pages" → **Run workflow**.
 
 **E. HTTPS:** de vuelta en *Settings* → *Pages*, cuando GitHub termine el certificado (de minutos a 24 h), marca **Enforce HTTPS**.
 
-**F. Listo:** abre `https://historiasclinicas.net`. `www.historiasclinicas.net` redirige solo a la dirección sin `www`. Haz las comprobaciones de la sección 5.
+**F. Listo:** abre `https://www.historiasclinicas.net`. `historiasclinicas.net` redirige a la dirección con `www`. Haz las comprobaciones de la sección 5.
 
 > GitHub Pages es para sitios sin fines comerciales: no se puede usar para un negocio de venta en línea o un software por suscripción. Si algún día cobras por la app, conviene pasar a Netlify o Cloudflare Pages, que tienen las mismas configuraciones listas.
 
 ## 4. Dominio historiasclinicas.net
 
-En el registrador del dominio, apunta los DNS a lo que indique el proveedor:
+En el registrador del dominio, apunta los DNS a lo que indique el proveedor. Para GitHub Pages con `www` como dirección principal:
 - `historiasclinicas.net` (raíz): un registro **A**, o **ALIAS**/**ANAME** si el proveedor lo pide.
 - `www`: un **CNAME** al dominio que te dé el proveedor. Redirige `www` a la raíz, o al revés: elige una sola dirección.
 
 El HTTPS se activa solo cuando los DNS ya apuntan bien. Puede tardar desde minutos hasta 24 h.
 
-> **Elige bien la dirección definitiva.** Lo que el médico deja en el navegador (borrador, datos del médico, firma, numeración de recetas, "Mis medicamentos", catálogo importado) se guarda **por dirección**. `https://historiasclinicas.net` y `https://www.historiasclinicas.net` son direcciones distintas. Si cambias de dirección más adelante, esos datos no se pasan solos: el médico debe volver a configurarlos. Las historias no se pierden, porque están en los PDF.
+> **Dirección principal: `https://www.historiasclinicas.net`.** Lo que el médico deja en el navegador (borrador, datos del médico, firma, numeración de recetas, "Mis medicamentos", catálogo importado) se guarda **por dirección**. Si antes usabas `https://historiasclinicas.net`, esos datos no se pasan solos a `www`: el médico debe volver a configurarlos. Las historias no se pierden, porque están en los PDF.
 
 ## 5. Comprobar después de publicar
 

@@ -41,7 +41,7 @@ No tienes que hacer nada: cada cambio que llega a `main` se publica solo. La app
 
 ## 5. Usa siempre la misma dirección
 
-Lo guardado en el navegador está atado a la dirección exacta. Usa siempre `https://historiasclinicas.net`, sin `www` (`www.historiasclinicas.net` redirige ahí). La página debe abrir con `https://`: el cifrado del navegador lo exige, y GitHub Pages lo obliga con *Enforce HTTPS* ([DESPLIEGUE.md](../DESPLIEGUE.md), paso E).
+Lo guardado en el navegador está atado a la dirección exacta. Usa siempre `https://www.historiasclinicas.net` (`historiasclinicas.net` redirige ahí). La página debe abrir con `https://`: el cifrado del navegador lo exige, y GitHub Pages lo obliga con *Enforce HTTPS* ([DESPLIEGUE.md](../DESPLIEGUE.md), paso E).
 
 Si alguna vez cambias de dirección:
 
