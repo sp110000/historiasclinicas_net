@@ -152,7 +152,7 @@ final _grupos = <int, String>{
       i: 'Consulta'
     else if (d.ruta == '/caja')
       i: 'Consultorio'
-    else if (d.externo)
+    else if (d.ruta == 'vierordt/')
       i: 'Herramientas',
 };
 

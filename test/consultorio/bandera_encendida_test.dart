@@ -87,6 +87,7 @@ void main() {
       await t.pumpAndSettle();
       expect(find.byType(ContenedorConsultorio), findsOneWidget);
       expect(find.byType(MenuEscritorio), findsOneWidget);
+      expect(find.text('Herramientas'), findsOneWidget);
       // El Inicio es el primero del riel y el que abre.
       expect(t.widget<MenuEscritorio>(find.byType(MenuEscritorio)).indice, 0);
       // Inicio (rediseño R2), Agenda, Pacientes, Historia, Procedimientos,
