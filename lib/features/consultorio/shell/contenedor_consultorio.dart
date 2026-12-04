@@ -2,7 +2,6 @@
 // Software propietario: ver el fichero LICENSE en la raíz del repositorio.
 
 import 'dart:async';
-import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
@@ -841,41 +840,14 @@ class _LogoVideoScope extends StatelessWidget {
   const _LogoVideoScope({required this.size});
 
   final double size;
-  static final _imagen = base64Decode(
-    '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQY'
-    'GBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYa'
-    'KCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAg'
-    'ADADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgED'
-    'AwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcY'
-    'GRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJ'
-    'ipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo'
-    '6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgEC'
-    'BAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl'
-    '8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaH'
-    'iImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn'
-    '6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD5XiXe4Fd/4X023Fv5k/p0ritPtZZ5RsUmuoiu'
-    'ZLOPyXyrDqDX1PDlOnGbq1VdHl5jzVI+zg9TS1W0s3J2nFU9OW2s5d5UuR0FfTXwF8MaH4x+'
-    'DxttdsIblWvJvnIw6njBVhyDXjXxk+HUfgnXIbbSdXivLe5JKwMR9ohH+0B29+K9P+1MNVxL'
-    'pqn7yenmYfU5wpe9LQqaf4ye2kSFLS3dTxtJIJ/Wq3xBtIbizgvVjMJmXdsPaqOl6RZ6SYdT'
-    '1qQiNTvigB/eXDdgB/d9WPHpWR408TTarIC6CIAYEa9FHpU5jXisPPnjqeTh8JF4uMsKtFu+'
-    '/l5nVeHdGt7Dw/cX7KHmHCDGcep/CuH1JLua/cpDLIXOQVUnNbHhvxg1pD5Mqh485wavaj42'
-    'u5Zkj0yRLKPoxjjG4/ielY0K+GnhoUacrM3pQxdCvNyhzX6t6JfczqvB3inxj4Z8Cto9q9vo'
-    'di8rytf3J2yYbGQgPfjqATWX4csp/Emo6jD4cZLzUYLWS+uL/UmIDKmNxVTks3PG78q52+mt'
-    'JYvPu557q5I5eVix/Ws/TvFN1ok1w+kXEtq88TW8jRnBaNuqn2OBWk6NPCxbjNJv5s6qaqYp'
-    '/vrtLotF/m/y8j3qPwbp2leGvFE0jyajd3nhyzv/AD71Vd4pZHfcEOPlHAr5x8ULGl26oQcG'
-    'rd54s1C4UeddzyERrEN8hbCL91eew7CubuZ2nkLOck15GMxdKOHdGEuZt3v8rHo0aMvaKVrJ'
-    'LY//2Q==',
-  );
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(size * .18),
-    child: Image.memory(
-      _imagen,
-      width: size,
-      height: size,
-      fit: BoxFit.contain,
-      excludeFromSemantics: true,
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: size,
+    child: Icon(
+      Icons.video_camera_front_outlined,
+      size: size,
+      color: const Color(0xFF120A8F),
     ),
   );
 }
