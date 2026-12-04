@@ -2,6 +2,7 @@
 // Software propietario: ver el fichero LICENSE en la raíz del repositorio.
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
@@ -815,9 +816,7 @@ class _MenuLateral extends StatelessWidget {
               child: Text(g, style: EstilosMarca.rotulo),
             ),
           NavigationDrawerDestination(
-            icon: d.externo
-                ? _logoExterno(d.ruta)
-                : Icon(d.icono),
+            icon: d.externo ? _logoExterno(d.ruta) : Icon(d.icono),
             selectedIcon: d.externo
                 ? _logoExterno(d.ruta)
                 : Icon(d.iconoActivo, color: ColoresMarca.primario),
@@ -840,14 +839,33 @@ class _LogoVideoScope extends StatelessWidget {
   const _LogoVideoScope({required this.size});
 
   final double size;
+  static final _imagen = base64Decode(
+    'UklGRsoCAABXRUJQVlA4IL4CAABQDwCdASowACAAPlEijkUjoiEStmQ4BQS2AE6ZQjgb'
+    'yDzBKT/SMUD5wv2n3AdoD7ZvVD6QHmL6D3oAf5L/AdbN6Gflueyb+2PpAXb78w8F4ID7'
+    '+qWPIzc+D0apqAcReuzN3vZuMxl0cLQEygFLiD79G37FsvXKX+Yj8+mb0VyoKDn9QAD+'
+    '//4Yw8VgsMRqhzpUWR9K73+Cce3NeTO8RqHldOIjB+T88vzkFkFKVfJxrSCv+vnQDMiv'
+    '+k/3xB0yZ9VapqwKPd1WQMZea6X+u//h8YZmHks7g5yp200aPyU6YYx+mvSj8qovTTpd'
+    'oH/5LE7h8xZp7n5biQX4BlfvrULFegf7X3gHStgrdS965SES+H3XZbmEqvkNMUgJtoRD'
+    '3AxI+Mtk7SmGGA6XdFpTsvqgwPqBnOVyZGlMcfF3mT0VDwWVZWm8+aEwY318S5R/wzL1'
+    'uJZFlzAzZLY/N+nIpr5v91qLXzQLWu50jTZlrWqTTXy4L56S0oQ3TaQYdGKDZfOrHV87'
+    '/+1M/IZdrBNd9qEw8NdcST5IPV3MgGkxOFsYPbt+fgiUM/gGPiZbzwAZY5x5nx4ZhLyR'
+    'UIIZYqzv3XXztb2uU3BBIGc8SkDVOkM5RJRikzsjQDWe+NsWlE9R6ZkiA2ZwZOxDboYB'
+    '64+vuMmO1XqN89/SbZqDPaCXu5jUBDrKA9XgTBMDum9z5fzzwf/0MRgs5s93719UP5s1'
+    'KaWmGNM+eXz73pjpv27ysONS2C/7RCdRxIE7us3tbGaDcfZSJyLh6EbEqOICI1DoupZK'
+    'GmQ/+7Qse2X0bRCG0IX/mqupf+vVlD+TuPv+Qx7f6d/G+L+RX1rfdyUMtiacrEJ0h/9U'
+    'pKb6jdoFb3A5tLpf7/Wn9r3CRDi0F+AoHfcFv7DM1fc7bpxHvnMqvcCAP2DPzfcwjQkq'
+    'TXfFqvnwAAA=',
+  );
 
   @override
   Widget build(BuildContext context) => SizedBox.square(
     dimension: size,
-    child: Icon(
-      Icons.video_camera_front_outlined,
-      size: size,
-      color: const Color(0xFF120A8F),
+    child: Image.memory(
+      _imagen,
+      fit: BoxFit.contain,
+      excludeFromSemantics: true,
+      errorBuilder: (context, error, stackTrace) =>
+          Icon(Icons.analytics_outlined, size: size),
     ),
   );
 }
