@@ -133,7 +133,7 @@ const destinosConsultorio = [
     externo: true,
   ),
   DestinoConsultorio(
-    ruta: 'teletreinta/',
+    ruta: '8bitsMedicine/',
     etiqueta: '8bitsMedicine',
     icono: Icons.ondemand_video_outlined,
     iconoActivo: Icons.ondemand_video,
@@ -260,7 +260,7 @@ class _ContenedorConsultorioState extends ConsumerState<ContenedorConsultorio> {
       if (d.externo) {
         if (d.ruta == 'videoscope/') {
           abrirEnlaceExterno(_urlVideoScope);
-        } else if (d.ruta == 'teletreinta/') {
+        } else if (d.ruta == '8bitsMedicine/') {
           abrirEnlaceExterno(_url8bitsMedicine);
         } else {
           abrirVierordt();
@@ -831,7 +831,7 @@ class _MenuLateral extends StatelessWidget {
 
 Widget _logoExterno(String ruta, {double size = 24}) => switch (ruta) {
   'videoscope/' => _LogoVideoScope(size: size),
-  'teletreinta/' => _Logo8bitsMedicine(size: size),
+  '8bitsMedicine/' => _Logo8bitsMedicine(size: size),
   _ => LogoVierordt(size: size),
 };
 
