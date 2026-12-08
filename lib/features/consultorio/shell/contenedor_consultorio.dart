@@ -2,6 +2,7 @@
 // Software propietario: ver el fichero LICENSE en la raíz del repositorio.
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
@@ -28,7 +29,7 @@ import '../widgets/comunes.dart';
 import '../widgets/texto_normativo.dart';
 
 const _urlVideoScope = 'https://videoscope.historiasclinicas.net/';
-const _urlTeletreinta = 'https://www.youtube.com/@TeleTreinta';
+const _url8bitsMedicine = 'https://www.youtube.com/@8bitsMedicine';
 
 /// Un destino de la navegación del consultorio.
 class DestinoConsultorio {
@@ -133,7 +134,7 @@ const destinosConsultorio = [
   ),
   DestinoConsultorio(
     ruta: 'teletreinta/',
-    etiqueta: 'Teletreinta',
+    etiqueta: '8bitsMedicine',
     icono: Icons.ondemand_video_outlined,
     iconoActivo: Icons.ondemand_video,
     requiereDesbloqueo: false,
@@ -260,7 +261,7 @@ class _ContenedorConsultorioState extends ConsumerState<ContenedorConsultorio> {
         if (d.ruta == 'videoscope/') {
           abrirEnlaceExterno(_urlVideoScope);
         } else if (d.ruta == 'teletreinta/') {
-          abrirEnlaceExterno(_urlTeletreinta);
+          abrirEnlaceExterno(_url8bitsMedicine);
         } else {
           abrirVierordt();
         }
@@ -830,7 +831,7 @@ class _MenuLateral extends StatelessWidget {
 
 Widget _logoExterno(String ruta, {double size = 24}) => switch (ruta) {
   'videoscope/' => _LogoVideoScope(size: size),
-  'teletreinta/' => _LogoTeletreinta(size: size),
+  'teletreinta/' => _Logo8bitsMedicine(size: size),
   _ => LogoVierordt(size: size),
 };
 
@@ -853,16 +854,33 @@ class _LogoVideoScope extends StatelessWidget {
   );
 }
 
-class _LogoTeletreinta extends StatelessWidget {
-  const _LogoTeletreinta({this.size = 24});
+class _Logo8bitsMedicine extends StatelessWidget {
+  static final _logoBytes = base64Decode(
+    'iVBORw0KGgoAAAANSUhEUgAAADAAAAAwBAMAAAClLOS0AAAAJFBMVEX///////z//fzN/r2u+oF7'
+    '+m97+m17+XJ7+mpf+oWM8XrZjENkwwu2AAACi0lEQVR42tWTz2uTSRjHPzNva4226eStsHbFZpLK'
+    'LijqqxUEkSUiXrzZi7CHori3Luqf0PuCm6tKtYge/YXuoYIaPUpKohaKQuxrYRXBJpOUYoLJjIe8'
+    'b1u8ePa5zXzm+fWd54Efm1ACUNGpZ+1eps0j4MT3QMtP9zp3WJU2egdACrZevjddgIFZLbqBIzzb'
+    'Kbv5P++7Q0uHJ8y6h5v9Oj0ncuDxNuFvCJVpX0+lXo8IqGWKebUOWi9TuAk5g32nXMLXcVX+zNX9'
+    '0sqKAkJW8xOxR6KtGv77R3MaQFYSNyIgVAmFroslX4FNvohzZPJLWfE4xHSO5xTAG9UFtTbl8l8w'
+    '+Bu9OeB92PXwf3VubOQKjAbF6d5YRA9atwrN6s7hGvUP/SepGvBeN+kB1a7u2utkqJShkDMAvok7'
+    '77kxszOV0uUtKHxMPupDPu3sS84rRHDgeuiSdNYkWS6FIgC2OmtErx6JgR1cxCpAbjqnZKXa6IJh'
+    'EEdLo90qC9j+bQqQCOqM5JdvA9gauPknKlL3CUuGFQCZMni5Tnl3JKLOTDFlAA8N5RUVJR8fCgvb'
+    '74aANgE2WY2qalqS/sBg2tBwygH0dkGth/rYMblYLAaXuOTS2oVTXRErbUo7iiLlPdAPg1ZJr5y8'
+    '1kSCNePZsWenwWbJNpKnG6POxFpV2kcSBzQAv38mcFFVH0WmT90MnwMsu4N1LsRaXdSt/4KBvzUw'
+    'lP6XL/EwVBcGX6WrfX0haPvPH/3WrM/uuGX5K8ghvevVLyL6c3AvTzVr9g0wvOCGj0xuNvHiLAhp'
+    '4vEYW11c80DMndWiBnyy3sHJDfvB/2eGpAGsN7rKho0C9uTnALzgxHcg25oB+HI+5Ge0b9AC8P7F'
+    'Yx1vAAAAAElFTkSuQmCC',
+  );
+
+  const _Logo8bitsMedicine({this.size = 24});
 
   final double size;
 
   @override
   Widget build(BuildContext context) => ClipRRect(
     borderRadius: BorderRadius.circular(size * .18),
-    child: Image.asset(
-      'assets/teletreinta/logo.png',
+    child: Image.memory(
+      _logoBytes,
       width: size,
       height: size,
       fit: BoxFit.cover,
