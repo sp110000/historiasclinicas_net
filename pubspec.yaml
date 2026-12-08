@@ -42,7 +42,6 @@ flutter:
     - assets/vierordt/vista_2.jpg
     - assets/vierordt/vista_3.jpg
     - assets/vierordt/vista_4.jpg
-    - assets/teletreinta/logo.png
     - assets/videoscope/logo.png
 
   fonts:
