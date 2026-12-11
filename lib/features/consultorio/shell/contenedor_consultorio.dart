@@ -2,7 +2,6 @@
 // Software propietario: ver el fichero LICENSE en la raíz del repositorio.
 
 import 'dart:async';
-import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
@@ -855,37 +854,56 @@ class _LogoVideoScope extends StatelessWidget {
 }
 
 class _Logo8bitsMedicine extends StatelessWidget {
-  static final _logoBytes = base64Decode(
-    'iVBORw0KGgoAAAANSUhEUgAAADAAAAAwBAMAAAClLOS0AAAAJFBMVEX///////z//fzN/r2u+oF7'
-    '+m97+m17+XJ7+mpf+oWM8XrZjENkwwu2AAACi0lEQVR42tWTz2uTSRjHPzNva4226eStsHbFZpLK'
-    'LijqqxUEkSUiXrzZi7CHori3Luqf0PuCm6tKtYge/YXuoYIaPUpKohaKQuxrYRXBJpOUYoLJjIe8'
-    'b1u8ePa5zXzm+fWd54Efm1ACUNGpZ+1eps0j4MT3QMtP9zp3WJU2egdACrZevjddgIFZLbqBIzzb'
-    'Kbv5P++7Q0uHJ8y6h5v9Oj0ncuDxNuFvCJVpX0+lXo8IqGWKebUOWi9TuAk5g32nXMLXcVX+zNX9'
-    '0sqKAkJW8xOxR6KtGv77R3MaQFYSNyIgVAmFroslX4FNvohzZPJLWfE4xHSO5xTAG9UFtTbl8l8w'
-    '+Bu9OeB92PXwf3VubOQKjAbF6d5YRA9atwrN6s7hGvUP/SepGvBeN+kB1a7u2utkqJShkDMAvok7'
-    '77kxszOV0uUtKHxMPupDPu3sS84rRHDgeuiSdNYkWS6FIgC2OmtErx6JgR1cxCpAbjqnZKXa6IJh'
-    'EEdLo90qC9j+bQqQCOqM5JdvA9gauPknKlL3CUuGFQCZMni5Tnl3JKLOTDFlAA8N5RUVJR8fCgvb'
-    '74aANgE2WY2qalqS/sBg2tBwygH0dkGth/rYMblYLAaXuOTS2oVTXRErbUo7iiLlPdAPg1ZJr5y8'
-    '1kSCNePZsWenwWbJNpKnG6POxFpV2kcSBzQAv38mcFFVH0WmT90MnwMsu4N1LsRaXdSt/4KBvzUw'
-    'lP6XL/EwVBcGX6WrfX0haPvPH/3WrM/uuGX5K8ghvevVLyL6c3AvTzVr9g0wvOCGj0xuNvHiLAhp'
-    '4vEYW11c80DMndWiBnyy3sHJDfvB/2eGpAGsN7rKho0C9uTnALzgxHcg25oB+HI+5Ge0b9AC8P7F'
-    'Yx1vAAAAAElFTkSuQmCC',
-  );
-
   const _Logo8bitsMedicine({this.size = 24});
 
   final double size;
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(size * .18),
-    child: Image.memory(
-      _logoBytes,
-      width: size,
-      height: size,
-      fit: BoxFit.cover,
-    ),
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: size,
+    child: CustomPaint(painter: _Logo8BMPainter()),
   );
+}
+
+class _Logo8BMPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 120, size.height / 120);
+    canvas.drawCircle(
+      const Offset(60, 60), 60, Paint()..color = const Color(0xFF071321),
+    );
+    canvas.drawArc(
+      const Rect.fromLTWH(20, 20, 80, 80),
+      math.pi / 4, math.pi * 1.5, false,
+      Paint()
+        ..color = Colors.white
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3.8,
+    );
+    final text = TextPainter(
+      text: const TextSpan(
+        text: '8BM',
+        style: TextStyle(
+          color: Colors.white,
+          fontSize: 30,
+          fontWeight: FontWeight.w900,
+          fontFamily: 'Arial',
+          letterSpacing: -1,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    text.paint(canvas, Offset(55 - text.width / 2, 60 - text.height / 2));
+    canvas.drawPath(
+      Path()..moveTo(90, 49)..lineTo(106, 60)..lineTo(90, 71)..close(),
+      Paint()..color = const Color(0xFFFF6A13),
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _Logo8BMPainter oldDelegate) => false;
 }
 
 /// «Último respaldo hace N días» cuando se pasa del plazo configurado.
