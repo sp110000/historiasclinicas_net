@@ -91,7 +91,7 @@ void main() {
       // El Inicio es el primero del riel y el que abre.
       expect(t.widget<MenuEscritorio>(find.byType(MenuEscritorio)).indice, 0);
       // Inicio (rediseño R2), Agenda, Pacientes, Historia, Procedimientos,
-      // Caja, Inventario, Vierordt, VideoScope, 8bitsMedicine y Descargas (Herramientas) y
+      // Caja, Inventario, Vierordt, VideoScope, BySP Studios y Descargas (Herramientas) y
       // Ajustes (pregunta 51; Procedimientos, desde el 25/11/2026).
       expect(t.widget<MenuEscritorio>(find.byType(MenuEscritorio)).etiquetas, [
         'Inicio',
@@ -104,7 +104,7 @@ void main() {
         'Inventario',
         'Vierordt',
         'VideoScope',
-        '8bitsMedicine',
+        'BySP Studios',
         'Descargas',
         'Ajustes',
       ]);
