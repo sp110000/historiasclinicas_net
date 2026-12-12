@@ -133,7 +133,7 @@ const destinosConsultorio = [
   ),
   DestinoConsultorio(
     ruta: 'byspstudios/',
-    etiqueta: 'BySP Studios',
+    etiqueta: 'BySP | VideoScope Films',
     icono: Icons.ondemand_video_outlined,
     iconoActivo: Icons.ondemand_video,
     requiereDesbloqueo: false,
