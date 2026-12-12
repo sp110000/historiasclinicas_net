@@ -28,7 +28,7 @@ import '../widgets/comunes.dart';
 import '../widgets/texto_normativo.dart';
 
 const _urlVideoScope = 'https://videoscope.historiasclinicas.net/';
-const _url8bitsMedicine = 'https://www.youtube.com/@8bitsMedicine';
+const _urlBySPStudios = 'https://www.youtube.com/@8bitsMedicine';
 
 /// Un destino de la navegación del consultorio.
 class DestinoConsultorio {
@@ -132,8 +132,8 @@ const destinosConsultorio = [
     externo: true,
   ),
   DestinoConsultorio(
-    ruta: '8bitsMedicine/',
-    etiqueta: '8bitsMedicine',
+    ruta: 'byspstudios/',
+    etiqueta: 'BySP Studios',
     icono: Icons.ondemand_video_outlined,
     iconoActivo: Icons.ondemand_video,
     requiereDesbloqueo: false,
@@ -259,8 +259,8 @@ class _ContenedorConsultorioState extends ConsumerState<ContenedorConsultorio> {
       if (d.externo) {
         if (d.ruta == 'videoscope/') {
           abrirEnlaceExterno(_urlVideoScope);
-        } else if (d.ruta == '8bitsMedicine/') {
-          abrirEnlaceExterno(_url8bitsMedicine);
+        } else if (d.ruta == 'byspstudios/') {
+          abrirEnlaceExterno(_urlBySPStudios);
         } else {
           abrirVierordt();
         }
@@ -830,7 +830,7 @@ class _MenuLateral extends StatelessWidget {
 
 Widget _logoExterno(String ruta, {double size = 24}) => switch (ruta) {
   'videoscope/' => _LogoVideoScope(size: size),
-  '8bitsMedicine/' => _Logo8bitsMedicine(size: size),
+  'byspstudios/' => _LogoBySPStudios(size: size),
   _ => LogoVierordt(size: size),
 };
 
@@ -853,19 +853,19 @@ class _LogoVideoScope extends StatelessWidget {
   );
 }
 
-class _Logo8bitsMedicine extends StatelessWidget {
-  const _Logo8bitsMedicine({this.size = 24});
+class _LogoBySPStudios extends StatelessWidget {
+  const _LogoBySPStudios({this.size = 24});
 
   final double size;
 
   @override
   Widget build(BuildContext context) => SizedBox.square(
     dimension: size,
-    child: CustomPaint(painter: _Logo8BMPainter()),
+    child: CustomPaint(painter: _LogoBySPPainter()),
   );
 }
 
-class _Logo8BMPainter extends CustomPainter {
+class _LogoBySPPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     canvas.save();
@@ -879,16 +879,17 @@ class _Logo8BMPainter extends CustomPainter {
       Paint()
         ..color = Colors.white
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 3.8,
+        ..strokeWidth = 3.8
+        ..strokeCap = StrokeCap.round,
     );
     final text = TextPainter(
       text: const TextSpan(
-        text: '8BM',
+        text: 'BySP',
         style: TextStyle(
           color: Colors.white,
-          fontSize: 30,
-          fontWeight: FontWeight.w900,
-          fontFamily: 'Arial',
+          fontSize: 25,
+          fontWeight: FontWeight.w700,
+          fontFamily: 'Georgia',
           letterSpacing: -1,
         ),
       ),
@@ -903,7 +904,7 @@ class _Logo8BMPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _Logo8BMPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _LogoBySPPainter oldDelegate) => false;
 }
 
 /// «Último respaldo hace N días» cuando se pasa del plazo configurado.
