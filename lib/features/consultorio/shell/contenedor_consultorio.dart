@@ -819,7 +819,10 @@ class _MenuLateral extends StatelessWidget {
             selectedIcon: d.externo
                 ? _logoExterno(d.ruta)
                 : Icon(d.iconoActivo, color: ColoresMarca.primario),
-            label: Text(d.etiqueta),
+            label: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 180),
+              child: Text(d.etiqueta, maxLines: 2),
+            ),
           ),
         ],
         const _MarcaAutor(),
@@ -871,11 +874,15 @@ class _LogoBySPPainter extends CustomPainter {
     canvas.save();
     canvas.scale(size.width / 120, size.height / 120);
     canvas.drawCircle(
-      const Offset(60, 60), 60, Paint()..color = const Color(0xFF071321),
+      const Offset(60, 60),
+      60,
+      Paint()..color = const Color(0xFF071321),
     );
     canvas.drawArc(
       const Rect.fromLTWH(20, 20, 80, 80),
-      math.pi / 4, math.pi * 1.5, false,
+      math.pi / 4,
+      math.pi * 1.5,
+      false,
       Paint()
         ..color = Colors.white
         ..style = PaintingStyle.stroke
@@ -897,7 +904,11 @@ class _LogoBySPPainter extends CustomPainter {
     )..layout();
     text.paint(canvas, Offset(55 - text.width / 2, 60 - text.height / 2));
     canvas.drawPath(
-      Path()..moveTo(90, 49)..lineTo(106, 60)..lineTo(90, 71)..close(),
+      Path()
+        ..moveTo(90, 49)
+        ..lineTo(106, 60)
+        ..lineTo(90, 71)
+        ..close(),
       Paint()..color = const Color(0xFFFF6A13),
     );
     canvas.restore();
