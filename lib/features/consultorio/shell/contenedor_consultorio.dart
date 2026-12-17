@@ -28,7 +28,7 @@ import '../widgets/comunes.dart';
 import '../widgets/texto_normativo.dart';
 
 const _urlVideoScope = 'https://videoscope.historiasclinicas.net/';
-const _urlBySPStudios = 'https://www.youtube.com/@8bitsMedicine';
+const _urlBySPStudios = 'https://www.youtube.com/@BySPStudios';
 
 /// Un destino de la navegación del consultorio.
 class DestinoConsultorio {
