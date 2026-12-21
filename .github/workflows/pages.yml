@@ -56,7 +56,7 @@ jobs:
         run: dart run tool/consultorio/verificar_compilacion.dart build/web --con-modulo
 
       # Vierordt se publica en su PROPIO subdominio
-      # (https://vierordt.historiasclinicas.net, workflow «Publicar web» de
+      # (https://anticristo.historiasclinicas.net, workflow «Publicar web» de
       # sp110000/vierordt): otro origen, así no puede tocar el almacenamiento
       # del consultorio. Aquí, en /vierordt/, solo quedan:
       #   - un aviso de mudanza (quien tenga guardado el enlace viejo);

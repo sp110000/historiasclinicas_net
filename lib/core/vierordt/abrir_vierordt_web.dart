@@ -8,7 +8,7 @@ bool get vierordtDisponible => true;
 /// Vierordt vive en su propio subdominio: para el navegador es OTRO sitio, así
 /// que no puede leer ni borrar el almacenamiento del consultorio.
 /// `noopener`: la pestaña nueva tampoco puede acceder a esta.
-const urlVierordt = 'https://vierordt.historiasclinicas.net/';
+const urlVierordt = 'https://anticristo.historiasclinicas.net/';
 
 void abrirVierordt() {
   web.window.open(urlVierordt, '_blank', 'noopener');
