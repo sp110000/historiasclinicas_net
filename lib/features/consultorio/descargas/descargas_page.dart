@@ -238,7 +238,7 @@ class _DescargasPageState extends State<DescargasPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Anticristo',
+          'Anticristo AI',
           style: TextStyle(
             fontSize: movil ? 34 : 44,
             fontWeight: FontWeight.w700,
@@ -601,7 +601,7 @@ class _Dato extends StatelessWidget {
   }
 }
 
-/// Capturas reales de Vierordt (web, v1.3.1).
+/// Capturas reales de Anticristo (web, v1.3.9).
 class _VistaPrevia extends StatelessWidget {
   const _VistaPrevia();
 
@@ -678,7 +678,7 @@ class _FilaPlataforma extends StatelessWidget {
     final boton = FilledButton(
       style: estilo,
       onPressed: alPulsar,
-      child: Text(instalador ? 'Descargar' : 'Abrir web'),
+      child: Text(instalador ? 'Descargar' : 'Abrir Anticristo AI'),
     );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 18),
