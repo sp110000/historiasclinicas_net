@@ -92,7 +92,7 @@ void main() {
       expect(t.widget<MenuEscritorio>(find.byType(MenuEscritorio)).indice, 0);
       // Inicio (rediseño R2), Agenda, Pacientes, Historia, Procedimientos,
       // Caja, Inventario, Anticristo AI, VideoScope, BySP Studios,
-      // VideoScope Films, Descargas y
+      // VideoScope Films, Academia, Descargas y
       // Ajustes (pregunta 51; Procedimientos, desde el 25/11/2026).
       expect(t.widget<MenuEscritorio>(find.byType(MenuEscritorio)).etiquetas, [
         'Inicio',
@@ -107,6 +107,7 @@ void main() {
         'VideoScope',
         'BySP Studios',
         'VideoScope Films',
+        'Academia',
         'Descargas',
         'Ajustes',
       ]);
