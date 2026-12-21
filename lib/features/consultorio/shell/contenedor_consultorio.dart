@@ -28,6 +28,7 @@ import '../widgets/comunes.dart';
 import '../widgets/texto_normativo.dart';
 
 const _urlVideoScope = 'https://videoscope.historiasclinicas.net/';
+const _urlVideoScopeFilms = 'https://www.youtube.com/@VideoScopeFilms';
 const _urlBySPStudios = 'https://www.youtube.com/@BySPStudios';
 
 /// Un destino de la navegación del consultorio.
@@ -133,6 +134,14 @@ const destinosConsultorio = [
   ),
   DestinoConsultorio(
     ruta: 'byspstudios/',
+    etiqueta: 'BySP Studios',
+    icono: Icons.ondemand_video_outlined,
+    iconoActivo: Icons.ondemand_video,
+    requiereDesbloqueo: false,
+    externo: true,
+  ),
+  DestinoConsultorio(
+    ruta: 'videoscopefilms/',
     etiqueta: 'VideoScope Films',
     icono: Icons.ondemand_video_outlined,
     iconoActivo: Icons.ondemand_video,
@@ -261,6 +270,8 @@ class _ContenedorConsultorioState extends ConsumerState<ContenedorConsultorio> {
           abrirEnlaceExterno(_urlVideoScope);
         } else if (d.ruta == 'byspstudios/') {
           abrirEnlaceExterno(_urlBySPStudios);
+        } else if (d.ruta == 'videoscopefilms/') {
+          abrirEnlaceExterno(_urlVideoScopeFilms);
         } else {
           abrirVierordt();
         }
@@ -834,6 +845,14 @@ class _MenuLateral extends StatelessWidget {
 Widget _logoExterno(String ruta, {double size = 24}) => switch (ruta) {
   'videoscope/' => _LogoVideoScope(size: size),
   'byspstudios/' => _LogoBySPStudios(size: size),
+  'videoscopefilms/' => ClipOval(
+    child: Image.asset(
+      'assets/videoscope/films.png',
+      width: size,
+      height: size,
+      filterQuality: FilterQuality.high,
+    ),
+  ),
   _ => LogoVierordt(size: size),
 };
 
