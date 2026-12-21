@@ -117,7 +117,7 @@ const destinosConsultorio = [
   // queda marcado como la pantalla actual.
   DestinoConsultorio(
     ruta: 'vierordt/',
-    etiqueta: 'Vierordt',
+    etiqueta: 'Inteligencia artificial',
     icono: Icons.auto_awesome_outlined,
     iconoActivo: Icons.auto_awesome,
     requiereDesbloqueo: false,

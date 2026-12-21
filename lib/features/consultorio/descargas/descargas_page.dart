@@ -136,7 +136,7 @@ const _apple = _Plataforma(
   icono: Icons.laptop_mac_outlined,
   detalle: 'Próximamente',
   instrucciones:
-      'Todavía no hay instalador: mientras tanto, usa Vierordt en Safari o '
+      'Todavía no hay instalador: mientras tanto, usa Anticristo en Safari o '
       'Chrome.',
 );
 
@@ -238,7 +238,7 @@ class _DescargasPageState extends State<DescargasPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Vierordt',
+          'Anticristo',
           style: TextStyle(
             fontSize: movil ? 34 : 44,
             fontWeight: FontWeight.w700,
@@ -387,7 +387,7 @@ class _DescargasPageState extends State<DescargasPage> {
         const _Titulo('Acerca de'),
         const SizedBox(height: 12),
         const Text(
-          'Vierordt es una inteligencia artificial que funciona en tu equipo, '
+          'Anticristo es una inteligencia artificial que funciona en tu equipo, '
           'sin conexión: ni tus preguntas ni tus documentos salen de él. Es '
           'una aplicación aparte y no recibe nada del consultorio.',
           style: TextStyle(
@@ -608,7 +608,7 @@ class _VistaPrevia extends StatelessWidget {
   static const _imagenes = [
     ('assets/vierordt/vista_1.jpg', 1280 / 800, 'Chat en escritorio'),
     ('assets/vierordt/vista_2.jpg', 1280 / 800, 'Fuentes: tus documentos'),
-    ('assets/vierordt/vista_3.jpg', 390 / 800, 'Vierordt en el teléfono'),
+    ('assets/vierordt/vista_3.jpg', 390 / 800, 'Anticristo en el teléfono'),
     ('assets/vierordt/vista_4.jpg', 1280 / 800, 'Ajustes'),
   ];
 

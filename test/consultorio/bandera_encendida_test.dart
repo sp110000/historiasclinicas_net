@@ -102,7 +102,7 @@ void main() {
         'Procedimientos',
         'Caja',
         'Inventario',
-        'Vierordt',
+        'Inteligencia artificial',
         'VideoScope',
         'BySP | VideoScope Films',
         'Descargas',
