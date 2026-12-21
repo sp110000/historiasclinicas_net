@@ -102,7 +102,7 @@ void main() {
         'Procedimientos',
         'Caja',
         'Inventario',
-        'Inteligencia artificial',
+        'Anticristo AI',
         'VideoScope',
         'BySP | VideoScope Films',
         'Descargas',
