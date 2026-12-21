@@ -30,6 +30,7 @@ import '../widgets/texto_normativo.dart';
 
 const _urlVideoScope = 'https://videoscope.historiasclinicas.net/';
 const _urlVideoScopeFilms = 'https://www.youtube.com/@VideoScopeFilms';
+const _urlAerospace = 'https://aerospace.historiasclinicas.net/';
 const _urlAcademia = 'https://academia.historiasclinicas.net/';
 const _urlBySPStudios = 'https://www.youtube.com/@BySPStudios';
 
@@ -159,6 +160,14 @@ const destinosConsultorio = [
     externo: true,
   ),
   DestinoConsultorio(
+    ruta: 'aerospace/',
+    etiqueta: 'BySP Aerospace',
+    icono: Icons.flight_outlined,
+    iconoActivo: Icons.flight,
+    requiereDesbloqueo: false,
+    externo: true,
+  ),
+  DestinoConsultorio(
     ruta: '/descargas',
     etiqueta: 'Descargas',
     icono: Icons.download_outlined,
@@ -282,6 +291,8 @@ class _ContenedorConsultorioState extends ConsumerState<ContenedorConsultorio> {
           abrirEnlaceExterno(_urlBySPStudios);
         } else if (d.ruta == 'videoscopefilms/') {
           abrirEnlaceExterno(_urlVideoScopeFilms);
+        } else if (d.ruta == 'aerospace/') {
+          abrirEnlaceExterno(_urlAerospace);
         } else if (d.ruta == 'academia/') {
           abrirEnlaceExterno(_urlAcademia);
         } else {
@@ -855,6 +866,7 @@ class _MenuLateral extends StatelessWidget {
 }
 
 Widget _logoExterno(String ruta, {double size = 24}) => switch (ruta) {
+  'aerospace/' => ClipOval(child: LogoMenu.aerospace.icono(size)),
   'videoscope/' => LogoMenu.videoScope.icono(size),
   'byspstudios/' => _LogoBySPStudios(size: size),
   'academia/' => LogoMarca(lado: size),
