@@ -122,19 +122,16 @@ void main() {
   });
 
   group('Firma dibujada', () {
-    testWidgets('el lápiz retoma la firma sin mezclar la palma', (t) async {
+    testWidgets('lápiz y palma', (t) async {
       final c = ControladorFirma();
       addTearDown(c.dispose);
-      await t.pumpWidget(
-        MaterialApp(home: Scaffold(body: LienzoFirma(controlador: c))),
-      );
+      final lienzo = LienzoFirma(controlador: c);
+      await t.pumpWidget(MaterialApp(home: Scaffold(body: lienzo)));
       final centro = t.getCenter(find.byType(LienzoFirma));
       final palma = await t.startGesture(centro, pointer: 1);
-      final lapiz = await t.startGesture(
-        centro + const Offset(20, 0),
-        pointer: 2,
-        kind: ui.PointerDeviceKind.stylus,
-      );
+      const pen = ui.PointerDeviceKind.stylus;
+      final inicio = centro + const Offset(20, 0);
+      final lapiz = await t.startGesture(inicio, pointer: 2, kind: pen);
       await lapiz.moveBy(const Offset(10, 10));
       await palma.moveBy(const Offset(50, 50));
       await lapiz.up();
@@ -144,20 +141,12 @@ void main() {
       expect(c.trazos.single, hasLength(2));
       expect(c.soloLapiz, isTrue);
 
-      final letra = await t.startGesture(
-        centro,
-        pointer: 4,
-        kind: ui.PointerDeviceKind.stylus,
-      );
+      final letra = await t.startGesture(centro, pointer: 4, kind: pen);
       await letra.moveBy(const Offset(5, -5));
       await letra.moveBy(const Offset(5, 5));
       await letra.cancel();
       expect(c.trazos.last, hasLength(3));
-      final siguiente = await t.startGesture(
-        centro,
-        pointer: 5,
-        kind: ui.PointerDeviceKind.stylus,
-      );
+      final siguiente = await t.startGesture(centro, pointer: 5, kind: pen);
       await siguiente.moveBy(const Offset(8, 0));
       await siguiente.up();
       expect(c.trazos, hasLength(3));
