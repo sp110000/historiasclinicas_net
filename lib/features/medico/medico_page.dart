@@ -481,6 +481,7 @@ class _EditorImagenState extends State<_EditorImagen> {
   }
 
   Future<void> _dibujar() async {
+    FocusManager.instance.primaryFocus?.unfocus();
     final png = await showDialog<Uint8List>(
       context: context,
       builder: (_) => const DialogoFirma(),
@@ -629,10 +630,14 @@ class _DialogoFirmaState extends State<DialogoFirma> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
-              'Usa el ratón, el dedo o un lápiz digital. Se guarda con fondo '
-              'transparente y recortada.',
-              style: TextStyle(color: ColoresMarca.textoSuave),
+            ListenableBuilder(
+              listenable: _controlador,
+              builder: (context, _) => Text(
+                _controlador.soloLapiz
+                    ? 'Lápiz detectado. Pulsa Borrar para volver al dedo.'
+                    : 'Firma con el lápiz digital, el dedo o el ratón.',
+                style: const TextStyle(color: ColoresMarca.textoSuave),
+              ),
             ),
             const SizedBox(height: 12),
             LienzoFirma(controlador: _controlador),

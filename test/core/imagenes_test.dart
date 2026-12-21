@@ -122,6 +122,52 @@ void main() {
   });
 
   group('Firma dibujada', () {
+    testWidgets('el lápiz retoma la firma sin mezclar la palma', (t) async {
+      final c = ControladorFirma();
+      addTearDown(c.dispose);
+      await t.pumpWidget(
+        MaterialApp(home: Scaffold(body: LienzoFirma(controlador: c))),
+      );
+      final centro = t.getCenter(find.byType(LienzoFirma));
+      final palma = await t.startGesture(centro, pointer: 1);
+      final lapiz = await t.startGesture(
+        centro + const Offset(20, 0),
+        pointer: 2,
+        kind: ui.PointerDeviceKind.stylus,
+      );
+      await lapiz.moveBy(const Offset(10, 10));
+      await palma.moveBy(const Offset(50, 50));
+      await lapiz.up();
+      await t.tapAt(centro, pointer: 3);
+      await palma.up();
+      expect(c.trazos, hasLength(1));
+      expect(c.trazos.single, hasLength(2));
+      expect(c.soloLapiz, isTrue);
+
+      final letra = await t.startGesture(
+        centro,
+        pointer: 4,
+        kind: ui.PointerDeviceKind.stylus,
+      );
+      await letra.moveBy(const Offset(5, -5));
+      await letra.moveBy(const Offset(5, 5));
+      await letra.cancel();
+      expect(c.trazos.last, hasLength(3));
+      final siguiente = await t.startGesture(
+        centro,
+        pointer: 5,
+        kind: ui.PointerDeviceKind.stylus,
+      );
+      await siguiente.moveBy(const Offset(8, 0));
+      await siguiente.up();
+      expect(c.trazos, hasLength(3));
+      expect(c.trazos.last, hasLength(2));
+      c.limpiar();
+      await t.tapAt(centro, pointer: 6);
+      expect(c.trazos, hasLength(1));
+      expect(c.soloLapiz, isFalse);
+    });
+
     test(
       'se exporta con fondo transparente y recortada a los trazos',
       () async {

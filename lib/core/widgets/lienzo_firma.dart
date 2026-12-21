@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import '../../app/tema.dart';
@@ -18,6 +19,9 @@ class ControladorFirma extends ChangeNotifier {
   final List<List<Offset>> _trazos = [];
 
   List<List<Offset>> get trazos => List.unmodifiable(_trazos);
+
+  bool _soloLapiz = false;
+  bool get soloLapiz => _soloLapiz;
 
   bool get vacio => _trazos.isEmpty;
 
@@ -42,6 +46,7 @@ class ControladorFirma extends ChangeNotifier {
   }
 
   void limpiar() {
+    _soloLapiz = false;
     _trazos.clear();
     notifyListeners();
   }
@@ -113,39 +118,87 @@ void pintarTrazos(
 }
 
 /// Área para firmar con el ratón, el dedo o un lápiz.
-class LienzoFirma extends StatelessWidget {
+class LienzoFirma extends StatefulWidget {
   const LienzoFirma({super.key, required this.controlador, this.alto = 220});
 
   final ControladorFirma controlador;
   final double alto;
 
   @override
+  State<LienzoFirma> createState() => _LienzoFirmaState();
+}
+
+class _LienzoFirmaState extends State<LienzoFirma> {
+  int? _activo;
+  bool _tactil = false;
+
+  ControladorFirma get controlador => widget.controlador;
+
+  void _iniciar(PointerDownEvent e) {
+    final lapiz =
+        e.kind == PointerDeviceKind.stylus ||
+        e.kind == PointerDeviceKind.invertedStylus;
+    final tactil = e.kind == PointerDeviceKind.touch;
+    if (tactil && controlador.soloLapiz) return;
+    if (_activo != null) {
+      if (!lapiz) return;
+      // La palma se apoyó antes que la punta. Retira solo ese contacto.
+      if (_tactil) controlador.deshacer();
+    }
+    if (lapiz) controlador._soloLapiz = true;
+    _activo = e.pointer;
+    _tactil = tactil;
+    controlador.empezar(e.localPosition);
+  }
+
+  void _mover(PointerMoveEvent e) {
+    if (e.pointer == _activo) controlador.continuar(e.localPosition);
+  }
+
+  void _terminar(PointerEvent e) {
+    if (e.pointer != _activo) return;
+    if (e is PointerUpEvent) controlador.continuar(e.localPosition);
+    _activo = null;
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Semantics(
       label: 'Área para dibujar la firma',
       child: Container(
-        height: alto,
+        height: widget.alto,
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: ColoresMarca.borde),
         ),
         clipBehavior: Clip.antiAlias,
-        child: Listener(
-          behavior: HitTestBehavior.opaque,
-          onPointerDown: (e) => controlador.empezar(e.localPosition),
-          onPointerMove: (e) => controlador.continuar(e.localPosition),
-          child: ListenableBuilder(
-            listenable: controlador,
-            builder: (context, _) => CustomPaint(
-              size: Size.infinite,
-              painter: _PintorFirma(
-                controlador.trazos,
-                // Con la fuente de la app: sin ella el motor web buscaría
-                // una fuente de respaldo en internet.
-                estiloPista: Theme.of(context).textTheme.bodyLarge!.copyWith(
-                  color: ColoresMarca.textoSuave,
-                  fontSize: 15,
+        child: RawGestureDetector(
+          gestures: {
+            EagerGestureRecognizer:
+                GestureRecognizerFactoryWithHandlers<EagerGestureRecognizer>(
+                  EagerGestureRecognizer.new,
+                  (_) {},
+                ),
+          },
+          child: Listener(
+            behavior: HitTestBehavior.opaque,
+            onPointerDown: _iniciar,
+            onPointerMove: _mover,
+            onPointerUp: _terminar,
+            onPointerCancel: _terminar,
+            child: ListenableBuilder(
+              listenable: controlador,
+              builder: (context, _) => CustomPaint(
+                size: Size.infinite,
+                painter: _PintorFirma(
+                  controlador.trazos,
+                  // Con la fuente de la app: sin ella el motor web buscaría
+                  // una fuente de respaldo en internet.
+                  estiloPista: Theme.of(context).textTheme.bodyLarge!.copyWith(
+                    color: ColoresMarca.textoSuave,
+                    fontSize: 15,
+                  ),
                 ),
               ),
             ),
