@@ -102,6 +102,25 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(FuentesPdf.cargar);
 
+  testWidgets('teclado e indicaciones en tableta', (t) async {
+    await abrirReceta(t, tamano: const Size(1001, 1358));
+    final f = campo('Indicaciones y recomendaciones para el paciente');
+    await t.ensureVisible(f);
+    await t.pumpAndSettle();
+    await t.tap(f);
+    await t.pumpAndSettle();
+    t.view.viewInsets = const FakeViewPadding(bottom: 520);
+    await t.pumpAndSettle();
+    expect(t.getBottomLeft(f).dy, lessThanOrEqualTo(838));
+    final tabs = t.getBottomLeft(find.text('Editar')).dy;
+    expect(t.getTopLeft(f).dy, greaterThan(tabs));
+    await t.enterText(f, 'Control');
+    t.view.resetViewInsets();
+    await t.pumpAndSettle();
+    expect(find.text('Control'), findsOneWidget);
+    await terminar(t);
+  });
+
   testWidgets(
     'precarga, alerta de alergia, cantidad en letras y vista previa',
     (t) async {

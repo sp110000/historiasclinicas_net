@@ -26,6 +26,7 @@ import '../historia/widgets/dialogos.dart';
 import '../medico/medico_provider.dart';
 import 'estado/receta_controller.dart';
 import 'widgets/editor_items.dart';
+import 'widgets/editor_visible.dart';
 import 'widgets/mis_medicamentos.dart';
 import 'widgets/paciente_y_alertas.dart';
 import 'widgets/vista_previa.dart';
@@ -452,7 +453,9 @@ class _RecetaPageState extends ConsumerState<RecetaPage> {
       const SizedBox(width: 8),
     ];
 
-    final editor = _Editor(mostrarErrores: _mostrarErrores);
+    final editor = EditorVisible(
+      child: _Editor(mostrarErrores: _mostrarErrores),
+    );
     // Panel derecho del rediseño ERP: fondo claro con borde a la izquierda.
     final vistaPrevia = Container(
       decoration: const BoxDecoration(
