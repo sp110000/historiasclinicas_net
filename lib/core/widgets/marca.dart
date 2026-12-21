@@ -18,12 +18,12 @@ class LogoMarca extends StatelessWidget {
   Widget build(BuildContext context) => lado <= 32
       ? LogoMenu.marca.icono(lado)
       : Image.asset(
-            'assets/marca/logo.png',
-            width: lado,
-            height: lado,
-            filterQuality: FilterQuality.medium,
-            excludeFromSemantics: true,
-          );
+          'assets/marca/logo.png',
+          width: lado,
+          height: lado,
+          filterQuality: FilterQuality.medium,
+          excludeFromSemantics: true,
+        );
 }
 
 /// Logo y nombre: «historiasclinicas» en tinta y «.net» en naranja, con un

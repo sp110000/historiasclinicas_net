@@ -69,13 +69,13 @@ class _LogoVierordtState extends State<LogoVierordt>
     final imagen = lado <= 32
         ? LogoMenu.anticristo.icono(lado)
         : Image.asset(
-              'assets/vierordt/logo.png',
-              width: lado,
-              height: lado,
-              fit: BoxFit.contain,
-              filterQuality: FilterQuality.medium,
-              excludeFromSemantics: true,
-            );
+            'assets/vierordt/logo.png',
+            width: lado,
+            height: lado,
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.medium,
+            excludeFromSemantics: true,
+          );
     return Semantics(
       label: 'Anticristo',
       image: true,
