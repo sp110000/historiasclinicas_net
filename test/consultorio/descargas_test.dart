@@ -51,7 +51,7 @@ void main() {
     expect(find.textContaining('· 33 MB'), findsOneWidget);
     expect(find.text('Botón para detener la voz'), findsOneWidget);
     expect(find.text('Descargar'), findsNWidgets(3));
-    expect(find.text('Abrir web'), findsOneWidget);
+    expect(find.text('Abrir Anticristo AI'), findsOneWidget);
     expect(find.textContaining('Descomprime el ZIP'), findsOneWidget);
   });
 

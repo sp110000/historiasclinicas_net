@@ -238,7 +238,7 @@ class _DescargasPageState extends State<DescargasPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Anticristo',
+          'Anticristo AI',
           style: TextStyle(
             fontSize: movil ? 34 : 44,
             fontWeight: FontWeight.w700,
@@ -678,7 +678,7 @@ class _FilaPlataforma extends StatelessWidget {
     final boton = FilledButton(
       style: estilo,
       onPressed: alPulsar,
-      child: Text(instalador ? 'Descargar' : 'Abrir web'),
+      child: Text(instalador ? 'Descargar' : 'Abrir Anticristo AI'),
     );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 18),
