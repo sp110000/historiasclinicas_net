@@ -115,9 +115,17 @@ const destinosConsultorio = [
     icono: Icons.inventory_2_outlined,
     iconoActivo: Icons.inventory_2,
   ),
-  // Herramientas: Vierordt (IA local, otra app) se abre en una pestaña nueva.
+  // Herramientas: los enlaces externos se abren en una pestaña nueva.
   // Ruta sin «/» inicial: nunca coincide con la ubicación, así que nunca
   // queda marcado como la pantalla actual.
+  DestinoConsultorio(
+    ruta: 'academia/',
+    etiqueta: 'Academia',
+    icono: Icons.school_outlined,
+    iconoActivo: Icons.school,
+    requiereDesbloqueo: false,
+    externo: true,
+  ),
   DestinoConsultorio(
     ruta: 'vierordt/',
     etiqueta: 'Anticristo AI',
@@ -151,14 +159,6 @@ const destinosConsultorio = [
     externo: true,
   ),
   DestinoConsultorio(
-    ruta: 'academia/',
-    etiqueta: 'Academia',
-    icono: Icons.school_outlined,
-    iconoActivo: Icons.school,
-    requiereDesbloqueo: false,
-    externo: true,
-  ),
-  DestinoConsultorio(
     ruta: '/descargas',
     etiqueta: 'Descargas',
     icono: Icons.download_outlined,
@@ -180,7 +180,7 @@ final _grupos = <int, String>{
       i: 'Consulta'
     else if (d.ruta == '/caja')
       i: 'Consultorio'
-    else if (d.ruta == 'vierordt/')
+    else if (d.ruta == 'academia/')
       i: 'Herramientas',
 };
 
