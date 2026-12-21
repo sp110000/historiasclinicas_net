@@ -601,7 +601,7 @@ class _Dato extends StatelessWidget {
   }
 }
 
-/// Capturas reales de Vierordt (web, v1.3.1).
+/// Capturas reales de Anticristo (web, v1.3.9).
 class _VistaPrevia extends StatelessWidget {
   const _VistaPrevia();
 
