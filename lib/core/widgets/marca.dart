@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/tema.dart';
+import 'logos_menu.dart';
 
 /// El logo de historiasclinicas.net (el documento con la cruz, el pulso y la
 /// órbita), tal cual, con el fondo transparente. Va junto al nombre, así que
@@ -14,13 +15,15 @@ class LogoMarca extends StatelessWidget {
   final double lado;
 
   @override
-  Widget build(BuildContext context) => Image.asset(
-    'assets/marca/logo.png',
-    width: lado,
-    height: lado,
-    filterQuality: FilterQuality.medium,
-    excludeFromSemantics: true,
-  );
+  Widget build(BuildContext context) => lado <= 32
+      ? LogoMenu.marca.icono(lado)
+      : Image.asset(
+            'assets/marca/logo.png',
+            width: lado,
+            height: lado,
+            filterQuality: FilterQuality.medium,
+            excludeFromSemantics: true,
+          );
 }
 
 /// Logo y nombre: «historiasclinicas» en tinta y «.net» en naranja, con un

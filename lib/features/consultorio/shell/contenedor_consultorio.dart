@@ -14,6 +14,7 @@ import '../../../app/tema.dart';
 import '../../../core/consultorio/plataforma/enlaces.dart';
 import '../../../core/vierordt/abrir_vierordt.dart';
 import '../../../core/vierordt/logo_vierordt.dart';
+import '../../../core/widgets/logos_menu.dart';
 import '../../../core/widgets/marca.dart';
 import '../buscador/buscador.dart';
 import '../../historia/widgets/avisos.dart';
@@ -854,38 +855,12 @@ class _MenuLateral extends StatelessWidget {
 }
 
 Widget _logoExterno(String ruta, {double size = 24}) => switch (ruta) {
-  'videoscope/' => _LogoVideoScope(size: size),
+  'videoscope/' => LogoMenu.videoScope.icono(size),
   'byspstudios/' => _LogoBySPStudios(size: size),
   'academia/' => LogoMarca(lado: size),
-  'videoscopefilms/' => ClipOval(
-    child: Image.asset(
-      'assets/videoscope/films.png',
-      width: size,
-      height: size,
-      filterQuality: FilterQuality.high,
-    ),
-  ),
+  'videoscopefilms/' => ClipOval(child: LogoMenu.films.icono(size)),
   _ => LogoVierordt(size: size),
 };
-
-class _LogoVideoScope extends StatelessWidget {
-  const _LogoVideoScope({required this.size});
-
-  final double size;
-
-  // Logo oficial de VideoScope (fondo transparente), el mismo de
-  // videoscope.historiasclinicas.net.
-  @override
-  Widget build(BuildContext context) => Image.asset(
-    'assets/videoscope/logo.png',
-    width: size,
-    height: size,
-    fit: BoxFit.contain,
-    excludeFromSemantics: true,
-    errorBuilder: (context, error, stackTrace) =>
-        Icon(Icons.analytics_outlined, size: size),
-  );
-}
 
 class _LogoBySPStudios extends StatelessWidget {
   const _LogoBySPStudios({this.size = 24});

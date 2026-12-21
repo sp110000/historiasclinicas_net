@@ -9,6 +9,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../widgets/logos_menu.dart';
+
 class LogoVierordt extends StatefulWidget {
   const LogoVierordt({super.key, this.size, this.animate = true});
 
@@ -64,14 +66,16 @@ class _LogoVierordtState extends State<LogoVierordt>
   @override
   Widget build(BuildContext context) {
     final lado = widget.size ?? IconTheme.of(context).size ?? 24;
-    final imagen = Image.asset(
-      'assets/vierordt/logo.png',
-      width: lado,
-      height: lado,
-      fit: BoxFit.contain,
-      filterQuality: FilterQuality.medium,
-      excludeFromSemantics: true,
-    );
+    final imagen = lado <= 32
+        ? LogoMenu.anticristo.icono(lado)
+        : Image.asset(
+              'assets/vierordt/logo.png',
+              width: lado,
+              height: lado,
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.medium,
+              excludeFromSemantics: true,
+            );
     return Semantics(
       label: 'Anticristo',
       image: true,
