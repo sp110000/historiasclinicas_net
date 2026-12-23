@@ -964,6 +964,7 @@ class _DialogoCobroState extends ConsumerState<_DialogoCobro>
                       etiqueta: 'Paciente',
                       requerido: true,
                       controller: _paciente,
+                      confirmarAntesDeAvanzar: true,
                       pista: 'Nombre o documento',
                       sugerencias: (q) => q.trim().length < 2
                           ? const []

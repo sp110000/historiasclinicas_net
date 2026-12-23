@@ -202,10 +202,19 @@ void main() {
     await _pulsar(t, 'Desbloquear');
     expect(find.text('Ajustes del consultorio'), findsOneWidget);
 
+    final dialogo = showDialog<bool>(
+      context: t.element(find.byType(AjustesConsultorioPage)),
+      barrierDismissible: false,
+      builder: (_) => const AlertDialog(content: Text('Nota privada')),
+    );
+    await t.pumpAndSettle();
     await t.pump(const Duration(minutes: 9));
+    expect(find.text('Nota privada'), findsOneWidget);
     expect(find.text('Ajustes del consultorio'), findsOneWidget);
     await t.pump(const Duration(minutes: 1, seconds: 1));
     await t.pumpAndSettle();
+    expect(find.text('Nota privada'), findsNothing);
+    expect(await dialogo, isNull);
     expect(find.text('El consultorio está bloqueado'), findsOneWidget);
     expect(
       find.text('El consultorio se bloqueó por inactividad.'),

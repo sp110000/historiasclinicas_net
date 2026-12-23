@@ -53,6 +53,10 @@ const paso = (t) => {
 };
 const alFallar = async (e) => {
   console.error('✗ Falló la prueba:', e.message);
+  if (paginaActual && !paginaActual.isClosed()) {
+    const bloqueo = await paginaActual.getByText('El consultorio está bloqueado').count().catch(() => 0);
+    if (bloqueo) console.error('El consultorio estaba bloqueado al fallar.');
+  }
   console.error('Últimos mensajes de consola:\n  ' + consola.slice(-25).join('\n  '));
   fs.writeFileSync(path.join(OUT, 'consola.txt'), consola.join('\n'));
   if (paginaActual) await paginaActual.screenshot({ path: path.join(OUT, 'ERROR.png') }).catch(() => {});
@@ -433,6 +437,9 @@ await context.close();
       console.error(`CSP: ${e.violatedDirective} bloqueó ${e.blockedURI}`),
     );
   }, MEDICO);
+  // Instalar el reloj antes de Flutter. Así, el temporizador inicial y sus
+  // cancelaciones pertenecen al mismo reloj en todas las fechas simuladas.
+  await ctx.clock.setFixedTime(new Date());
   const p = await nuevaPagina(ctx);
   await texto(p, 'ya funciona sin conexión').waitFor({ timeout: 60000 });
   await texto(p, 'ya funciona sin conexión').desaparece({ timeout: 20000 });
@@ -485,6 +492,21 @@ await context.close();
 
   // Aprobar la plantilla de autorización y firmarla en pantalla.
   await pulsar(p, 'Ajustes');
+  // Solo en el perfil sintético del recorrido largo. La prueba de bloqueo
+  // con el intervalo predeterminado sigue en interfaz_test.dart.
+  await texto(p, 'Ajustes del consultorio').waitFor();
+  await p.getByRole('button', { name: /^Bloquear tras/ }).last().dispatchEvent('click');
+  await p.waitForTimeout(400);
+  await p
+    .getByRole('menuitem', { name: '60 minutos', exact: true })
+    .or(p.getByRole('option', { name: '60 minutos', exact: true }))
+    .or(p.locator('flt-semantics[aria-label="60 minutos"]'))
+    .or(p.locator('flt-semantics[flt-tappable]').filter({ hasText: /^60 minutos$/ }))
+    .last()
+    .dispatchEvent('click');
+  await p.waitForTimeout(400);
+  await texto(p, '60 minutos').waitFor();
+  paso('Consultorio de prueba configurado para bloquear tras 60 minutos');
   await texto(p, 'Plantillas de documentos').waitFor();
   await pulsar(p, 'Aprobar v1');
   await p.getByRole('button', { name: 'Aprobar', exact: true }).click();
@@ -780,20 +802,7 @@ await context.close();
   // Ajustes → Equipo secundario (en el principal: combinar un paquete).
   await pulsar(p, 'Ajustes');
   await texto(p, 'Equipo secundario').waitFor();
-  // La prueba dura más de los 10 minutos del bloqueo por inactividad y sus
-  // clics van por el árbol semántico (no llegan al Listener que reinicia el
-  // vigilante): a mitad del formulario de imágenes el consultorio se
-  // bloquearía y el campo «Rótulo» desaparecería. Se sube a 60 minutos.
-  await p.getByRole('button', { name: /^Bloquear tras/ }).last().dispatchEvent('click');
-  await p.waitForTimeout(400);
-  await p
-    .getByRole('menuitem', { name: '60 minutos', exact: true })
-    .or(p.getByRole('option', { name: '60 minutos', exact: true }))
-    .or(p.locator('flt-semantics[aria-label="60 minutos"]'))
-    .or(p.locator('flt-semantics[flt-tappable]').filter({ hasText: /^60 minutos$/ }))
-    .last()
-    .dispatchEvent('click');
-  await p.waitForTimeout(400);
+  // Confirmar que el ajuste persistió tras volver a entrar a esta pantalla.
   await texto(p, '60 minutos').waitFor();
   // Flutter dibuja en un lienzo: se baja con la rueda hasta ver la tarjeta.
   const combinar = p.getByRole('button', { name: 'Combinar un paquete' }).first();
@@ -1115,6 +1124,7 @@ await context.close();
   ];
   for (const item of verificacion) {
     const c = p.getByRole('checkbox', { name: item, exact: true });
+    await aLaVista(c);
     if (!(await c.isChecked())) await hacerClic(c);
     if (!(await c.isChecked())) throw new Error(`«${item}» sin marcar`);
   }
@@ -1383,16 +1393,25 @@ await context.close();
   // nombre) y una para mañana (Gómez, primera vez).
   await pulsarExacto('Agenda');
   await texto(p, 'lunes 30/11/2026').waitFor();
+  // Esperar la sugerencia concreta del autocompletado, incluso con el
+  // teclado abierto. No depender del orden de resultados ni de un retardo.
+  async function elegirPaciente(busqueda) {
+    const esperado = busqueda === 'munoz maria' ? '52222333' : 'GÓMEZ';
+    await escribir(p, 'Paciente', busqueda);
+    const opcion = p.locator('flt-semantics[flt-tappable]')
+      .filter({ hasText: esperado })
+      .or(p.getByRole('button', { name: new RegExp(esperado) }))
+      .or(p.locator(`flt-semantics[flt-tappable][aria-label*="${esperado}"]`))
+      .last();
+    await opcion.waitFor({ state: 'visible' });
+    await opcion.dispatchEvent('click');
+    await texto(p, 'Elige el paciente.').desaparece({ timeout: 10000 });
+    paso(`Paciente seleccionado en el formulario con «${busqueda}»`);
+  }
   async function nuevaCita({ busqueda, tipo, dia, hora }) {
     await p.getByRole('button', { name: 'Cita', exact: true }).click();
     await texto(p, 'Nueva cita').waitFor();
-    await escribir(p, 'Paciente', busqueda);
-    await p.waitForTimeout(500);
-    await p.keyboard.press('Enter'); // la primera sugerencia
-    await p.waitForTimeout(400);
-    // El nombre queda en el campo (sin foco no está en el DOM): basta con
-    // que ya no falte el paciente.
-    await texto(p, 'Elige el paciente.').desaparece({ timeout: 10000 });
+    await elegirPaciente(busqueda);
     if (tipo) {
       // La lista se llama «Tipo de cita Control».
       await p.getByRole('button', { name: /^Tipo de cita/ }).last().dispatchEvent('click');
@@ -1418,6 +1437,8 @@ await context.close();
   }
   await nuevaCita({ busqueda: 'munoz maria', tipo: 'Valoración estética', hora: '10:20' });
   await nuevaCita({ busqueda: 'gomez', dia: '01/12/2026', hora: '08:00' });
+  await alInicio();
+  await texto(p, 'martes 01/12/2026').waitFor();
   await pulsarExacto('Hoy');
   await texto(p, 'lunes 30/11/2026').waitFor();
   await texto(p, '10:00–10:20').waitFor();
@@ -1549,14 +1570,6 @@ await context.close();
       if (path.basename(ruta) !== nombre) throw new Error(`Recibo: ${path.basename(ruta)}`);
       return ruta;
     });
-  async function elegirPacienteCobro(busqueda) {
-    await escribir(p, 'Paciente', busqueda);
-    await p.waitForTimeout(500);
-    await p.keyboard.press('Enter');
-    await p.waitForTimeout(400);
-    await texto(p, 'Elige el paciente.').desaparece({ timeout: 10000 });
-  }
-
   // Desde la cita atendida de Peña: «Cobrar» sugiere el control; abona
   // 20.000 en efectivo y queda el saldo.
   await alInicio();
@@ -1602,7 +1615,7 @@ await context.close();
   await texto(p, 'Caja abierta').waitFor();
   await p.getByRole('button', { name: 'Cobrar', exact: true }).first().click();
   await texto(p, 'SERVICIOS').waitFor();
-  await elegirPacienteCobro('munoz maria');
+  await elegirPaciente('munoz maria');
   await elegirOpcion('Servicio', 'Paquete de 4 sesiones');
   await texto(p, 'Aplicar el crédito de la valoración').waitFor();
   await texto(p, '$ 810.000').waitFor();
@@ -1614,7 +1627,7 @@ await context.close();
   // Usar una sesión del paquete: sin cobro ni recibo.
   await p.getByRole('button', { name: 'Cobrar', exact: true }).first().click();
   await texto(p, 'SERVICIOS').waitFor();
-  await elegirPacienteCobro('munoz maria');
+  await elegirPaciente('munoz maria');
   await texto(p, 'Paquete de 4 sesiones: quedan 4 de 4.').waitFor();
   await p.getByRole('button', { name: 'Usar una sesión (sin cobro)', exact: true }).click();
   await p.getByRole('button', { name: 'Usar la sesión', exact: true }).click();
@@ -1720,13 +1733,35 @@ await context.close();
   async function nuevaEntrada({ insumo, lote, vence, cantidad, aviso }) {
     await p.getByRole('button', { name: 'Entrada', exact: true }).first().click();
     await texto(p, 'Entrada de un lote').waitFor();
+    // Flutter vuelve a construir la rejilla al elegir la unidad. Confirmar
+    // cada valor en el estado del formulario, no solo en el input del DOM.
+    const registrar = p.getByRole('button', { name: 'Registrar la entrada', exact: true });
+    const campos = [
+      ['Lote', lote, 'Escribe el número de lote.'],
+      ['Vence', vence, 'Escribe el vencimiento.'],
+      ['Cantidad', cantidad, 'La cantidad tiene que ser mayor que 0.'],
+    ];
     await elegirOpcion('Insumo', insumo);
-    await escribir(p, 'Lote', lote);
-    await escribir(p, 'Cantidad', cantidad);
-    await escribir(p, 'Vence', vence);
-    await p.keyboard.press('Tab');
+    await texto(p, 'Elige el insumo.').desaparece({ timeout: 10000 });
+    for (let intento = 0; intento < 3; intento++) {
+      for (const [nombre, valor, error] of campos) {
+        if (intento && !(await conTexto(error).count())) continue;
+        const entrada = campo(p, nombre);
+        await entrada.click();
+        await p.waitForTimeout(250);
+        await entrada.fill(valor);
+        await p.keyboard.press('Tab');
+        await p.waitForTimeout(300);
+      }
+      if (await registrar.isEnabled()) break;
+      const pendientes = [];
+      for (const [nombre, , error] of campos) {
+        if (await conTexto(error).count()) pendientes.push(nombre);
+      }
+      console.log('Entrada de prueba pendiente', lote, pendientes);
+    }
     if (aviso) await texto(p, aviso).waitFor();
-    await p.getByRole('button', { name: 'Registrar la entrada', exact: true }).click();
+    await registrar.click();
     await texto(p, `Entrada registrada: lote ${lote}`).waitFor();
     await texto(p, `Entrada registrada: lote ${lote}`).desaparece({ timeout: 20000 });
   }
@@ -1784,8 +1819,16 @@ await context.close();
   await tocar('Estética');
   await tocarAbajo('Registrar sesión');
   await texto(p, 'Sesión 2 de 4 · Hidrolipoclasia').waitFor();
+  // Las tarjetas de inventario cambian de altura al cargar los lotes.
+  // Evitar que Flutter desmonte controles fuera del área accesible entre
+  // la selección de una casilla y la comprobación de su estado.
+  const pantallaAnterior = p.viewportSize();
+  await p.setViewportSize({ width: pantallaAnterior.width, height: 3600 });
+  await alInicio();
+  await texto(p, 'Del inventario: lote CA-01 · vence 30/06/2027').waitFor();
   for (const item of verificacion) {
     const c = p.getByRole('checkbox', { name: item, exact: true });
+    await aLaVista(c);
     if (!(await c.isChecked())) await hacerClic(c);
     if (!(await c.isChecked())) throw new Error(`«${item}» sin marcar`);
   }
@@ -1834,6 +1877,8 @@ await context.close();
     if (e.code !== 'ENOENT') throw e;
   }
   await texto(p, 'Ficha del paciente').waitFor();
+  await p.setViewportSize(pantallaAnterior);
+  await alInicio();
   paso(`Sesión sellada con los lotes del inventario → ${path.basename(hv4)} (lote L7788 y CA-01)`);
 
   // El inventario: 2 ampollas y 1 frasco descontados; bajo el mínimo; el
@@ -1862,7 +1907,7 @@ await context.close();
   await pulsarExacto('Caja');
   await p.getByRole('button', { name: 'Cobrar', exact: true }).first().click();
   await texto(p, 'INSUMOS USADOS').waitFor();
-  await elegirPacienteCobro('munoz maria');
+  await elegirPaciente('munoz maria');
   await hacerClic(p.getByRole('button', { name: 'Quitar el pago 1', exact: true }));
   await hacerClic(p.getByRole('button', { name: 'Agregar un insumo', exact: true }));
   await texto(p, 'L7788 · vence 15/12/2026').waitFor();
@@ -2041,8 +2086,17 @@ await context.close();
     throw new Error('Modo presentación: la agenda muestra montos o el motivo');
   }
   await abrirFicha('1032456789');
-  if (await p.getByRole('button', { name: /^Caja$/ }).count()) {
-    throw new Error('Modo presentación: la ficha ofrece la sección Caja');
+  // El menú lateral de escritorio conserva el destino Caja. En la ficha,
+  // junto a Resumen, Seguimiento y Fotos, no debe quedar ningún chip Caja.
+  await texto(p, 'Seguimiento').waitFor();
+  const inventario = await p.getByRole('button', { name: 'Inventario', exact: true }).boundingBox();
+  const cajas = todos('Caja').or(p.getByRole('tab', { name: 'Caja', exact: true }));
+  const unica = (await cajas.count()) === 1 ? await cajas.first().boundingBox() : null;
+  if (!inventario || !unica || unica.x + unica.width / 2 >= inventario.x + inventario.width) {
+    throw new Error('Modo presentación: Caja debe aparecer solo en el menú lateral');
+  }
+  if (await cuantas('Saldo $') || await cuantas('Por cobrar')) {
+    throw new Error('Modo presentación: la ficha muestra información de caja');
   }
   await captura(p, 'j2_presentacion_ficha.png');
   await ir('/ajustes', 'Servicios y tarifas');

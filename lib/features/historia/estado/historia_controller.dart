@@ -14,6 +14,7 @@ import '../../../core/pais/perfil_pais.dart';
 import '../../../core/utils/ids.dart';
 import '../../ihce/ihce_provider.dart';
 import '../../medico/medico_provider.dart';
+import '../ia/borrador.dart' show ausente;
 import 'borrador_provider.dart';
 import 'estado_historia.dart';
 
@@ -61,6 +62,36 @@ class HistoriaController extends Notifier<EstadoHistoria> {
   void actualizar(HistoriaClinica Function(HistoriaClinica h) cambio) {
     if (state.abierta) return;
     state = state.copyWith(historia: cambio(state.historia));
+  }
+
+  bool aplicarBorradorLocal(EstadoHistoria base, Map<String, String> campos) {
+    if (state.abierta || !identical(base, state) || campos.isEmpty) {
+      return false;
+    }
+    final h = base.historia;
+    final destinos = {
+      'motivo_consulta': h.motivoConsulta,
+      'enfermedad_actual': h.enfermedadActual,
+      'plan_sugerido': h.plan.planTerapeutico,
+    };
+    for (final e in campos.entries) {
+      if (destinos[e.key]?.trim() != '' ||
+          e.value.trim().isEmpty ||
+          e.value.contains(ausente)) {
+        return false;
+      }
+    }
+    state = base.copyWith(
+      historia: h.copyWith(
+        motivoConsulta: campos['motivo_consulta'] ?? h.motivoConsulta,
+        enfermedadActual: campos['enfermedad_actual'] ?? h.enfermedadActual,
+        plan: h.plan.copyWith(
+          planTerapeutico: campos['plan_sugerido'] ?? h.plan.planTerapeutico,
+        ),
+      ),
+      versionFormulario: base.versionFormulario + 1,
+    );
+    return true;
   }
 
   /// Empieza una historia en blanco.

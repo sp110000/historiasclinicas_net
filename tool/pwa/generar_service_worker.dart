@@ -66,7 +66,7 @@ ServiceWorkerGenerado generarServiceWorker(Directory web, String plantilla) {
     if (excluido(ruta)) continue;
     final contenido = f.readAsBytesSync();
     final huella = sha256.convert(contenido).toString().substring(0, 16);
-    if (ruta.startsWith('canvaskit/')) {
+    if (ruta.startsWith('canvaskit/') || ruta.startsWith('ia-motor/')) {
       motor[ruta] = huella;
     } else {
       archivos[ruta] = huella;
