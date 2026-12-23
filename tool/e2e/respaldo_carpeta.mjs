@@ -69,8 +69,9 @@ async function cargar(page, ruta = '') {
 // Espera hasta que la carpeta tenga [n] respaldos automáticos.
 async function esperarRespaldos(page, n) {
   for (let i = 0; i < 120; i++) {
-    const a = (await carpeta(page)).filter((x) => x.n.startsWith('Respaldo_consultorio_auto_'));
-    if (a.length >= n) return a;
+    const a = await carpeta(page);
+    if (a.length > n) throw new Error(`Respaldos duplicados: ${JSON.stringify(a)}`);
+    if (a.length === n && a.every((x) => x.zip && x.tam >= 500)) return a;
     await page.waitForTimeout(500);
   }
   throw new Error(`La carpeta no llegó a ${n} respaldos: ${JSON.stringify(await carpeta(page))}`);
@@ -82,7 +83,10 @@ const carpeta = (page) =>
     const raiz = await navigator.storage.getDirectory();
     const r = [];
     for await (const [n, h] of raiz.entries()) {
-      if (h.kind !== 'file') continue;
+      // Durante la escritura Chromium expone también un temporal .crswap.
+      // Examinar solo los archivos definitivos, incluso en el segundo guardado.
+      if (h.kind !== 'file' || !n.startsWith('Respaldo_consultorio_auto_') ||
+          !n.endsWith('.hcrespaldo')) continue;
       const b = new Uint8Array(await (await h.getFile()).arrayBuffer());
       r.push({ n, tam: b.length, zip: b[0] === 0x50 && b[1] === 0x4b });
     }
