@@ -65,8 +65,9 @@ class HistoriaController extends Notifier<EstadoHistoria> {
   }
 
   bool aplicarBorradorLocal(EstadoHistoria base, Map<String, String> campos) {
-    if (state.abierta || !identical(base, state) || campos.isEmpty)
+    if (state.abierta || !identical(base, state) || campos.isEmpty) {
       return false;
+    }
     final h = base.historia;
     final destinos = {
       'motivo_consulta': h.motivoConsulta,

@@ -32,8 +32,9 @@ class BotonBorradorLocal extends ConsumerWidget {
               },
             ),
           );
-          if (!context.mounted || seleccion == null || seleccion.isEmpty)
+          if (!context.mounted || seleccion == null || seleccion.isEmpty) {
             return;
+          }
           final ctrl = ref.read(historiaProvider.notifier);
           if (!ctrl.aplicarBorradorLocal(base, seleccion)) {
             ScaffoldMessenger.of(context).showSnackBar(
