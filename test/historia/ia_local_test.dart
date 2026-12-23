@@ -39,6 +39,20 @@ void main() {
     expect(r['dudas_o_faltantes'], contains('omitido'));
   });
 
+  test('descarta frases sin apoyo y cifras nuevas', () {
+    final texto = jsonEncode({
+      'motivo_consulta': 'tus',
+      'enfermedad_actual': 'Tos de 12 días.',
+      'plan_sugerido': 'no',
+      'dudas_o_faltantes': ausente,
+    });
+    final r = validarBorrador(texto, 'Motivo: tos. Niega fiebre.');
+    expect(r['motivo_consulta'], ausente);
+    expect(r['enfermedad_actual'], ausente);
+    expect(r['plan_sugerido'], ausente);
+    expect(r['dudas_o_faltantes'], contains('Revisar'));
+  });
+
   test('sin sobrescritura, sin faltantes y sin cruzar historias', () async {
     SharedPreferences.setMockInitialValues({});
     final c = await abrirApp();

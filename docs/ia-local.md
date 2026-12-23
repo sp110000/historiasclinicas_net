@@ -2,7 +2,7 @@
 
 En una historia nueva, abre **Motivo → Borrador con IA local**. Pega las notas o una transcripción en texto. Si el profesional indicó un plan, escríbelo en una línea aparte que empiece por `Plan:`. Pulsa **Elegir GGUF y redactar** y selecciona un archivo de conversación compatible de hasta 2 GB en tu equipo. Usa modelos de una fuente de confianza. La prueba de integración usa Qwen2.5-0.5B-Instruct Q4_K_M con datos ficticios para comprobar el funcionamiento técnico. La precisión clínica de los modelos queda sin validar.
 
-Compara el resultado con la fuente, incluidas negaciones, dosis y fechas. La IA puede inventar u omitir información. Descarta el borrador si es incorrecto o marca únicamente los campos verificados y pulsa **Incorporar lo revisado**. Desde ese momento se aplica el guardado habitual de la historia. Los campos ocupados, las dudas y las marcas de ausencia quedan fuera de la incorporación.
+El filtro descarta el motivo o la enfermedad actual si detecta cifras nuevas o frases sin ninguna palabra de tres o más letras en común con la fuente. Puede rechazar paráfrasis válidas y dejar pasar errores de significado. Compara el resultado con la fuente, incluidas negaciones, dosis y fechas. La IA puede inventar u omitir información. Descarta el borrador si es incorrecto o marca únicamente los campos verificados y pulsa **Incorporar lo revisado**. Desde ese momento se aplica el guardado habitual de la historia. Los campos ocupados, las dudas y las marcas de ausencia quedan fuera de la incorporación.
 
 ## Ejecución
 
