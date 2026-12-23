@@ -1724,13 +1724,35 @@ await context.close();
   async function nuevaEntrada({ insumo, lote, vence, cantidad, aviso }) {
     await p.getByRole('button', { name: 'Entrada', exact: true }).first().click();
     await texto(p, 'Entrada de un lote').waitFor();
+    // Flutter vuelve a construir la rejilla al elegir la unidad. Confirmar
+    // cada valor en el estado del formulario, no solo en el input del DOM.
+    const registrar = p.getByRole('button', { name: 'Registrar la entrada', exact: true });
+    const campos = [
+      ['Lote', lote, 'Escribe el número de lote.'],
+      ['Vence', vence, 'Escribe el vencimiento.'],
+      ['Cantidad', cantidad, 'La cantidad tiene que ser mayor que 0.'],
+    ];
     await elegirOpcion('Insumo', insumo);
-    await escribir(p, 'Lote', lote);
-    await escribir(p, 'Cantidad', cantidad);
-    await escribir(p, 'Vence', vence);
-    await p.keyboard.press('Tab');
+    await texto(p, 'Elige el insumo.').desaparece({ timeout: 10000 });
+    for (let intento = 0; intento < 3; intento++) {
+      for (const [nombre, valor, error] of campos) {
+        if (intento && !(await conTexto(error).count())) continue;
+        const entrada = campo(p, nombre);
+        await entrada.click();
+        await p.waitForTimeout(250);
+        await entrada.fill(valor);
+        await p.keyboard.press('Tab');
+        await p.waitForTimeout(300);
+      }
+      if (await registrar.isEnabled()) break;
+      const pendientes = [];
+      for (const [nombre, , error] of campos) {
+        if (await conTexto(error).count()) pendientes.push(nombre);
+      }
+      console.log('Entrada de prueba pendiente', lote, pendientes);
+    }
     if (aviso) await texto(p, aviso).waitFor();
-    await p.getByRole('button', { name: 'Registrar la entrada', exact: true }).click();
+    await registrar.click();
     await texto(p, `Entrada registrada: lote ${lote}`).waitFor();
     await texto(p, `Entrada registrada: lote ${lote}`).desaparece({ timeout: 20000 });
   }
