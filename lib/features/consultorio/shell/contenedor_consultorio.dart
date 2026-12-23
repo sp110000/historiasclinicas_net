@@ -4,6 +4,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:clock/clock.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -27,6 +28,9 @@ import '../respaldo/flujos_respaldo.dart';
 import '../respaldo/respaldo_automatico_provider.dart';
 import '../widgets/comunes.dart';
 import '../widgets/texto_normativo.dart';
+import '../../historia/ia/motor_stub.dart'
+    if (dart.library.js_interop) '../../historia/ia/motor_web.dart'
+    as motor_ia;
 
 const _urlVideoScope = 'https://videoscope.historiasclinicas.net/';
 const _urlVideoScopeFilms = 'https://www.youtube.com/@VideoScopeFilms';
@@ -689,6 +693,9 @@ class _ItemMenu extends StatelessWidget {
       selected: activo,
       button: true,
       label: destino.etiqueta,
+      // Sin esto, excludeSemantics quita también la acción del InkWell: el
+      // lector de pantalla anunciaría un botón que no se puede pulsar.
+      onTap: alPulsar,
       excludeSemantics: true,
       child: Material(
         color: activo ? ColoresMarca.tinte : Colors.transparent,
@@ -1027,35 +1034,64 @@ class _VigilanteInactividad extends ConsumerStatefulWidget {
       _VigilanteInactividadState();
 }
 
-class _VigilanteInactividadState extends ConsumerState<_VigilanteInactividad> {
+class _VigilanteInactividadState extends ConsumerState<_VigilanteInactividad>
+    with WidgetsBindingObserver {
   Timer? _temporizador;
+
+  /// Reloj de pared de la última actividad. Un [Timer] no avanza mientras el
+  /// equipo está suspendido: al volver se compara con la hora real.
+  DateTime _ultimaActividad = clock.now();
 
   @override
   void initState() {
     super.initState();
     HardwareKeyboard.instance.addHandler(_alTeclado);
+    WidgetsBinding.instance.addObserver(this);
   }
 
   @override
   void dispose() {
     HardwareKeyboard.instance.removeHandler(_alTeclado);
+    WidgetsBinding.instance.removeObserver(this);
     _temporizador?.cancel();
     super.dispose();
   }
 
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState estado) {
+    if (estado == AppLifecycleState.resumed) _vencido();
+  }
+
   bool _alTeclado(KeyEvent _) {
-    _reiniciar();
+    _actividad();
     return false;
+  }
+
+  /// Bloquea si ya pasó el plazo según el reloj de pared.
+  bool _vencido() {
+    final e = ref.read(consultorioProvider);
+    if (!e.desbloqueado) return false;
+    final limite = Duration(minutes: e.configuracion.minutosBloqueo);
+    if (clock.now().difference(_ultimaActividad) < limite) return false;
+    _bloquear();
+    return true;
+  }
+
+  void _actividad() {
+    if (_vencido()) return;
+    _ultimaActividad = clock.now();
+    _reiniciar();
   }
 
   void _reiniciar() {
     _temporizador?.cancel();
     final e = ref.read(consultorioProvider);
     if (!e.desbloqueado) return;
-    _temporizador = Timer(
-      Duration(minutes: e.configuracion.minutosBloqueo),
-      _bloquear,
-    );
+    final limite = Duration(minutes: e.configuracion.minutosBloqueo);
+    final restante = limite - clock.now().difference(_ultimaActividad);
+    _temporizador = Timer(restante.isNegative ? Duration.zero : restante, () {
+      if (!_vencido()) _reiniciar();
+    });
   }
 
   Future<void> _bloquear() async {
@@ -1074,6 +1110,12 @@ class _VigilanteInactividadState extends ConsumerState<_VigilanteInactividad> {
         // Al bloquear, descartar los formularios sin salir de la ruta actual.
         final raiz = Navigator.of(context, rootNavigator: true);
         raiz.popUntil((ruta) => ruta is! PopupRoute);
+        // La IA local: cancelar la inferencia y sacar el modelo y las notas
+        // de memoria.
+        motor_ia.olvidar();
+      }
+      if (antes?.desbloqueado == false && ahora.desbloqueado) {
+        _ultimaActividad = clock.now();
       }
       if (antes?.desbloqueado != ahora.desbloqueado ||
           antes?.configuracion.minutosBloqueo !=
@@ -1083,8 +1125,8 @@ class _VigilanteInactividadState extends ConsumerState<_VigilanteInactividad> {
     });
     return Listener(
       behavior: HitTestBehavior.translucent,
-      onPointerDown: (_) => _reiniciar(),
-      onPointerSignal: (PointerSignalEvent _) => _reiniciar(),
+      onPointerDown: (_) => _actividad(),
+      onPointerSignal: (PointerSignalEvent _) => _actividad(),
       child: widget.child,
     );
   }
