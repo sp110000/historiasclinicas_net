@@ -1115,6 +1115,7 @@ await context.close();
   ];
   for (const item of verificacion) {
     const c = p.getByRole('checkbox', { name: item, exact: true });
+    await aLaVista(c);
     if (!(await c.isChecked())) await hacerClic(c);
     if (!(await c.isChecked())) throw new Error(`«${item}» sin marcar`);
   }
@@ -1787,8 +1788,16 @@ await context.close();
   await tocar('Estética');
   await tocarAbajo('Registrar sesión');
   await texto(p, 'Sesión 2 de 4 · Hidrolipoclasia').waitFor();
+  // Las tarjetas de inventario cambian de altura al cargar los lotes.
+  // Evitar que Flutter desmonte controles fuera del área accesible entre
+  // la selección de una casilla y la comprobación de su estado.
+  const pantallaAnterior = p.viewportSize();
+  await p.setViewportSize({ width: pantallaAnterior.width, height: 3600 });
+  await alInicio();
+  await texto(p, 'Del inventario: lote CA-01 · vence 30/06/2027').waitFor();
   for (const item of verificacion) {
     const c = p.getByRole('checkbox', { name: item, exact: true });
+    await aLaVista(c);
     if (!(await c.isChecked())) await hacerClic(c);
     if (!(await c.isChecked())) throw new Error(`«${item}» sin marcar`);
   }
@@ -1837,6 +1846,8 @@ await context.close();
     if (e.code !== 'ENOENT') throw e;
   }
   await texto(p, 'Ficha del paciente').waitFor();
+  await p.setViewportSize(pantallaAnterior);
+  await alInicio();
   paso(`Sesión sellada con los lotes del inventario → ${path.basename(hv4)} (lote L7788 y CA-01)`);
 
   // El inventario: 2 ampollas y 1 frasco descontados; bajo el mínimo; el
