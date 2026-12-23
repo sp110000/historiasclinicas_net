@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,6 +27,7 @@ class BotonBorradorLocal extends ConsumerWidget {
             context: context,
             barrierDismissible: false,
             builder: (_) => DialogoIA(
+              contexto: h.id,
               ocupados: {
                 if (h.motivoConsulta.trim().isNotEmpty) 'motivo_consulta',
                 if (h.enfermedadActual.trim().isNotEmpty) 'enfermedad_actual',
@@ -49,15 +52,65 @@ class BotonBorradorLocal extends ConsumerWidget {
   }
 }
 
+/// Acceso al motor local. Se sustituye en las pruebas.
+class MotorIA {
+  const MotorIA({
+    this.generar = motor.generar,
+    this.modelos = motor.modelos,
+    this.importar = motor.importar,
+    this.borrar = motor.borrar,
+  });
+
+  final Future<String> Function(String notas, {String modelo, String contexto})
+  generar;
+  final Future<String> Function() modelos;
+  final Future<String> Function() importar;
+  final Future<bool> Function(String nombre) borrar;
+}
+
+/// Modelo de la biblioteca local (OPFS del navegador).
+class ModeloLocal {
+  const ModeloLocal(this.nombre, this.bytes);
+  final String nombre;
+  final int bytes;
+
+  String get tamano => bytes >= 1 << 30
+      ? '${(bytes / (1 << 30)).toStringAsFixed(1)} GB'
+      : '${(bytes / (1 << 20)).round()} MB';
+}
+
+List<ModeloLocal> leerModelos(String json) {
+  try {
+    return [
+      for (final m in jsonDecode(json) as List)
+        if (m is Map && m['nombre'] is String && m['bytes'] is int)
+          ModeloLocal(m['nombre'] as String, m['bytes'] as int),
+    ];
+  } on Object {
+    return const [];
+  }
+}
+
+const _archivoSuelto = '';
+
 class DialogoIA extends StatefulWidget {
   const DialogoIA({
     super.key,
     required this.ocupados,
-    this.generar = motor.generar,
+    this.contexto = '',
+    this.generar,
+    this.motorIA = const MotorIA(),
   });
 
   final Set<String> ocupados;
-  final Future<String> Function(String) generar;
+
+  /// Historia a la que pertenece el borrador: el motor solo se reutiliza
+  /// dentro de la misma.
+  final String contexto;
+
+  /// Sustituto directo de la generación (pruebas).
+  final Future<String> Function(String)? generar;
+  final MotorIA motorIA;
 
   @override
   State<DialogoIA> createState() => _DialogoIAState();
@@ -66,9 +119,79 @@ class DialogoIA extends StatefulWidget {
 class _DialogoIAState extends State<DialogoIA> {
   final notas = TextEditingController();
   final seleccion = <String>{};
-  Map<String, String>? resultado;
+  BorradorAnalizado? resultado;
   bool pendiente = false;
   String? error;
+  List<ModeloLocal> biblioteca = const [];
+  String modelo = _archivoSuelto;
+
+  @override
+  void initState() {
+    super.initState();
+    _cargarBiblioteca();
+  }
+
+  Future<void> _cargarBiblioteca([String? elegido]) async {
+    final lista = leerModelos(await widget.motorIA.modelos());
+    if (!mounted) return;
+    setState(() {
+      biblioteca = lista;
+      final nombres = {for (final m in lista) m.nombre};
+      if (elegido != null && nombres.contains(elegido)) {
+        modelo = elegido;
+      } else if (!nombres.contains(modelo)) {
+        modelo = lista.isEmpty ? _archivoSuelto : lista.first.nombre;
+      }
+    });
+  }
+
+  Future<void> _importar() async {
+    setState(() {
+      pendiente = true;
+      error = null;
+    });
+    final r = await widget.motorIA.importar();
+    if (!mounted) return;
+    setState(() {
+      pendiente = false;
+      switch (r) {
+        case 'cancelado':
+          break;
+        case 'archivo':
+          error = 'Selecciona un GGUF de texto de hasta 2 GB.';
+        case 'espacio' || 'motor':
+          error = 'No se pudo guardar el modelo en este navegador.';
+      }
+    });
+    if (!{'cancelado', 'archivo', 'espacio', 'motor'}.contains(r)) {
+      await _cargarBiblioteca(r);
+    }
+  }
+
+  Future<void> _borrar() async {
+    final nombre = modelo;
+    if (nombre == _archivoSuelto) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Quitar modelo'),
+        content: Text('Se borra «$nombre» de este navegador.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(c, true),
+            child: const Text('Quitar'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await widget.motorIA.borrar(nombre);
+    await _cargarBiblioteca();
+  }
 
   @override
   void dispose() {
@@ -89,7 +212,13 @@ class _DialogoIAState extends State<DialogoIA> {
       error = null;
     });
     try {
-      final respuesta = await widget.generar(fuente);
+      final respuesta = widget.generar != null
+          ? await widget.generar!(fuente)
+          : await widget.motorIA.generar(
+              fuente,
+              modelo: modelo,
+              contexto: widget.contexto,
+            );
       if (!mounted) return;
       switch (respuesta) {
         case 'archivo':
@@ -99,11 +228,15 @@ class _DialogoIAState extends State<DialogoIA> {
               'Las notas o la respuesta exceden el contexto. Reduce el texto.';
         case 'cancelado':
           error = 'Selección cancelada o tiempo agotado.';
-        case 'motor':
+        case 'memoria':
+          error =
+              'El modelo es demasiado grande para la memoria de este equipo. '
+              'Usa uno más pequeño.';
+        case 'motor' || 'invalido':
           error =
               'No se pudo iniciar la IA. Comprueba el modelo y la memoria disponible.';
         default:
-          resultado = validarBorrador(respuesta, fuente);
+          resultado = analizarBorrador(respuesta, fuente);
       }
     } on Object {
       error = 'No se obtuvo un borrador válido. La historia sigue intacta.';
@@ -112,9 +245,72 @@ class _DialogoIAState extends State<DialogoIA> {
     }
   }
 
+  Widget _selectorModelo() {
+    return Row(
+      children: [
+        Expanded(
+          child: DropdownButtonFormField<String>(
+            initialValue: modelo,
+            isExpanded: true,
+            decoration: const InputDecoration(labelText: 'Modelo GGUF'),
+            items: [
+              for (final m in biblioteca)
+                DropdownMenuItem(
+                  value: m.nombre,
+                  child: Text(
+                    '${m.nombre} · ${m.tamano}',
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              const DropdownMenuItem(
+                value: _archivoSuelto,
+                child: Text('Elegir un archivo en cada uso'),
+              ),
+            ],
+            onChanged: pendiente
+                ? null
+                : (v) => setState(() => modelo = v ?? _archivoSuelto),
+          ),
+        ),
+        IconButton(
+          tooltip: 'Guardar un GGUF en este navegador',
+          onPressed: pendiente ? null : _importar,
+          icon: const Icon(Icons.download_for_offline_outlined),
+        ),
+        if (modelo != _archivoSuelto)
+          IconButton(
+            tooltip: 'Quitar el modelo de este navegador',
+            onPressed: pendiente ? null : _borrar,
+            icon: const Icon(Icons.delete_outline),
+          ),
+      ],
+    );
+  }
+
+  Widget _subtitulo(String clave, String valor) {
+    final fuentes = resultado?.fuentes[clave] ?? const <String>[];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(valor),
+        for (final f in fuentes)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              'Fuente: «$f»',
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(fontStyle: FontStyle.italic),
+            ),
+          ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final campos = resultado;
+    final campos = resultado?.campos;
+    final avisos = resultado?.avisos ?? const <String>[];
     return AlertDialog(
       insetPadding: const EdgeInsets.all(12),
       title: const Text('Borrador con IA local'),
@@ -128,6 +324,8 @@ class _DialogoIAState extends State<DialogoIA> {
               'Solo se procesa el texto de abajo, en este dispositivo. '
               'Usa un modelo GGUF de conversación de hasta 2 GB.',
             ),
+            const SizedBox(height: 8),
+            _selectorModelo(),
             const SizedBox(height: 16),
             TextField(
               controller: notas,
@@ -161,6 +359,22 @@ class _DialogoIAState extends State<DialogoIA> {
                 'Verifica cada frase contra las notas. La IA puede equivocarse. '
                 'Marca solo lo revisado. Los campos ya escritos se conservan.',
               ),
+              if (avisos.isNotEmpty)
+                Container(
+                  margin: const EdgeInsets.symmetric(vertical: 8),
+                  padding: const EdgeInsets.all(8),
+                  color: Theme.of(context).colorScheme.errorContainer,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Revisión obligatoria',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      for (final a in avisos) Text('• $a'),
+                    ],
+                  ),
+                ),
               for (final e in campos.entries)
                 if (e.key == 'dudas_o_faltantes' ||
                     e.value.contains(ausente) ||
@@ -168,11 +382,17 @@ class _DialogoIAState extends State<DialogoIA> {
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(etiquetas[e.key]!),
-                    subtitle: Text(
-                      widget.ocupados.contains(e.key)
-                          ? 'Ya registrado. Se conserva el texto original.\n${e.value}'
-                          : e.value,
-                    ),
+                    subtitle: e.key == 'dudas_o_faltantes'
+                        ? Text(
+                            'Según el modelo, sin verificar: '
+                            '${resultado!.dudasModelo}',
+                          )
+                        : _subtitulo(
+                            e.key,
+                            widget.ocupados.contains(e.key)
+                                ? 'Ya registrado. Se conserva el texto original.\n${e.value}'
+                                : e.value,
+                          ),
                   )
                 else
                   CheckboxListTile(
@@ -180,7 +400,7 @@ class _DialogoIAState extends State<DialogoIA> {
                     controlAffinity: ListTileControlAffinity.leading,
                     value: seleccion.contains(e.key),
                     title: Text(etiquetas[e.key]!),
-                    subtitle: Text(e.value),
+                    subtitle: _subtitulo(e.key, e.value),
                     onChanged: (v) => setState(() {
                       if (v == true) {
                         seleccion.add(e.key);
@@ -208,7 +428,11 @@ class _DialogoIAState extends State<DialogoIA> {
         if (campos == null)
           FilledButton(
             onPressed: pendiente ? null : redactar,
-            child: const Text('Elegir GGUF y redactar'),
+            child: Text(
+              modelo == _archivoSuelto
+                  ? 'Elegir GGUF y redactar'
+                  : 'Redactar con el modelo',
+            ),
           )
         else
           FilledButton(
