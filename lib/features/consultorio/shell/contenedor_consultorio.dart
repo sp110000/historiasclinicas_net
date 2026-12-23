@@ -1069,6 +1069,12 @@ class _VigilanteInactividadState extends ConsumerState<_VigilanteInactividad> {
   @override
   Widget build(BuildContext context) {
     ref.listen(consultorioProvider, (antes, ahora) {
+      if (antes?.desbloqueado == true && !ahora.desbloqueado) {
+        // Los diálogos del navegador raíz sobreviven al cambio de pantalla.
+        // Al bloquear, descartar los formularios sin salir de la ruta actual.
+        final raiz = Navigator.of(context, rootNavigator: true);
+        raiz.popUntil((ruta) => ruta is! PopupRoute);
+      }
       if (antes?.desbloqueado != ahora.desbloqueado ||
           antes?.configuracion.minutosBloqueo !=
               ahora.configuracion.minutosBloqueo) {

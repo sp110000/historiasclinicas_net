@@ -53,6 +53,10 @@ const paso = (t) => {
 };
 const alFallar = async (e) => {
   console.error('✗ Falló la prueba:', e.message);
+  if (paginaActual && !paginaActual.isClosed()) {
+    const bloqueo = await paginaActual.getByText('El consultorio está bloqueado').count().catch(() => 0);
+    if (bloqueo) console.error('El consultorio estaba bloqueado al fallar.');
+  }
   console.error('Últimos mensajes de consola:\n  ' + consola.slice(-25).join('\n  '));
   fs.writeFileSync(path.join(OUT, 'consola.txt'), consola.join('\n'));
   if (paginaActual) await paginaActual.screenshot({ path: path.join(OUT, 'ERROR.png') }).catch(() => {});
@@ -433,6 +437,9 @@ await context.close();
       console.error(`CSP: ${e.violatedDirective} bloqueó ${e.blockedURI}`),
     );
   }, MEDICO);
+  // Instalar el reloj antes de Flutter. Así, el temporizador inicial y sus
+  // cancelaciones pertenecen al mismo reloj en todas las fechas simuladas.
+  await ctx.clock.setFixedTime(new Date());
   const p = await nuevaPagina(ctx);
   await texto(p, 'ya funciona sin conexión').waitFor({ timeout: 60000 });
   await texto(p, 'ya funciona sin conexión').desaparece({ timeout: 20000 });
@@ -485,6 +492,21 @@ await context.close();
 
   // Aprobar la plantilla de autorización y firmarla en pantalla.
   await pulsar(p, 'Ajustes');
+  // Solo en el perfil sintético del recorrido largo. La prueba de bloqueo
+  // con el intervalo predeterminado sigue en interfaz_test.dart.
+  await texto(p, 'Ajustes del consultorio').waitFor();
+  await p.getByRole('button', { name: /^Bloquear tras/ }).last().dispatchEvent('click');
+  await p.waitForTimeout(400);
+  await p
+    .getByRole('menuitem', { name: '60 minutos', exact: true })
+    .or(p.getByRole('option', { name: '60 minutos', exact: true }))
+    .or(p.locator('flt-semantics[aria-label="60 minutos"]'))
+    .or(p.locator('flt-semantics[flt-tappable]').filter({ hasText: /^60 minutos$/ }))
+    .last()
+    .dispatchEvent('click');
+  await p.waitForTimeout(400);
+  await texto(p, '60 minutos').waitFor();
+  paso('Consultorio de prueba configurado para bloquear tras 60 minutos');
   await texto(p, 'Plantillas de documentos').waitFor();
   await pulsar(p, 'Aprobar v1');
   await p.getByRole('button', { name: 'Aprobar', exact: true }).click();
@@ -780,20 +802,7 @@ await context.close();
   // Ajustes → Equipo secundario (en el principal: combinar un paquete).
   await pulsar(p, 'Ajustes');
   await texto(p, 'Equipo secundario').waitFor();
-  // La prueba dura más de los 10 minutos del bloqueo por inactividad y sus
-  // clics van por el árbol semántico (no llegan al Listener que reinicia el
-  // vigilante): a mitad del formulario de imágenes el consultorio se
-  // bloquearía y el campo «Rótulo» desaparecería. Se sube a 60 minutos.
-  await p.getByRole('button', { name: /^Bloquear tras/ }).last().dispatchEvent('click');
-  await p.waitForTimeout(400);
-  await p
-    .getByRole('menuitem', { name: '60 minutos', exact: true })
-    .or(p.getByRole('option', { name: '60 minutos', exact: true }))
-    .or(p.locator('flt-semantics[aria-label="60 minutos"]'))
-    .or(p.locator('flt-semantics[flt-tappable]').filter({ hasText: /^60 minutos$/ }))
-    .last()
-    .dispatchEvent('click');
-  await p.waitForTimeout(400);
+  // Confirmar que el ajuste persistió tras volver a entrar a esta pantalla.
   await texto(p, '60 minutos').waitFor();
   // Flutter dibuja en un lienzo: se baja con la rueda hasta ver la tarjeta.
   const combinar = p.getByRole('button', { name: 'Combinar un paquete' }).first();
