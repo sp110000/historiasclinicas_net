@@ -14,17 +14,22 @@ try {
   });
   await page.goto(origin);
   await page.waitForFunction(()=>window.hcClinica);
-  const chooser = page.waitForEvent('filechooser');
-  const pending = page.evaluate(()=>window.hcClinica.generar(
-    'Paciente FICTICIO. Motivo: dolor de garganta. Refiere dolor desde ayer.\nPlan: revisión en tres días.'));
-  await (await chooser).setFiles(process.env.MODELO);
-  const raw = await pending;
-  assert.ok(raw.startsWith('{'),raw.slice(0,80));
-  const output=JSON.parse(raw);
-  assert.deepEqual(Object.keys(output).sort(),['dudas_o_faltantes','enfermedad_actual','motivo_consulta','plan_sugerido']);
-  assert.ok(Object.values(output).every(v=>typeof v==='string'));
-  assert.deepEqual(external,[]);
-  console.log('Resultado con datos sintéticos',output);
+  for (const notas of [
+    'Paciente FICTICIO. Motivo: dolor de garganta. Refiere dolor desde ayer.\nPlan: revisión en tres días.',
+    'Paciente FICTICIO. Motivo: tos. Niega fiebre.',
+  ]) {
+    const chooser = page.waitForEvent('filechooser');
+    const pending = page.evaluate(texto => window.hcClinica.generar(texto), notas);
+    await (await chooser).setFiles(process.env.MODELO);
+    const raw = await pending;
+    const output = JSON.parse(raw);
+    assert.deepEqual(Object.keys(output).sort(), [
+      'dudas_o_faltantes', 'enfermedad_actual', 'motivo_consulta', 'plan_sugerido',
+    ]);
+    assert.ok(Object.values(output).every(v => typeof v === 'string'));
+    console.log('Resultado con datos sintéticos', output);
+  }
+  assert.deepEqual(external, []);
 } finally {
   await browser.close();
 }

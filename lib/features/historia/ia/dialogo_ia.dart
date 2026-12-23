@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../estado/historia_controller.dart';
@@ -31,11 +32,14 @@ class BotonBorradorLocal extends ConsumerWidget {
               },
             ),
           );
-          if (!context.mounted || seleccion == null || seleccion.isEmpty) return;
+          if (!context.mounted || seleccion == null || seleccion.isEmpty)
+            return;
           final ctrl = ref.read(historiaProvider.notifier);
           if (!ctrl.aplicarBorradorLocal(base, seleccion)) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('La historia cambió. Borrador descartado.')),
+              const SnackBar(
+                content: Text('La historia cambió. Borrador descartado.'),
+              ),
             );
           }
         },
@@ -45,7 +49,11 @@ class BotonBorradorLocal extends ConsumerWidget {
 }
 
 class DialogoIA extends StatefulWidget {
-  const DialogoIA({super.key, required this.ocupados, this.generar = motor.generar});
+  const DialogoIA({
+    super.key,
+    required this.ocupados,
+    this.generar = motor.generar,
+  });
 
   final Set<String> ocupados;
   final Future<String> Function(String) generar;
@@ -70,7 +78,11 @@ class _DialogoIAState extends State<DialogoIA> {
 
   Future<void> redactar() async {
     final fuente = notas.text.trim();
-    if (fuente.isEmpty || pendiente) return;
+    if (pendiente) return;
+    if (fuente.isEmpty || notas.text.length > 6000) {
+      setState(() => error = 'Escribe entre 1 y 6000 caracteres.');
+      return;
+    }
     setState(() {
       pendiente = true;
       error = null;
@@ -82,11 +94,13 @@ class _DialogoIAState extends State<DialogoIA> {
         case 'archivo':
           error = 'Selecciona un GGUF de texto de hasta 2 GB.';
         case 'largo':
-          error = 'Las notas o la respuesta exceden el contexto. Reduce el texto.';
+          error =
+              'Las notas o la respuesta exceden el contexto. Reduce el texto.';
         case 'cancelado':
           error = 'Selección cancelada o tiempo agotado.';
         case 'motor':
-          error = 'No se pudo iniciar la IA. Comprueba el modelo y la memoria disponible.';
+          error =
+              'No se pudo iniciar la IA. Comprueba el modelo y la memoria disponible.';
         default:
           resultado = validarBorrador(respuesta, fuente);
       }
@@ -109,8 +123,10 @@ class _DialogoIAState extends State<DialogoIA> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text('Solo se procesa el texto de abajo, en este dispositivo. '
-                'Usa un modelo GGUF de conversación de hasta 2 GB.'),
+            const Text(
+              'Solo se procesa el texto de abajo, en este dispositivo. '
+              'Usa un modelo GGUF de conversación de hasta 2 GB.',
+            ),
             const SizedBox(height: 16),
             TextField(
               controller: notas,
@@ -120,29 +136,42 @@ class _DialogoIAState extends State<DialogoIA> {
               minLines: 4,
               maxLines: 9,
               maxLength: 6000,
+              maxLengthEnforcement: MaxLengthEnforcement.none,
               decoration: const InputDecoration(
                 labelText: 'Notas o transcripción',
                 alignLabelWithHint: true,
-                helperText: 'Escribe el plan ya indicado en una línea aparte.',
+                helperText: 'Inicia una línea aparte con «Plan:».',
                 helperMaxLines: 2,
               ),
             ),
             if (pendiente) ...[
               const LinearProgressIndicator(),
-              const Text('Selecciona el modelo y espera el procesamiento local.'),
+              const Text(
+                'Selecciona el modelo y espera el procesamiento local.',
+              ),
             ],
-            if (error != null) Text(error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            if (error != null)
+              Text(
+                error!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
             if (campos != null) ...[
-              const Text('Verifica cada frase contra las notas. La IA puede equivocarse. '
-                  'Marca solo lo revisado. Los campos ya escritos se conservan.'),
+              const Text(
+                'Verifica cada frase contra las notas. La IA puede equivocarse. '
+                'Marca solo lo revisado. Los campos ya escritos se conservan.',
+              ),
               for (final e in campos.entries)
-                if (e.key == 'dudas_o_faltantes' || e.value.contains(ausente) || widget.ocupados.contains(e.key))
+                if (e.key == 'dudas_o_faltantes' ||
+                    e.value.contains(ausente) ||
+                    widget.ocupados.contains(e.key))
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(etiquetas[e.key]!),
-                    subtitle: Text(widget.ocupados.contains(e.key)
-                        ? 'Ya registrado. Se conserva el texto original.\n${e.value}'
-                        : e.value),
+                    subtitle: Text(
+                      widget.ocupados.contains(e.key)
+                          ? 'Ya registrado. Se conserva el texto original.\n${e.value}'
+                          : e.value,
+                    ),
                   )
                 else
                   CheckboxListTile(
@@ -182,8 +211,11 @@ class _DialogoIAState extends State<DialogoIA> {
           )
         else
           FilledButton(
-            onPressed: seleccion.isEmpty ? null : () => Navigator.pop(context,
-              {for (final k in seleccion) k: campos[k]!}),
+            onPressed: seleccion.isEmpty
+                ? null
+                : () => Navigator.pop(context, {
+                    for (final k in seleccion) k: campos[k]!,
+                  }),
             child: const Text('Incorporar lo revisado'),
           ),
       ],

@@ -64,8 +64,9 @@ class HistoriaController extends Notifier<EstadoHistoria> {
     state = state.copyWith(historia: cambio(state.historia));
   }
 
-  bool aplicarBorradorLocal(EstadoHistoria base, Map<String,String> campos) {
-    if (state.abierta || !identical(base, state) || campos.isEmpty) return false;
+  bool aplicarBorradorLocal(EstadoHistoria base, Map<String, String> campos) {
+    if (state.abierta || !identical(base, state) || campos.isEmpty)
+      return false;
     final h = base.historia;
     final destinos = {
       'motivo_consulta': h.motivoConsulta,
@@ -73,7 +74,9 @@ class HistoriaController extends Notifier<EstadoHistoria> {
       'plan_sugerido': h.plan.planTerapeutico,
     };
     for (final e in campos.entries) {
-      if (destinos[e.key]?.trim() != '' || e.value.trim().isEmpty || e.value.contains(ausente)) {
+      if (destinos[e.key]?.trim() != '' ||
+          e.value.trim().isEmpty ||
+          e.value.contains(ausente)) {
         return false;
       }
     }
@@ -81,7 +84,9 @@ class HistoriaController extends Notifier<EstadoHistoria> {
       historia: h.copyWith(
         motivoConsulta: campos['motivo_consulta'] ?? h.motivoConsulta,
         enfermedadActual: campos['enfermedad_actual'] ?? h.enfermedadActual,
-        plan: h.plan.copyWith(planTerapeutico: campos['plan_sugerido'] ?? h.plan.planTerapeutico),
+        plan: h.plan.copyWith(
+          planTerapeutico: campos['plan_sugerido'] ?? h.plan.planTerapeutico,
+        ),
       ),
       versionFormulario: base.versionFormulario + 1,
     );

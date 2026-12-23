@@ -22,8 +22,18 @@ Map<String, String> validarBorrador(String respuesta, String notas) {
     campos[k] = valor.trim().isEmpty ? ausente : valor.trim();
   }
   final plan = campos['plan_sugerido']!;
-  if (plan != ausente &&
-      !const LineSplitter().convert(notas).any((l) => l.trim() == plan)) {
+  if (plan == ausente) return campos;
+  final prefijo = RegExp(r'^plan:\s*', caseSensitive: false);
+  final planes = const LineSplitter()
+      .convert(notas)
+      .map((l) => l.trim())
+      .where(prefijo.hasMatch)
+      .toList();
+  final literal = planes.length == 1 ? planes.single : '';
+  if (literal.length > 5 &&
+      (literal == plan || literal.replaceFirst(prefijo, '') == plan)) {
+    campos['plan_sugerido'] = literal;
+  } else {
     campos['plan_sugerido'] = ausente;
     campos['dudas_o_faltantes'] =
         'Plan omitido por falta de coincidencia literal. Revisar las notas.\n'
