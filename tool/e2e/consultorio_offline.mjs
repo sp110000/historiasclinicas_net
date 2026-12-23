@@ -2086,8 +2086,17 @@ await context.close();
     throw new Error('Modo presentación: la agenda muestra montos o el motivo');
   }
   await abrirFicha('1032456789');
-  if (await p.getByRole('button', { name: /^Caja$/ }).count()) {
-    throw new Error('Modo presentación: la ficha ofrece la sección Caja');
+  // El menú lateral de escritorio conserva el destino Caja. En la ficha,
+  // junto a Resumen, Seguimiento y Fotos, no debe quedar ningún chip Caja.
+  await texto(p, 'Seguimiento').waitFor();
+  const inventario = await p.getByRole('button', { name: 'Inventario', exact: true }).boundingBox();
+  const cajas = todos('Caja').or(p.getByRole('tab', { name: 'Caja', exact: true }));
+  const unica = (await cajas.count()) === 1 ? await cajas.first().boundingBox() : null;
+  if (!inventario || !unica || unica.x + unica.width / 2 >= inventario.x + inventario.width) {
+    throw new Error('Modo presentación: Caja debe aparecer solo en el menú lateral');
+  }
+  if (await cuantas('Saldo $') || await cuantas('Por cobrar')) {
+    throw new Error('Modo presentación: la ficha muestra información de caja');
   }
   await captura(p, 'j2_presentacion_ficha.png');
   await ir('/ajustes', 'Servicios y tarifas');
