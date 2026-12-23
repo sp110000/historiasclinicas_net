@@ -47,6 +47,22 @@ class ServiceWorkerGenerado {
   final int bytesArchivos;
 }
 
+/// Nombre de la caché del motor: la revisión de Flutter y, si hay IA local,
+/// la huella de `ia-motor/`. Sin ella, actualizar wllama con el mismo Flutter
+/// dejaría en caché un `index.js` viejo junto a un `motor.wasm` nuevo.
+String nombreMotor(
+  String? revision,
+  Map<String, String> motor,
+  String Function(Object) huellaDe,
+) {
+  final base = (revision ?? huellaDe(motor)).substring(0, 12);
+  final ia = {
+    for (final e in motor.entries)
+      if (e.key.startsWith('ia-motor/')) e.key: e.value,
+  };
+  return ia.isEmpty ? base : '$base-${huellaDe(ia).substring(0, 8)}';
+}
+
 ServiceWorkerGenerado generarServiceWorker(Directory web, String plantilla) {
   if (!File('${web.path}/index.html').existsSync()) {
     throw StateError(
@@ -86,7 +102,7 @@ ServiceWorkerGenerado generarServiceWorker(Directory web, String plantilla) {
       const JsonEncoder.withIndent('  ').convert(m);
   final codigo = plantilla
       .replaceAll('__VERSION__', version)
-      .replaceAll('__MOTOR__', (revision ?? huellaDe(motor)).substring(0, 12))
+      .replaceAll('__MOTOR__', nombreMotor(revision, motor, huellaDe))
       .replaceAll('__ARCHIVOS_MOTOR__', json(motor))
       .replaceAll('__ARCHIVOS__', json(archivos));
   return ServiceWorkerGenerado(

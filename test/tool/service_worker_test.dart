@@ -58,6 +58,21 @@ void main() {
     );
   });
 
+  test('la caché del motor cambia si cambia la IA local', () {
+    escribir('ia-motor/index.js', 'wllama 4.1.0');
+    escribir('ia-motor/motor.wasm', 'wasm');
+    final antes = RegExp(
+      r"const MOTOR = '([^']+)';",
+    ).firstMatch(generarServiceWorker(web, plantilla).codigo)![1]!;
+    expect(antes, startsWith('cafcda5721a7-'));
+    escribir('ia-motor/index.js', 'wllama 4.2.0');
+    final despues = RegExp(
+      r"const MOTOR = '([^']+)';",
+    ).firstMatch(generarServiceWorker(web, plantilla).codigo)![1]!;
+    expect(despues, startsWith('cafcda5721a7-'));
+    expect(despues, isNot(antes));
+  });
+
   test('la versión cambia solo si cambia algún archivo', () {
     final v1 = generarServiceWorker(web, plantilla).version;
     expect(generarServiceWorker(web, plantilla).version, v1);

@@ -8,12 +8,16 @@ on:
       - 'web/ia_clinica.js'
       - 'tool/ia/**'
       - 'tool/e2e/ia_local.mjs'
+      - 'test/historia/ia_*'
+      - 'test/historia/fixtures/**'
+      - 'lib/features/consultorio/shell/contenedor_consultorio.dart'
+      - 'tool/pwa/**'
 permissions:
   contents: read
 jobs:
   verificar:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,7 +27,7 @@ jobs:
           flutter-version: 3.38.10
           cache: true
       - run: flutter pub get
-      - run: flutter test test/historia/ia_local_test.dart
+      - run: flutter test test/historia/ia_local_test.dart test/historia/ia_fidelidad_test.dart test/tool/service_worker_test.dart
       - run: ./tool/construir_web.sh --csp-en-html
       - uses: actions/setup-node@v4
         with:

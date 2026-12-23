@@ -4,7 +4,9 @@
 // Fase 5.0: interfaz del consultorio con la bandera encendida (contenedor,
 // crear frase, código de recuperación, desbloqueo, inactividad, aviso de
 // respaldo, móvil y 320 px).
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +17,7 @@ import 'package:historiasclinicas_net/core/storage/preferencias.dart';
 import 'package:historiasclinicas_net/features/consultorio/ajustes/ajustes_page.dart';
 import 'package:historiasclinicas_net/features/consultorio/estado/consultorio_provider.dart';
 import 'package:historiasclinicas_net/features/consultorio/rutas_consultorio.dart';
+import 'package:historiasclinicas_net/features/historia/historia_page.dart';
 import 'package:historiasclinicas_net/features/receta/estado/receta_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -222,6 +225,27 @@ void main() {
     );
   });
 
+  testWidgets('tras una suspensión se bloquea con la primera interacción', (
+    t,
+  ) async {
+    // Un Timer no avanza con el equipo suspendido: al volver, la hora real
+    // decide. Se simula retrasando el reloj de pared sin disparar el Timer.
+    final banco = BancoConsultorio();
+    await banco.servicio.crear(fraseDePrueba);
+    await banco.servicio.bloquear();
+    var desfase = Duration.zero;
+    await withClock(Clock(() => DateTime.now().add(desfase)), () async {
+      await _montar(t, banco: banco);
+      await t.enterText(_campo('Frase de acceso'), fraseDePrueba);
+      await _pulsar(t, 'Desbloquear');
+      expect(find.text('Ajustes del consultorio'), findsOneWidget);
+      desfase = const Duration(minutes: 30);
+      await t.tapAt(const Offset(700, 500));
+      await t.pumpAndSettle();
+      expect(find.text('El consultorio está bloqueado'), findsOneWidget);
+    });
+  });
+
   testWidgets('el aviso de respaldo sale cuando se vence el plazo', (t) async {
     final banco = BancoConsultorio();
     await banco.servicio.crear(fraseDePrueba);
@@ -233,6 +257,25 @@ void main() {
     await _pulsar(t, 'Desbloquear');
     expect(find.text('Último respaldo hace 8 días'), findsOneWidget);
     expect(c.read(consultorioProvider).respaldo, isNotNull);
+  });
+
+  testWidgets('el menú se puede activar desde el lector de pantalla', (
+    t,
+  ) async {
+    final semantica = t.ensureSemantics();
+    final banco = BancoConsultorio();
+    await banco.servicio.crear(fraseDePrueba);
+    await banco.servicio.bloquear();
+    await _montar(t, banco: banco, ruta: '/inicio');
+    final nodo = find.semantics.byLabel('Historia');
+    expect(
+      nodo.evaluate().single.getSemanticsData().hasAction(SemanticsAction.tap),
+      isTrue,
+    );
+    t.semantics.tap(nodo);
+    await t.pumpAndSettle();
+    expect(find.byType(HistoriaPage), findsOneWidget);
+    semantica.dispose();
   });
 
   testWidgets('móvil: menú lateral en lugar del riel', (t) async {
