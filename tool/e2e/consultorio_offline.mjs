@@ -171,6 +171,20 @@ async function desbloquear(page, frase = FRASE) {
   await pulsar(page, 'Desbloquear');
 }
 
+// Hora fijada en el navegador. Adelantarla más que el plazo de bloqueo
+// (10 minutos) equivale a dejar el equipo suspendido: la primera
+// interacción bloquea el consultorio y hay que volver a desbloquearlo.
+let relojFijado = Date.now();
+async function fijarReloj(page, fecha) {
+  const salto = fecha.getTime() - relojFijado;
+  relojFijado = fecha.getTime();
+  await page.clock.setFixedTime(fecha);
+  if (salto < 10 * 60 * 1000) return;
+  await page.keyboard.press('Shift');
+  await desbloquear(page);
+  await texto(page, 'El consultorio está bloqueado').desaparece({ timeout: 30000 });
+}
+
 // ─────────────── 1. Primera vez, sin conexión ───────────────
 const context = await browser.newContext({
   acceptDownloads: true,
@@ -439,7 +453,8 @@ await context.close();
   }, MEDICO);
   // Instalar el reloj antes de Flutter. Así, el temporizador inicial y sus
   // cancelaciones pertenecen al mismo reloj en todas las fechas simuladas.
-  await ctx.clock.setFixedTime(new Date());
+  relojFijado = Date.now();
+  await ctx.clock.setFixedTime(new Date(relojFijado));
   const p = await nuevaPagina(ctx);
   await texto(p, 'ya funciona sin conexión').waitFor({ timeout: 60000 });
   await texto(p, 'ya funciona sin conexión').desaparece({ timeout: 20000 });
@@ -666,7 +681,7 @@ await context.close();
   // El 01/09/2026 (reloj del navegador fijado con Playwright: solo cambia
   // Date; los temporizadores siguen): plantilla del consentimiento de
   // imagen, la firma, la primera medición y la foto de «antes».
-  await p.clock.setFixedTime(new Date('2026-09-01T10:00:00-05:00'));
+  await fijarReloj(p, new Date('2026-09-01T10:00:00-05:00'));
   await pulsar(p, 'Ajustes');
   await texto(p, 'Plantillas de documentos').waitFor();
   await pulsar(p, 'Aprobar v1'); // La primera pendiente: consentimiento de imagen.
@@ -712,7 +727,7 @@ await context.close();
 
   // Hoy: segunda medición (copiada a la evolución en curso) y la foto de
   // «después» con orientación EXIF 6, alineada con la anterior.
-  await p.clock.setFixedTime(new Date());
+  await fijarReloj(p, new Date());
   await tocar('Seguimiento');
   await medir(
     [
@@ -1344,7 +1359,7 @@ await context.close();
   // Reloj del navegador fijado al lunes 30/11/2026, 9:15 (las capturas no
   // dependen del día de la corrida). WhatsApp no se abre: window.open queda
   // interceptado y solo se anota el enlace.
-  await p.clock.setFixedTime(new Date('2026-11-30T09:15:00-05:00'));
+  await fijarReloj(p, new Date('2026-11-30T09:15:00-05:00'));
   // Botones por su nombre exacto («Agenda» no es «Agendar cita»; «Día» no
   // es «Día anterior»).
   // (el riel nombra sus destinos «Agenda Pestaña 1 de 4»; «Día» y «Semana»
@@ -1779,9 +1794,9 @@ await context.close();
   await nuevoInsumo({ nombre: 'Componente A de prueba', unidad: 'frasco', inyectable: true });
   await texto(p, '«Componente A de prueba» es inyectable y no tiene registro Invima').waitFor();
   // Un lote que se ingresó el 01/10/2026 y venció el 31/10/2026.
-  await p.clock.setFixedTime(new Date('2026-10-01T09:00:00-05:00'));
+  await fijarReloj(p, new Date('2026-10-01T09:00:00-05:00'));
   await nuevaEntrada({ insumo: 'Anestésico de prueba', lote: 'L-OCT', vence: '31/10/2026', cantidad: '2', aviso: 'Vence en 30 días.' });
-  await p.clock.setFixedTime(new Date('2026-11-30T09:15:00-05:00'));
+  await fijarReloj(p, new Date('2026-11-30T09:15:00-05:00'));
   // Hoy: un lote vencido no se ingresa.
   await p.getByRole('button', { name: 'Entrada', exact: true }).first().click();
   await texto(p, 'Entrada de un lote').waitFor();
