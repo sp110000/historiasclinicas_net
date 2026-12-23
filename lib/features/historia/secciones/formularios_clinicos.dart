@@ -15,6 +15,7 @@ import '../../../core/widgets/campos.dart';
 import '../../ihce/campos_ihce.dart';
 import '../../medico/medico_provider.dart';
 import '../estado/historia_controller.dart';
+import '../ia/dialogo_ia.dart';
 import 'edicion.dart';
 import '../../../core/widgets/texto_verificar.dart';
 
@@ -29,6 +30,8 @@ class FormularioMotivo extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const BotonBorradorLocal(),
+        const SizedBox(height: 12),
         CampoTexto(
           etiqueta: 'Motivo de consulta',
           pista: 'En palabras del paciente',

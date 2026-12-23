@@ -1,0 +1,40 @@
+name: IA clínica local
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feat/borrador-clinico-local']
+permissions:
+  contents: read
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.38.10
+          cache: true
+      - run: flutter pub get
+      - name: Diagnóstico de formato
+        run: |
+          dart format lib test tool
+          git diff -U3 -- '*.dart'
+      - run: flutter test test/historia/ia_local_test.dart
+      - run: ./tool/construir_web.sh --csp-en-html
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          cd tool/e2e
+          npm install
+          npx playwright install --with-deps chromium
+      - name: Notas sintéticas en Chromium y GGUF verificado
+        run: |
+          curl -fLsS --retry 3 -o /tmp/modelo.gguf https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf
+          echo "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db  /tmp/modelo.gguf" | sha256sum -c -
+          node tool/e2e/servidor.mjs 8787 &
+          sleep 1
+          MODELO=/tmp/modelo.gguf node tool/e2e/ia_local.mjs

@@ -32,6 +32,7 @@ case "$salida" in
 esac
 flutter build web --release --no-web-resources-cdn --output "$salida_absoluta" \
   ${argumentos[@]+"${argumentos[@]}"}
+bash tool/ia/preparar.sh "$salida_absoluta"
 # Módulo IHCE/RDA apagado (por defecto): sus datos no se publican.
 dart run tool/pwa/datos_ihce.dart "$salida" ${argumentos[@]+"${argumentos[@]}"}
 if [ "$csp_en_html" = 1 ]; then
