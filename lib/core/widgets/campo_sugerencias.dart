@@ -39,6 +39,7 @@ class CampoSugerencias<T extends Object> extends StatefulWidget {
     this.mayusculas = TextCapitalization.none,
     this.validador,
     this.foco,
+    this.confirmarAntesDeAvanzar = false,
   });
 
   final String etiqueta;
@@ -64,6 +65,9 @@ class CampoSugerencias<T extends Object> extends StatefulWidget {
 
   /// Foco propio (por ejemplo, para cargar algo al entrar al campo).
   final FocusNode? foco;
+
+  /// Mantiene la sugerencia visible hasta que RawAutocomplete la confirme.
+  final bool confirmarAntesDeAvanzar;
 
   @override
   State<CampoSugerencias<T>> createState() => _CampoSugerenciasState<T>();
@@ -122,7 +126,13 @@ class _CampoSugerenciasState<T extends Object>
                     : null,
               ),
               onChanged: widget.alCambiar,
-              onFieldSubmitted: (_) => alEnviar(),
+              onEditingComplete: widget.confirmarAntesDeAvanzar ? () {} : null,
+              onFieldSubmitted: (_) {
+                alEnviar();
+                if (widget.confirmarAntesDeAvanzar && foco.hasFocus) {
+                  foco.nextFocus();
+                }
+              },
             ),
         optionsViewBuilder: (context, elegir, opciones) => Align(
           alignment: Alignment.topLeft,

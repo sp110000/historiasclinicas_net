@@ -107,6 +107,24 @@ Future<void> _pulsar(WidgetTester t, Finder f) async {
 }
 
 void main() {
+  testWidgets('Enter confirma la sugerencia antes de avanzar', (t) async {
+    final (b, id) = await _conPaciente();
+    await _montar(t, b);
+    await _pulsar(t, find.text('Cita'));
+    final campo = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(TextField),
+    );
+    await t.enterText(campo.first, 'pena');
+    await t.pumpAndSettle();
+    expect(find.textContaining('PEÑA'), findsWidgets);
+    await t.testTextInput.receiveAction(TextInputAction.next);
+    await t.pumpAndSettle();
+    expect(find.text('Elige el paciente.'), findsNothing);
+    await _pulsar(t, find.text('Agendar'));
+    expect(b.servicio.agenda.citasDe(id), hasLength(1));
+  });
+
   testWidgets('agendar desde «+ Cita»: paciente, hora libre y tarjeta', (
     t,
   ) async {

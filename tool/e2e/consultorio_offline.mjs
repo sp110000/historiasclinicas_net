@@ -1383,16 +1383,25 @@ await context.close();
   // nombre) y una para mañana (Gómez, primera vez).
   await pulsarExacto('Agenda');
   await texto(p, 'lunes 30/11/2026').waitFor();
+  // Esperar la sugerencia concreta del autocompletado, incluso con el
+  // teclado abierto. No depender del orden de resultados ni de un retardo.
+  async function elegirPaciente(busqueda) {
+    const esperado = busqueda === 'munoz maria' ? '52222333' : 'GÓMEZ';
+    await escribir(p, 'Paciente', busqueda);
+    const opcion = p.locator('flt-semantics[flt-tappable]')
+      .filter({ hasText: esperado })
+      .or(p.getByRole('button', { name: new RegExp(esperado) }))
+      .or(p.locator(`flt-semantics[flt-tappable][aria-label*="${esperado}"]`))
+      .last();
+    await opcion.waitFor({ state: 'visible' });
+    await opcion.dispatchEvent('click');
+    await texto(p, 'Elige el paciente.').desaparece({ timeout: 10000 });
+    paso(`Paciente seleccionado en el formulario con «${busqueda}»`);
+  }
   async function nuevaCita({ busqueda, tipo, dia, hora }) {
     await p.getByRole('button', { name: 'Cita', exact: true }).click();
     await texto(p, 'Nueva cita').waitFor();
-    await escribir(p, 'Paciente', busqueda);
-    await p.waitForTimeout(500);
-    await p.keyboard.press('Enter'); // la primera sugerencia
-    await p.waitForTimeout(400);
-    // El nombre queda en el campo (sin foco no está en el DOM): basta con
-    // que ya no falte el paciente.
-    await texto(p, 'Elige el paciente.').desaparece({ timeout: 10000 });
+    await elegirPaciente(busqueda);
     if (tipo) {
       // La lista se llama «Tipo de cita Control».
       await p.getByRole('button', { name: /^Tipo de cita/ }).last().dispatchEvent('click');
@@ -1418,6 +1427,8 @@ await context.close();
   }
   await nuevaCita({ busqueda: 'munoz maria', tipo: 'Valoración estética', hora: '10:20' });
   await nuevaCita({ busqueda: 'gomez', dia: '01/12/2026', hora: '08:00' });
+  await alInicio();
+  await texto(p, 'martes 01/12/2026').waitFor();
   await pulsarExacto('Hoy');
   await texto(p, 'lunes 30/11/2026').waitFor();
   await texto(p, '10:00–10:20').waitFor();
@@ -1549,14 +1560,6 @@ await context.close();
       if (path.basename(ruta) !== nombre) throw new Error(`Recibo: ${path.basename(ruta)}`);
       return ruta;
     });
-  async function elegirPacienteCobro(busqueda) {
-    await escribir(p, 'Paciente', busqueda);
-    await p.waitForTimeout(500);
-    await p.keyboard.press('Enter');
-    await p.waitForTimeout(400);
-    await texto(p, 'Elige el paciente.').desaparece({ timeout: 10000 });
-  }
-
   // Desde la cita atendida de Peña: «Cobrar» sugiere el control; abona
   // 20.000 en efectivo y queda el saldo.
   await alInicio();
@@ -1602,7 +1605,7 @@ await context.close();
   await texto(p, 'Caja abierta').waitFor();
   await p.getByRole('button', { name: 'Cobrar', exact: true }).first().click();
   await texto(p, 'SERVICIOS').waitFor();
-  await elegirPacienteCobro('munoz maria');
+  await elegirPaciente('munoz maria');
   await elegirOpcion('Servicio', 'Paquete de 4 sesiones');
   await texto(p, 'Aplicar el crédito de la valoración').waitFor();
   await texto(p, '$ 810.000').waitFor();
@@ -1614,7 +1617,7 @@ await context.close();
   // Usar una sesión del paquete: sin cobro ni recibo.
   await p.getByRole('button', { name: 'Cobrar', exact: true }).first().click();
   await texto(p, 'SERVICIOS').waitFor();
-  await elegirPacienteCobro('munoz maria');
+  await elegirPaciente('munoz maria');
   await texto(p, 'Paquete de 4 sesiones: quedan 4 de 4.').waitFor();
   await p.getByRole('button', { name: 'Usar una sesión (sin cobro)', exact: true }).click();
   await p.getByRole('button', { name: 'Usar la sesión', exact: true }).click();
@@ -1862,7 +1865,7 @@ await context.close();
   await pulsarExacto('Caja');
   await p.getByRole('button', { name: 'Cobrar', exact: true }).first().click();
   await texto(p, 'INSUMOS USADOS').waitFor();
-  await elegirPacienteCobro('munoz maria');
+  await elegirPaciente('munoz maria');
   await hacerClic(p.getByRole('button', { name: 'Quitar el pago 1', exact: true }));
   await hacerClic(p.getByRole('button', { name: 'Agregar un insumo', exact: true }));
   await texto(p, 'L7788 · vence 15/12/2026').waitFor();
