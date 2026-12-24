@@ -22,6 +22,7 @@ import '../estado/consultorio_provider.dart';
 import '../estetica/certificaciones.dart';
 import '../peso/ajustes_peso.dart';
 import '../respaldo/flujos_respaldo.dart';
+import '../respaldo/otro_equipo.dart';
 import '../respaldo/respaldo_automatico_provider.dart';
 import '../widgets/comunes.dart';
 import 'equipo_secundario.dart';
@@ -352,6 +353,11 @@ class _RespaldoState extends ConsumerState<_Respaldo> {
                 onPressed: () => restaurarDesdeArchivo(context, ref),
                 icon: const Icon(Icons.restore_outlined),
                 label: const Text('Restaurar…'),
+              ),
+              OutlinedButton.icon(
+                onPressed: () => mostrarOtroEquipo(context, ref),
+                icon: const Icon(Icons.devices_outlined),
+                label: const Text('Usar en otro equipo'),
               ),
             ],
           ),

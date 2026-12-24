@@ -111,6 +111,51 @@ try {
   await pagina.getByText('Crea tu frase de acceso').first().waitFor({ state: 'attached' });
   console.log('✓ Sin conexión: entrar, activar con el enlace y pegar el token');
 
+  // El mismo consultorio en otro equipo: con el respaldo, sin otro token.
+  const frase = 'mango azul en la loma del consultorio';
+  const escribir = async (p, etiqueta, valor) => {
+    const c = p.getByLabel(etiqueta).first();
+    await c.scrollIntoViewIfNeeded();
+    await p.waitForTimeout(300);
+    await c.click();
+    await p.waitForTimeout(300);
+    await c.fill(valor);
+    await p.waitForTimeout(150);
+  };
+  await escribir(pagina, /^Frase de acceso/, frase);
+  await escribir(pagina, /^Repite la frase/, frase);
+  await boton(pagina, /Crear frase/).click();
+  await pagina.getByText('Guarda tu código de recuperación').first().waitFor({ state: 'attached', timeout: 60000 });
+  const codigo = await pagina.evaluate(() => [...document.querySelectorAll('flt-semantics')]
+    .map((e) => `${e.getAttribute('aria-label') ?? ''} ${e.textContent}`.match(/Código de recuperación: ([0-9A-Z-]{29})/)?.[1]).find(Boolean));
+  await escribir(pagina, /^Últimos 4 caracteres/, codigo.slice(-4));
+  await boton(pagina, /Ya lo guardé/).click();
+  await pagina.goto(`${servidor.base}#/ajustes`);
+  await boton(pagina, /Usar en otro equipo/).waitFor({ timeout: 30000 });
+  await boton(pagina, /Usar en otro equipo/).scrollIntoViewIfNeeded();
+  await foto(pagina, 'ajustes_otro_equipo');
+  const [descarga] = await Promise.all([pagina.waitForEvent('download'), boton(pagina, /Respaldar ahora/).click()]);
+  await descarga.saveAs(`${salida}/prueba.hcrespaldo`);
+
+  const otro = await (await navegador.newContext({ viewport: { width: 800, height: 1200 }, locale: 'es-CO' })).newPage();
+  await otro.goto(servidor.base);
+  await semantica(otro);
+  await boton(otro, /Comprar token/).waitFor();
+  await foto(otro, 'otro_equipo');
+  await boton(otro, /Ya tengo token en otro equipo/).click();
+  await boton(otro, /Elegir el respaldo/).waitFor();
+  await foto(otro, 'otro_equipo_pasos');
+  const [selector] = await Promise.all([otro.waitForEvent('filechooser'), boton(otro, /Elegir el respaldo/).click()]);
+  await selector.setFiles(`${salida}/prueba.hcrespaldo`);
+  await escribir(otro, /^Frase de acceso/, frase);
+  await boton(otro, /Abrir y verificar/).click();
+  await boton(otro, /Reemplazar y restaurar/).click({ timeout: 60000 });
+  await boton(otro, /Comprar token/).waitFor({ state: 'detached', timeout: 60000 });
+  await otro.getByText(/Último respaldo|Respaldo restaurado|Inicio|El consultorio está bloqueado/).first().waitFor({ state: 'attached' });
+  assert.equal(await otro.evaluate(() => localStorage.getItem('flutter.hc.acceso.token')), null);
+  await foto(otro, 'otro_equipo_abierto');
+  console.log('✓ Otro equipo: abre el consultorio con el respaldo, sin otro token');
+
   // Quien vende, en su navegador.
   const vendedor = await (await navegador.newContext({ permissions: ['clipboard-read', 'clipboard-write'] })).newPage();
   vendedor.on('console', (m) => m.type() === 'error' && errores.push(m.text()));
