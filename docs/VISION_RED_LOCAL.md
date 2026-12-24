@@ -1,6 +1,6 @@
 # Visión: la clínica conectada, sin internet
 
-> **Estado: visión, sin construir.** Escrita el 24/12/2026. Lo que falta comprobar dice **VERIFICAR**.
+> **Estado: visión.** Escrita el 24/12/2026. Solo está construida la página de prueba de la etapa 0. Lo que falta comprobar dice **VERIFICAR**.
 
 ## La idea
 
@@ -20,7 +20,7 @@ Ese día no hubo internet en la clínica.
 
 **Lo que se probó (24/12/2026).** Dos Chromium separados, sin servidores de conexión y con las reglas de seguridad (CSP) de la app, abrieron un canal directo y pasaron 12 MB en 0,4 s. La huella SHA-256 coincidió. Los datos para conectarse ocupan unos 590 bytes: caben en un QR.
 
-**Lo que esa prueba no demuestra.** Los dos navegadores estaban en la misma máquina. Falta probar con equipos reales: velocidad por wifi, iPhone y Safari, y el router de la clínica. **VERIFICAR.**
+**Lo que esa prueba no demuestra.** Los dos navegadores estaban en la misma máquina. Falta probar con los equipos reales, su velocidad por wifi y el router de la clínica. **VERIFICAR.**
 
 ## Principios
 
@@ -97,7 +97,7 @@ El doble QR reemplaza al servidor que normalmente presenta a los dos navegadores
 
 | Etapa | Qué entrega | Se aprueba si |
 |---|---|---|
-| 0. Prueba en la clínica | Una página mínima que conecta dos equipos reales y pasa una foto | Funciona sin internet en Windows, Android y iPhone, con el wifi de la clínica |
+| 0. Prueba en la clínica | Una página mínima que conecta dos equipos reales y pasa una foto | El Mac, la tablet Huawei y los dos Samsung se unen y pasan la foto con el wifi de la clínica sin internet |
 | 1. Fotos en vivo | Médico + un equipo de imágenes: QR, pedido, imagen y aviso en la historia | La imagen aparece en menos de 5 s; al cortar y volver el wifi no falta ni se repite nada |
 | 2. Personas y roles | Ingreso propio, permisos reales, bitácora con nombre y retiro de equipos | El equipo de rayos X no contiene historias, ni siquiera cifradas |
 | 3. Toda la clínica | Agenda, recepción, caja e inventario entre varios equipos | Una jornada completa con 5 equipos y cortes de wifi, sin diferencias |
@@ -105,12 +105,37 @@ El doble QR reemplaza al servidor que normalmente presenta a los dos navegadores
 
 En la etapa 1 el equipo de imágenes todavía tendría la llave completa, como el secundario de hoy. Solo debe usarlo alguien autorizado a ver las historias, hasta terminar la etapa 2.
 
+## Los equipos de la clínica (24/12/2026)
+
+| Equipo | Papel propuesto | Qué vigilar |
+|---|---|---|
+| Mac con macOS Monterey | Principal | Chrome dejó de actualizarse en Monterey con la versión 150. Sirve para la prueba; para trabajar con historias conviene un navegador con parches de seguridad o actualizar macOS, si el Mac lo admite. Hay que evitar que se duerma |
+| Tablet Huawei | Imágenes o consulta | Es la mayor duda: su navegador puede ser distinto si no tiene Google. **VERIFICAR** con la prueba |
+| 2 Samsung | Tomar fotos | Chrome. Al bloquear la pantalla se corta la conexión |
+
+## La prueba de la etapa 0
+
+Página: `https://www.historiasclinicas.net/red.html`. No guarda nada y no toca los datos de la app. **Sin fotos de pacientes.**
+
+1. Con internet, abre primero `www.historiasclinicas.net` en los cuatro equipos (en el Mac y los Samsung, con Chrome) y espera un minuto: así queda guardada para abrir sin internet. Después abre la página de prueba.
+2. Desconecta el cable de internet del router, sin apagarlo. Todos siguen en el mismo wifi, y los celulares con los datos móviles apagados.
+3. En el Mac: **El principal**. En la tablet: **El otro equipo**. Permite la cámara en ambos.
+4. Lee con la tablet el código del Mac; después, con el Mac, la respuesta de la tablet.
+5. Pasa una foto y los 10 MB, en los dos sentidos.
+6. Apaga el wifi de la tablet 10 segundos y enciéndelo. Luego bloquea su pantalla un minuto.
+7. **Copiar resultado** en los dos equipos y guárdalo.
+8. **Empezar de nuevo**, y repite con cada Samsung.
+
+Une los equipos de a dos: alcanza para saber si la red y los navegadores sirven. Unir varios a la vez es la etapa 1.
+
+La prueba automática (`tool/e2e/red_local.mjs`) hace lo mismo entre dos Chromium con el sitio apagado, leyendo los QR con una cámara simulada.
+
 ## Decisiones pendientes
 
 | # | Pregunta | Propuesta |
 |---|---|---|
-| 1 | ¿Cuántos equipos y de qué tipo (Windows, Android, iPhone)? | Diseñar para 5 |
-| 2 | ¿Qué equipo queda encendido como principal? | El computador del médico o el de recepción |
+| 1 | ¿Cuántos equipos y de qué tipo? | **Respondida (24/12/2026):** un Mac, una tablet Huawei y dos Samsung |
+| 2 | ¿Qué equipo queda encendido como principal? | El Mac, conectado a la corriente |
 | 3 | ¿Cómo entrega las imágenes el equipo de rayos X? | Empezar con foto o JPG |
 | 4 | ¿Cómo se cobra a una clínica? El token es por navegador | Una licencia de clínica que cubra los equipos unidos al principal |
 | 5 | ¿Quién responde por la custodia y los accesos? | El titular del consultorio; **VERIFICAR** con abogado (Resolución 1995 de 1999 y Ley 1581 de 2012) |

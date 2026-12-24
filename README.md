@@ -83,6 +83,7 @@ lib/
 assets/cie10/       tabla de referencia CIE-10 de SISPRO (12.634 códigos)
 test/               unitarios, PDF, widgets, service worker y configuraciones de despliegue
 web/                index.html, manifest, iconos, cabeceras (_headers, .htaccess) y pdfjs/
+web/red.html, red/  prueba de red local entre dos equipos (docs/VISION_RED_LOCAL.md)
 web/pdfjs/          pdf.js 3.2.146 (Mozilla, Apache 2.0) para la vista previa, sin CDN ni eval
 tool/construir_web.sh  compila el sitio y genera el service worker (--salida para otra carpeta)
 tool/consultorio/   comprueba si el módulo del consultorio quedó en main.dart.js
@@ -97,6 +98,7 @@ firebase.json, vercel.json, .vercelignore   configuración de esos proveedores
 ## Licencias de terceros
 - **Inter** (fuentes de la interfaz y de los PDF): SIL Open Font License 1.1.
 - **pdf.js** 3.2.146 de Mozilla (`web/pdfjs/`): Apache License 2.0 (ver `web/pdfjs/LICENSE`).
+- **jsQR** 1.4.0 (Apache License 2.0) y **qrcode-generator** 2.0.4 (MIT), en `web/red/`, para la prueba de red local.
 - **CIE-10** (`assets/cie10/`): tabla de referencia de SISPRO, del Ministerio de Salud y Protección Social de Colombia, actualizada el 15/09/2026. La CIE-10 es una clasificación de la OMS: **VERIFICAR** las condiciones de redistribución si el sitio se vuelve comercial.
 
 ## Licencia
