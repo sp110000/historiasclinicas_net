@@ -1,10 +1,9 @@
-// Token de acceso de punta a punta, con la CSP de producción: comprar (Wompi
-// interceptado), pedir el token, emitirlo en emitir.html, ingresar y seguir
-// entrando SIN conexión. Necesita una compilación con la llave de prueba:
+// Token de acceso de punta a punta, con la CSP de producción: comprar (la
+// academia, simulada), volver sin internet, traer el token, entrar SIN
+// conexión y emitir uno a mano en emitir.html. Necesita una compilación con la llave de prueba:
 //
 //   ./tool/construir_web.sh --csp-en-html --salida build/web-acceso \
 //     --dart-define=CONSULTORIO_ENABLED=true \
-//     --dart-define=WOMPI_ENLACE=https://checkout.wompi.co/l/prueba \
 //     --dart-define=ACCESO_WHATSAPP=573000000000 \
 //     --dart-define=ACCESO_CLAVE_PUBLICA=$(node -p "require('./tool/e2e/fixtures/acceso/llave_prueba.json').publica")
 //   node tool/e2e/acceso.mjs
@@ -21,15 +20,26 @@ const servidor = await crearServidor({ sitio: process.env.SITIO ?? 'build/web-ac
 const navegador = await chromium.launch();
 const contexto = await navegador.newContext({ viewport: { width: 1440, height: 900 }, locale: 'es-CO' });
 const externas = [];
+let volver = '';
 let whatsapp = '';
 await contexto.route((u) => u.hostname !== 'localhost', (r) => {
   const u = r.request().url();
   externas.push(u);
   if (u.startsWith('https://wa.me/')) whatsapp = u;
-  return u.startsWith('https://checkout.wompi.co/')
-    ? r.fulfill({ status: 302, headers: { location: `${servidor.base}?id=123-456` } })
-    : r.fulfill({ body: 'ok' });
+  return u.includes('/token/resultado') && volver
+    ? r.fulfill({ status: 302, headers: { location: volver } })
+    : r.fulfill({ body: 'academia' });
 });
+// Firma como src/lib/token.ts de la academia, con la llave de prueba.
+const firmar = async (equipo) => {
+  const l = JSON.parse(fs.readFileSync(new URL('./fixtures/acceso/llave_prueba.json', import.meta.url)));
+  const b = (h) => Buffer.from(h, 'hex');
+  const s = crypto.subtle;
+  const base = await s.importKey('raw', Buffer.from('clave de prueba'), 'PBKDF2', false, ['deriveKey']);
+  const aes = await s.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b(l.sal), iterations: 600000 }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const llave = await s.importKey('pkcs8', await s.decrypt({ name: 'AES-GCM', iv: b(l.iv) }, aes, b(l.cifrada)), 'Ed25519', false, ['sign']);
+  return Buffer.from(await s.sign('Ed25519', llave, Buffer.from(`historiasclinicas.net/acceso/1/${equipo}`))).toString('hex');
+};
 const errores = [];
 const pagina = await contexto.newPage();
 pagina.on('console', (m) => m.type() === 'error' && errores.push(m.text()));
@@ -53,20 +63,56 @@ try {
 
   await pagina.getByLabel(/Tu número de WhatsApp/).first().click();
   await pagina.keyboard.type('3001234567');
+  // Sin internet, comprar avisa y no saca de la app.
+  await contexto.setOffline(true);
   await boton(pagina, /Comprar token/).click();
-  await pagina.waitForURL(/id=123-456/);
+  await pagina.getByText(/Sin internet/).first().waitFor({ state: 'attached' });
+  await contexto.setOffline(false);
+  await boton(pagina, /Comprar token/).click();
+  await pagina.waitForURL(/academia\.historiasclinicas\.net\/token\?equipo=/);
+  const compra = new URL(pagina.url());
+  const equipo = compra.searchParams.get('equipo');
+  assert.match(equipo, /^[0-9a-f]{16}$/);
+  assert.equal(compra.hash, '#c=3001234567');
+  // Pagó, pero cerró antes de volver: la app abre y ofrece traer el token.
+  await pagina.goto(servidor.base);
   await semantica(pagina);
   await boton(pagina, /Ya pagué/).waitFor();
   await foto(pagina, 'despues_de_pagar');
-  const [ventana] = await Promise.all([contexto.waitForEvent('page'), boton(pagina, /Ya pagué/).click()]);
+  const [ventana] = await Promise.all([contexto.waitForEvent('page'), boton(pagina, /^Ayuda/).click()]);
   await ventana.waitForLoadState();
   await ventana.close();
   const mensaje = new URL(whatsapp).searchParams.get('text');
-  assert.match(mensaje, /Celular: 3001234567\nEquipo: [0-9a-f]{16}\nTransacción: 123-456$/);
-  console.log('✓ Comprar en Wompi, volver y pedir el token por WhatsApp');
+  const token = await firmar(equipo);
+  volver = `${servidor.base}?token=${token}`;
+  await boton(pagina, /Ya pagué/).click();
+  await pagina.waitForURL(/\?token=/);
+  await semantica(pagina);
+  await pagina.getByText('Crea tu frase de acceso').first().waitFor({ state: 'attached' });
+  await foto(pagina, 'activado');
+  console.log('✓ Comprar, volver más tarde y activarse sola');
+
+  await contexto.setOffline(true);
+  await pagina.goto(servidor.base);
+  await semantica(pagina);
+  await pagina.getByText('Crea tu frase de acceso').first().waitFor({ state: 'attached' });
+  // Se cayó internet justo al volver: el enlace también abre y activa.
+  await pagina.evaluate(() => localStorage.removeItem('flutter.hc.acceso.token'));
+  await pagina.goto(volver);
+  await semantica(pagina);
+  await pagina.getByText('Crea tu frase de acceso').first().waitFor({ state: 'attached' });
+  // Y pegándolo a mano.
+  await pagina.evaluate(() => localStorage.removeItem('flutter.hc.acceso.token'));
+  await pagina.goto(servidor.base);
+  await semantica(pagina);
+  await pagina.getByLabel(/Token de un solo uso/).first().click();
+  await pagina.keyboard.insertText(token);
+  await boton(pagina, /Ingresar/).click();
+  await pagina.getByText('Crea tu frase de acceso').first().waitFor({ state: 'attached' });
+  console.log('✓ Sin conexión: entrar, activar con el enlace y pegar el token');
 
   // Quien vende, en su navegador.
-  const vendedor = await (await navegador.newContext()).newPage();
+  const vendedor = await (await navegador.newContext({ permissions: ['clipboard-read', 'clipboard-write'] })).newPage();
   vendedor.on('console', (m) => m.type() === 'error' && errores.push(m.text()));
   await vendedor.goto(`${servidor.base}emitir.html`);
   // Crear una llave propia funciona y queda cifrada.
@@ -77,6 +123,10 @@ try {
   await vendedor.evaluate(() => localStorage.clear());
   await vendedor.reload();
   await vendedor.setInputFiles('#importar', new URL('./fixtures/acceso/llave_prueba.json', import.meta.url).pathname);
+  await vendedor.fill('#clave-netlify', 'clave de prueba');
+  await vendedor.click('#boton-netlify');
+  await vendedor.getByText(/^Copiada/).waitFor();
+  assert.match(await vendedor.evaluate(() => navigator.clipboard.readText()), /^302e020100300506032b6570/);
   await vendedor.fill('#pedido', mensaje);
   await vendedor.fill('#clave', 'mala');
   await vendedor.click('#boton-emitir');
@@ -85,22 +135,10 @@ try {
   await vendedor.click('#boton-emitir');
   await vendedor.locator('#resultado').waitFor();
   await vendedor.screenshot({ path: `${salida}/emitir.png`, fullPage: true });
-  const token = await vendedor.textContent('#token');
-  console.log('✓ Emitir el token en emitir.html');
+  assert.equal(await vendedor.textContent('#token'), token);
+  console.log('✓ emitir.html: crear la llave, copiarla para Netlify y emitir el mismo token');
 
-  // Desde aquí, sin conexión.
-  await contexto.setOffline(true);
-  await pagina.getByLabel(/Token de un solo uso/).first().click();
-  await pagina.keyboard.insertText(token);
-  await boton(pagina, /Ingresar/).click();
-  await pagina.getByText('Crea tu frase de acceso').first().waitFor({ state: 'attached' });
-  await foto(pagina, 'activado');
-  await pagina.reload();
-  await semantica(pagina);
-  await pagina.getByText('Crea tu frase de acceso').first().waitFor({ state: 'attached' });
-  console.log('✓ Activar y volver a entrar sin conexión');
-
-  assert.deepEqual([...new Set(externas.map((u) => new URL(u).hostname))].sort(), ['checkout.wompi.co', 'wa.me']);
+  assert.deepEqual([...new Set(externas.map((u) => new URL(u).hostname))].sort(), ['academia.historiasclinicas.net', 'wa.me']);
   assert.deepEqual(errores, []);
   console.log('✓ Sin errores de consola ni otras peticiones externas');
 

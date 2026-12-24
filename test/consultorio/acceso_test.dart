@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
 // Software propietario: ver el fichero LICENSE en la raíz del repositorio.
 //
-// Token de acceso (docs/ACCESO.md): verificación sin conexión, compra con
-// Wompi, mensaje de WhatsApp y a quién no se le pide.
+// Token de acceso (docs/ACCESO.md): verificación sin conexión, compra en
+// la academia, regreso, ayuda y a quién no se le pide.
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,11 +27,7 @@ const _publica =
 const _token =
     'a3c511602008ffa848295bbf81342d8154cf1eb927122ebc20305882735f493c'
     '646b262d80d74db8e00954c1cf4445935c3b8cae074b7d0b7667509e3579dd0a';
-const _config = ConfigAcceso(
-  enlaceWompi: 'https://checkout.wompi.co/l/prueba',
-  whatsapp: '573000000000',
-  clavePublica: _publica,
-);
+const _config = ConfigAcceso(whatsapp: '573000000000', clavePublica: _publica);
 
 class _Banco {
   final consultorio = BancoConsultorio();
@@ -45,6 +41,8 @@ class _Banco {
     ConfigAcceso? config = _config,
     String ruta = '/inicio',
     Size tamano = const Size(1440, 1000),
+    String? deRegreso,
+    bool conexion = true,
   }) async {
     t.view
       ..physicalSize = tamano
@@ -67,7 +65,8 @@ class _Banco {
           configAccesoProvider.overrideWithValue(config),
           irAlPagoProvider.overrideWithValue(pagos.add),
           abrirWhatsAppProvider.overrideWithValue(mensajes.add),
-          transaccionDeRegresoProvider.overrideWithValue('123-456'),
+          tokenDeRegresoProvider.overrideWithValue(deRegreso),
+          hayConexionProvider.overrideWithValue(() => conexion),
         ],
         child: MaterialApp.router(
           theme: temaClaro(),
@@ -117,21 +116,19 @@ void main() {
     expect(extraerToken('123456'), isNull);
   });
 
-  test('configuración incompleta o mal escrita: no se pide token', () {
-    const wompi = 'https://checkout.wompi.co/l/x';
-    expect(ConfigAcceso.desde('', '', ''), isNull);
-    expect(ConfigAcceso.desde(wompi, '573000000000', ''), isNull);
-    expect(
-      ConfigAcceso.desde('https://otro.co', '573000000000', _publica),
-      isNull,
-    );
-    expect(
-      ConfigAcceso.desde(wompi, '+57 300 000 0000', _publica)?.whatsapp,
-      '573000000000',
-    );
+  test('sin clave pública válida no se pide token; WhatsApp es opcional', () {
+    expect(ConfigAcceso.desde(clave: ''), isNull);
+    expect(ConfigAcceso.desde(clave: 'xyz'), isNull);
+    final c = ConfigAcceso.desde(
+      clave: _publica,
+      whatsapp: '+57 300 000 0000',
+    )!;
+    expect(c.whatsapp, '573000000000');
+    expect(c.compra, 'https://academia.historiasclinicas.net/token');
+    expect(ConfigAcceso.desde(clave: _publica)!.whatsapp, isNull);
   });
 
-  testWidgets('comprar, pedir el token por WhatsApp e ingresar', (t) async {
+  testWidgets('comprar, traer el token, pedir ayuda e ingresar', (t) async {
     final b = _Banco();
     await b.montar(t);
     expect(_pantalla, findsOneWidget);
@@ -144,14 +141,17 @@ void main() {
     await t.enterText(_campo('Tu número de WhatsApp'), '+573001234567');
     await _pulsar(t, 'Comprar token');
     expect(find.text('300 123 4567'), findsOneWidget);
-    expect(b.pagos, ['https://checkout.wompi.co/l/prueba']);
+    const compra = 'https://academia.historiasclinicas.net/token';
+    expect(b.pagos, ['$compra?equipo=$_equipo#c=3001234567']);
+    await _pulsar(t, 'Ya pagué: traer mi token');
+    expect(b.pagos.last, '$compra/resultado?equipo=$_equipo');
 
-    await _pulsar(t, 'Ya pagué: pedir mi token por WhatsApp');
+    await _pulsar(t, 'Ayuda');
     final u = Uri.parse(b.mensajes.single);
     expect('${u.host}${u.path}', 'wa.me/573000000000');
     expect(
       u.queryParameters['text'],
-      endsWith('Celular: 3001234567\nEquipo: $_equipo\nTransacción: 123-456'),
+      endsWith('Celular: 3001234567\nEquipo: $_equipo'),
     );
 
     await t.enterText(_campo('Token de un solo uso'), '0' * 128);
@@ -162,6 +162,36 @@ void main() {
     expect(_pantalla, findsNothing);
     expect(find.text('Crea tu frase de acceso'), findsOneWidget);
     expect(b.prefs.getString(Claves.accesoToken), _token);
+  });
+
+  testWidgets('al volver de la compra se activa sola, y queda guardado', (
+    t,
+  ) async {
+    final b = _Banco();
+    await b.montar(t, deRegreso: _token, conexion: false);
+    expect(_pantalla, findsNothing);
+    expect(b.prefs.getString(Claves.accesoToken), _token);
+    await t.pumpWidget(const SizedBox());
+    // El enlace abierto en otro navegador: lo explica y no entra.
+    await _Banco().montar(
+      t,
+      deRegreso: _token,
+      guardado: {Claves.accesoEquipo: 'f' * 16},
+    );
+    expect(find.textContaining('no es para este equipo'), findsOneWidget);
+  });
+
+  testWidgets('sin internet no sale de la app al comprar', (t) async {
+    final b = _Banco();
+    await b.montar(
+      t,
+      conexion: false,
+      guardado: {Claves.accesoCelular: '3001234567'},
+    );
+    await _pulsar(t, 'Comprar token');
+    expect(find.textContaining('Sin internet'), findsOneWidget);
+    await _pulsar(t, 'Ya pagué: traer mi token');
+    expect(b.pagos, isEmpty);
   });
 
   testWidgets('sin token no se llega a la historia ni al menú', (t) async {

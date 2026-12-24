@@ -23,7 +23,7 @@
 </head>
 <body>
   <h1>Emitir tokens</h1>
-  <p>Solo para quien vende. Todo ocurre en este navegador: la llave nunca sale de aquí.</p>
+  <p>Solo para quien vende. La academia entrega los tokens sola: esta página crea la llave y sirve para enviar uno a mano. Todo ocurre en este navegador: la llave nunca sale de aquí.</p>
   <p id="mensaje" role="status"></p>
 
   <section id="crear">
@@ -40,13 +40,17 @@
     <p>Va en la variable <b>ACCESO_CLAVE_PUBLICA</b> de GitHub. No es secreta.</p>
     <code id="publica"></code>
     <button id="boton-copia">Descargar copia de la llave</button>
+    <label for="clave-netlify">Tu contraseña</label>
+    <input id="clave-netlify" type="password" autocomplete="current-password">
+    <button id="boton-netlify">Copiar llave para Netlify</button>
+    <p>Se pega en <b>TOKEN_LLAVE_PRIVADA</b>, en Netlify. Es secreta: no la envíes a nadie.</p>
     <p>Guarda la copia en dos lugares. Sin ella no podrás emitir más tokens con esta clave.</p>
   </section>
 
   <section id="emitir" hidden>
     <h2>Emitir un token</h2>
-    <p>Antes de emitir, comprueba en tu panel de Wompi que la transacción esté <b>aprobada</b>.</p>
-    <label for="pedido">Pega el mensaje de WhatsApp de quien pagó</label>
+    <p>Antes de emitir, comprueba en Wompi o en Ventas de la academia que el pago esté <b>aprobado</b>.</p>
+    <label for="pedido">Pega el mensaje de WhatsApp de quien compró</label>
     <textarea id="pedido"></textarea>
     <label for="clave">Tu contraseña</label>
     <input id="clave" type="password" autocomplete="current-password">

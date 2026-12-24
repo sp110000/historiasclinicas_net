@@ -11,3 +11,7 @@ void abrirEnlaceExterno(String url) {
 
 /// Ir a [url] en esta misma pestaña (el pago, que después vuelve aquí).
 void irA(String url) => web.window.location.assign(url);
+
+/// Falso solo si el navegador sabe que no hay red: salir así de la app
+/// dejaría a la persona en la página de error del navegador.
+bool hayConexion() => web.window.navigator.onLine;

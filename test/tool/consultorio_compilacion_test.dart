@@ -26,7 +26,6 @@ void main() {
       [
         'CONSULTORIO_ENABLED',
         // Token de acceso: vacías mientras no se configuren (docs/ACCESO.md).
-        'WOMPI_ENLACE',
         'ACCESO_WHATSAPP',
         'ACCESO_CLAVE_PUBLICA',
       ],

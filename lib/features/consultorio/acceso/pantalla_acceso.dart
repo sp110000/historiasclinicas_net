@@ -13,12 +13,16 @@ import '../widgets/comunes.dart';
 import 'acceso_provider.dart';
 import 'marco_acceso.dart';
 
+const _ajeno =
+    'Este token no es para este equipo. Ábrelo en el mismo navegador desde el '
+    'que lo compraste.';
+
 const _verdeWhatsApp = Color(0xFF128C3E);
 const _azulWompi = Color(0xFF011830);
 const _limaWompi = Color(0xFFC5F542);
 
-/// Compra y activación con token. Internet solo hace falta para pagar y
-/// para recibir el mensaje: el token se verifica aquí mismo.
+/// Compra y activación con token. Internet solo hace falta para pagar:
+/// el token se verifica aquí mismo.
 class PantallaAcceso extends ConsumerStatefulWidget {
   const PantallaAcceso({super.key});
 
@@ -36,8 +40,9 @@ class _PantallaAccesoState extends ConsumerState<PantallaAcceso> {
   @override
   void initState() {
     super.initState();
-    final celular = ref.read(accesoProvider).celular;
-    if (celular != null) _celular.text = _FormatoCelular.agrupar(celular);
+    final e = ref.read(accesoProvider);
+    if (e.celular case final c?) _celular.text = _FormatoCelular.agrupar(c);
+    if (e.tokenAjeno) _errorToken = _ajeno;
   }
 
   @override
@@ -57,14 +62,26 @@ class _PantallaAccesoState extends ConsumerState<PantallaAcceso> {
     return ok ? c : null;
   }
 
-  void _comprar() {
+  void _sinInternet() => mostrarMensaje(
+    context,
+    'Sin internet. Solo hace falta para comprar el token: vuelve a '
+    'intentarlo cuando tengas conexión.',
+  );
+
+  Future<void> _comprar() async {
     final c = _celularValido();
-    if (c != null) ref.read(accesoProvider.notifier).comprar(c);
+    if (c == null) return;
+    final ok = await ref.read(accesoProvider.notifier).comprar(c);
+    if (!ok && mounted) _sinInternet();
   }
 
-  void _pedirToken() {
+  void _traerToken() {
+    if (!ref.read(accesoProvider.notifier).traerToken()) _sinInternet();
+  }
+
+  void _pedirAyuda() {
     final c = _celularValido();
-    if (c != null) ref.read(accesoProvider.notifier).pedirToken(c);
+    if (c != null) ref.read(accesoProvider.notifier).pedirAyuda(c);
   }
 
   Future<void> _ingresar() async {
@@ -72,8 +89,7 @@ class _PantallaAccesoState extends ConsumerState<PantallaAcceso> {
     final token = extraerToken(_token.text);
     if (token == null) {
       setState(
-        () =>
-            _errorToken = 'Pega el token completo que recibiste por WhatsApp.',
+        () => _errorToken = 'Pega el token completo que llegó a tu correo.',
       );
       return;
     }
@@ -86,9 +102,7 @@ class _PantallaAccesoState extends ConsumerState<PantallaAcceso> {
     setState(() {
       _ingresando = false;
       if (!ok) {
-        _errorToken =
-            'Este token no es para este equipo. Ábrelo en el mismo navegador '
-            'desde el que lo pediste.';
+        _errorToken = _ajeno;
       }
     });
   }
@@ -236,6 +250,15 @@ class _PantallaAccesoState extends ConsumerState<PantallaAcceso> {
               'Restaurar un respaldo',
               () => restaurarDesdeArchivo(context, ref),
             ),
+            if (ref.watch(configAccesoProvider)?.whatsapp != null)
+              TextButton.icon(
+                onPressed: _pedirAyuda,
+                icon: const _IconoWhatsApp(),
+                label: const Text('Ayuda'),
+                style: TextButton.styleFrom(
+                  foregroundColor: ColoresMarca.tintaSuave,
+                ),
+              ),
           ],
         ),
       ],
@@ -249,12 +272,12 @@ class _PantallaAccesoState extends ConsumerState<PantallaAcceso> {
   );
 
   /// Bajo el botón de Wompi: antes de pagar, cómo llega el token; después,
-  /// cómo pedirlo.
+  /// cómo traerlo si algo se interrumpió.
   Widget _aviso(bool enCompra) => enCompra
       ? OutlinedButton.icon(
-          onPressed: _pedirToken,
-          icon: const _IconoWhatsApp(),
-          label: const Text('Ya pagué: pedir mi token por WhatsApp'),
+          onPressed: _traerToken,
+          icon: const Icon(Icons.download_done, color: ColoresMarca.estadoOk),
+          label: const Text('Ya pagué: traer mi token'),
           style: OutlinedButton.styleFrom(
             minimumSize: const Size.fromHeight(46),
           ),
@@ -262,11 +285,11 @@ class _PantallaAccesoState extends ConsumerState<PantallaAcceso> {
       : const Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            _IconoWhatsApp(),
+            Icon(Icons.verified_outlined, color: ColoresMarca.estadoOk),
             SizedBox(width: 10),
             Flexible(
               child: Text(
-                'Recibe tu token por WhatsApp al confirmar el pago.',
+                'Tu token se activa solo al confirmar el pago.',
                 style: TextStyle(fontSize: 15),
               ),
             ),
@@ -296,13 +319,15 @@ const _privacidad =
     'equipo. No se envían a ningún servidor.\n\n'
     'Wompi procesa el pago: los datos de tu tarjeta o cuenta los recibe Wompi, '
     'no nosotros.\n\n'
-    'El token se pide y se entrega por WhatsApp. En ese mensaje van tu '
-    'celular, un identificador al azar de este equipo y el número de la '
-    'transacción. Tú lo ves y decides enviarlo.';
+    'Para venderte el token, la academia de historiasclinicas.net guarda tu '
+    'correo, tu celular, el estado del pago y un identificador al azar de este '
+    'equipo.\n\n'
+    'Si pides ayuda por WhatsApp, el mensaje lleva tu celular y ese '
+    'identificador. Tú lo ves y decides enviarlo.';
 
 const _terminos =
     'El token se paga una vez y activa la app en un navegador de un equipo; '
-    'no sirve en otro. Verás el precio en Wompi antes de pagar.\n\n'
+    'no sirve en otro. Verás el precio antes de pagar.\n\n'
     'Después de activarla, la app funciona sin conexión. Si borras los datos '
     'del navegador o cambias de equipo, restaura tu respaldo.\n\n'
     'La custodia de las historias clínicas y sus respaldos es tuya. Nosotros '

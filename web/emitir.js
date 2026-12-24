@@ -1,12 +1,12 @@
 // Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
 // Software propietario: ver el fichero LICENSE en la raíz del repositorio.
 //
-// Emite los tokens de acceso sin servidor (docs/ACCESO.md). La llave privada
-// Ed25519 se guarda en este navegador cifrada con la contraseña.
+// Crea la llave de los tokens de acceso y emite tokens a mano (docs/ACCESO.md).
+// La llave privada Ed25519 se guarda en este navegador cifrada con la
+// contraseña.
 'use strict';
 
 const LLAVE = 'hc.emisor.llave';
-const EMITIDOS = 'hc.emisor.emitidos';
 const ITERACIONES = 600000;
 const $ = (id) => document.getElementById(id);
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
@@ -79,34 +79,39 @@ alPulsar('boton-copia', async () => {
   a.click();
 });
 
+/** La llave privada en claro (PKCS#8). */
+async function abrir(contrasena) {
+  const l = guardada();
+  try {
+    return await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: deHex(l.iv) }, await claveAes(contrasena, deHex(l.sal)), deHex(l.cifrada),
+    );
+  } catch {
+    throw new Error('La contraseña no es correcta.');
+  }
+}
+
+alPulsar('boton-netlify', async () => {
+  const llave = hex(await abrir($('clave-netlify').value));
+  await navigator.clipboard.writeText(llave);
+  $('clave-netlify').value = '';
+  avisar('Copiada. Pégala en Netlify y después copia cualquier otra cosa para borrarla del portapapeles.');
+});
+
 let celular = '';
 alPulsar('boton-emitir', async () => {
   $('resultado').hidden = true;
   const mensaje = $('pedido').value;
   const equipo = /Equipo:\s*([0-9a-f]{16})\b/i.exec(mensaje)?.[1].toLowerCase();
   celular = /Celular:\s*(3\d{9})\b/i.exec(mensaje)?.[1] ?? '';
-  const transaccion = /Transacci[oó]n:\s*([\w-]+)/i.exec(mensaje)?.[1] ?? '';
   if (!equipo) throw new Error('El mensaje no trae la línea «Equipo: …». Pégalo completo.');
-  const emitidos = JSON.parse(localStorage.getItem(EMITIDOS) ?? '[]');
-  const repetido = transaccion && emitidos.find((x) => x.transaccion === transaccion && x.equipo !== equipo);
-  if (repetido && !confirm(`Ya emitiste un token para OTRO equipo con la transacción ${transaccion} (${repetido.fecha.slice(0, 10)}). ¿Emitir de todos modos?`)) return;
-  const l = guardada();
-  let privada;
-  try {
-    privada = await crypto.subtle.importKey('pkcs8', await crypto.subtle.decrypt(
-      { name: 'AES-GCM', iv: deHex(l.iv) }, await claveAes($('clave').value, deHex(l.sal)), deHex(l.cifrada),
-    ), 'Ed25519', false, ['sign']);
-  } catch {
-    throw new Error('La contraseña no es correcta.');
-  }
+  const privada = await crypto.subtle.importKey('pkcs8', await abrir($('clave').value), 'Ed25519', false, ['sign']);
   // Igual que mensajeDeAcceso en lib/core/consultorio/acceso/token_acceso.dart.
   $('token').textContent = hex(await crypto.subtle.sign('Ed25519', privada, texto(`historiasclinicas.net/acceso/1/${equipo}`)));
-  emitidos.push({ fecha: new Date().toISOString(), celular, equipo, transaccion });
-  localStorage.setItem(EMITIDOS, JSON.stringify(emitidos));
   $('clave').value = '';
   $('boton-enviar').hidden = !celular;
   $('resultado').hidden = false;
-  avisar(transaccion ? `Verifica en Wompi la transacción ${transaccion} antes de enviarlo.` : 'El mensaje no trae la transacción: búscala en Wompi por el celular.');
+  avisar('Comprueba el pago antes de enviarlo.');
 });
 
 const respuesta = () => `Tu token de historiasclinicas.net. Copia este mensaje, pégalo en «Token de un solo uso» y pulsa Ingresar:\n\n${$('token').textContent}`;

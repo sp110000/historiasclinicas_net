@@ -4,52 +4,56 @@
 import 'package:cryptography/cryptography.dart';
 import 'package:cryptography/dart.dart';
 
-/// Venta del token de acceso, sin servidor (docs/ACCESO.md). Nada de esto es
-/// secreto. Si falta algún dato (por defecto) no se pide token y la app
-/// funciona como siempre.
+/// Venta del token de acceso (docs/ACCESO.md). La cobra la academia con
+/// Wompi; esta app solo abre esa página y verifica la firma, sin conexión.
+/// Nada de esto es secreto. Sin clave pública (por defecto) no se pide token
+/// y la app funciona como siempre.
 class ConfigAcceso {
   const ConfigAcceso({
-    required this.enlaceWompi,
-    required this.whatsapp,
     required this.clavePublica,
+    this.compra = compraPorDefecto,
+    this.whatsapp,
   });
 
-  /// Enlace de pago creado en el panel de Wompi.
-  final String enlaceWompi;
-
-  /// WhatsApp de quien vende, con indicativo y solo dígitos.
-  final String whatsapp;
+  static const compraPorDefecto =
+      'https://academia.historiasclinicas.net/token';
 
   /// Clave pública Ed25519 en hexadecimal (la da emitir.html). Admite varias
   /// separadas por comas, para cambiarla sin anular los tokens anteriores.
   final String clavePublica;
 
+  /// Página donde se compra el token.
+  final String compra;
+
+  /// WhatsApp de ayuda, con indicativo y solo dígitos. Opcional.
+  final String? whatsapp;
+
   static ConfigAcceso? get deCompilacion => desde(
-    const String.fromEnvironment('WOMPI_ENLACE'),
-    const String.fromEnvironment('ACCESO_WHATSAPP'),
-    const String.fromEnvironment('ACCESO_CLAVE_PUBLICA'),
+    clave: const String.fromEnvironment('ACCESO_CLAVE_PUBLICA'),
+    whatsapp: const String.fromEnvironment('ACCESO_WHATSAPP'),
+    compra: const String.fromEnvironment('ACCESO_COMPRA'),
   );
 
-  /// `null` si algo falta o está mal escrito: mejor no cobrar que cobrar un
-  /// token que no se podría activar.
-  static ConfigAcceso? desde(String enlace, String whatsapp, String clave) {
+  /// `null` si la clave falta o está mal escrita: mejor no cobrar que cobrar
+  /// un token que no se podría activar.
+  static ConfigAcceso? desde({
+    required String clave,
+    String whatsapp = '',
+    String compra = '',
+  }) {
     final claves = clave.split(',').map((c) => c.trim().toLowerCase());
+    if (!claves.every(RegExp(r'^[0-9a-f]{64}$').hasMatch)) return null;
     final numero = whatsapp.replaceAll(RegExp(r'[\s+]'), '');
-    if (!enlace.startsWith('https://checkout.wompi.co/') ||
-        !RegExp(r'^\d{10,15}$').hasMatch(numero) ||
-        !claves.every(RegExp(r'^[0-9a-f]{64}$').hasMatch)) {
-      return null;
-    }
     return ConfigAcceso(
-      enlaceWompi: enlace,
-      whatsapp: numero,
       clavePublica: claves.join(','),
+      compra: compra.isEmpty ? compraPorDefecto : compra,
+      whatsapp: RegExp(r'^\d{10,15}$').hasMatch(numero) ? numero : null,
     );
   }
 }
 
 /// Lo que firma el token: solo sirve en el equipo que lo pidió. Debe ser
-/// igual en web/emitir.js.
+/// igual en web/emitir.js y en src/lib/token.ts de la academia.
 String mensajeDeAcceso(String equipo) =>
     'historiasclinicas.net/acceso/1/$equipo';
 

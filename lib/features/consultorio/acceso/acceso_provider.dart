@@ -7,6 +7,7 @@ import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/consultorio/acceso/token_acceso.dart';
+import '../../../core/consultorio/almacen/navegador.dart';
 import '../../../core/consultorio/plataforma/enlaces.dart';
 import '../../../core/storage/preferencias.dart';
 import '../estado/consultorio_provider.dart';
@@ -22,23 +23,29 @@ final abrirWhatsAppProvider = Provider<void Function(String url)>(
   (ref) => abrirEnlaceExterno,
 );
 
-/// Transacción que Wompi agrega a la dirección al volver del pago.
-final transaccionDeRegresoProvider = Provider<String?>(
-  (ref) => Uri.base.queryParameters['id'],
+final hayConexionProvider = Provider<bool Function()>((ref) => hayConexion);
+
+/// Token que trae la dirección al volver de la compra o desde el correo.
+final tokenDeRegresoProvider = Provider<String?>(
+  (ref) => extraerToken(Uri.base.queryParameters['token'] ?? ''),
 );
 
 enum FaseAcceso { verificando, sinAcceso, conAcceso }
 
 class EstadoAcceso {
-  const EstadoAcceso(this.fase, {this.celular});
+  const EstadoAcceso(this.fase, {this.celular, this.tokenAjeno = false});
   final FaseAcceso fase;
 
   /// Celular con el que se fue a pagar: hay una compra en curso.
   final String? celular;
+
+  /// Se abrió un enlace con un token que es de otro navegador.
+  final bool tokenAjeno;
 }
 
-/// Acceso con token, sin servidor: el pago lo cobra Wompi, el token llega por
-/// WhatsApp y se verifica en este equipo, sin conexión, en cada arranque.
+/// Acceso con token. Internet solo hace falta para comprarlo: el token vuelve
+/// en la dirección, se guarda y se verifica en este equipo, sin conexión, en
+/// cada arranque.
 class ControladorAcceso extends Notifier<EstadoAcceso> {
   @override
   EstadoAcceso build() {
@@ -60,24 +67,32 @@ class ControladorAcceso extends Notifier<EstadoAcceso> {
       unawaited(p.setBool(Claves.accesoPrevio, true));
       return const EstadoAcceso(FaseAcceso.conAcceso);
     }
-    final token = p.getString(Claves.accesoToken);
-    if (token == null) return _sinAcceso();
-    unawaited(_verificar(token, config));
+    final guardado = p.getString(Claves.accesoToken);
+    final deRegreso = ref.read(tokenDeRegresoProvider);
+    if (guardado == null && deRegreso == null) return _sinAcceso();
+    unawaited(_verificar(guardado, deRegreso));
     return const EstadoAcceso(FaseAcceso.verificando);
   }
 
-  EstadoAcceso _sinAcceso() => EstadoAcceso(
+  EstadoAcceso _sinAcceso({bool tokenAjeno = false}) => EstadoAcceso(
     FaseAcceso.sinAcceso,
     celular: ref.read(preferenciasProvider).getString(Claves.accesoCelular),
+    tokenAjeno: tokenAjeno,
   );
 
-  Future<bool> _valido(String token, ConfigAcceso config) =>
-      tokenValido(token, equipo: equipo, clavePublica: config.clavePublica);
+  Future<bool> _valido(String token) => tokenValido(
+    token,
+    equipo: equipo,
+    clavePublica: ref.read(configAccesoProvider)!.clavePublica,
+  );
 
-  Future<void> _verificar(String token, ConfigAcceso config) async {
-    final ok = await _valido(token, config);
-    if (!ref.mounted) return;
-    state = ok ? const EstadoAcceso(FaseAcceso.conAcceso) : _sinAcceso();
+  Future<void> _verificar(String? guardado, String? deRegreso) async {
+    if (guardado != null && await _valido(guardado)) {
+      if (ref.mounted) state = const EstadoAcceso(FaseAcceso.conAcceso);
+      return;
+    }
+    if (deRegreso != null && await ingresar(deRegreso)) return;
+    if (ref.mounted) state = _sinAcceso(tokenAjeno: deRegreso != null);
   }
 
   /// Identificador al azar de este navegador: el token se firma para él.
@@ -94,23 +109,34 @@ class ControladorAcceso extends Notifier<EstadoAcceso> {
     return nuevo;
   }
 
-  Future<void> comprar(String celular) async {
-    // Se guarda antes de salir: al volver, la app ofrece pedir el token.
+  /// Lleva a la compra. `false` sin internet.
+  Future<bool> comprar(String celular) async {
+    if (!ref.read(hayConexionProvider)()) return false;
+    // Se guarda antes de salir: al volver, la app ofrece traer el token.
     await ref
         .read(preferenciasProvider)
         .setString(Claves.accesoCelular, celular);
     state = EstadoAcceso(state.fase, celular: celular);
-    ref.read(irAlPagoProvider)(ref.read(configAccesoProvider)!.enlaceWompi);
+    ref.read(irAlPagoProvider)('$_compra?equipo=$equipo#c=$celular');
+    return true;
   }
 
+  /// Trae el token de una compra ya hecha desde este navegador, por si algo
+  /// se interrumpió al volver. `false` sin internet.
+  bool traerToken() {
+    if (!ref.read(hayConexionProvider)()) return false;
+    ref.read(irAlPagoProvider)('$_compra/resultado?equipo=$equipo');
+    return true;
+  }
+
+  String get _compra => ref.read(configAccesoProvider)!.compra;
+
   /// Abre WhatsApp con el mensaje listo. emitir.html lee estas líneas.
-  void pedirToken(String celular) {
-    final tx = ref.read(transaccionDeRegresoProvider);
+  void pedirAyuda(String celular) {
     final texto = [
-      'Hola. Ya pagué el token de historiasclinicas.net.',
+      'Hola. Necesito ayuda con mi token de historiasclinicas.net.',
       'Celular: $celular',
       'Equipo: $equipo',
-      if (tx != null) 'Transacción: $tx',
     ].join('\n');
     ref.read(abrirWhatsAppProvider)(
       'https://wa.me/${ref.read(configAccesoProvider)!.whatsapp}'
@@ -120,10 +146,13 @@ class ControladorAcceso extends Notifier<EstadoAcceso> {
 
   /// Activa este equipo. `false` si el token no es para él.
   Future<bool> ingresar(String token) async {
-    if (!await _valido(token, ref.read(configAccesoProvider)!)) return false;
+    if (!await _valido(token) || !ref.mounted) return false;
     final p = ref.read(preferenciasProvider);
     await p.setString(Claves.accesoToken, token);
     await p.remove(Claves.accesoCelular);
+    // Que el navegador no borre el token si le falta espacio.
+    unawaited(pedirPersistencia());
+    if (!ref.mounted) return true;
     state = const EstadoAcceso(FaseAcceso.conAcceso);
     return true;
   }

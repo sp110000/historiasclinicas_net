@@ -1,35 +1,42 @@
-# Token de acceso (Wompi, sin servidor)
+# Token de acceso
 
-La app vende su acceso con un token. **No hay servidor ni servicios de pago:** solo Wompi, que cobra su comisión por venta. El sitio sigue siendo estático (GitHub Pages) y la app funciona sin conexión.
+La app vende su acceso con un token. **Internet solo hace falta para comprarlo.** Después todo se verifica en el equipo, sin conexión y sin vencimiento.
+
+No hay servicios de pago aparte de la comisión de Wompi. El sitio sigue siendo estático; la venta la hace la academia (`academia.historiasclinicas.net/token`), con el Wompi y el hosting gratuito que ya tiene.
 
 ## Cómo funciona
 
-1. La persona escribe su celular y pulsa **Comprar token**. La app la lleva al enlace de pago de Wompi.
-2. Al volver, pulsa **Ya pagué: pedir mi token por WhatsApp**. Se abre WhatsApp con un mensaje listo: celular, código del equipo y número de la transacción.
-3. Quien vende comprueba en el panel de Wompi que la transacción esté aprobada, pega el mensaje en `https://www.historiasclinicas.net/emitir.html` y envía el token por WhatsApp.
-4. La persona pega el mensaje en **Token de un solo uso** y pulsa **Ingresar**. La app verifica la firma en el equipo, sin conexión, y lo recuerda.
+1. La persona escribe su celular y pulsa **Comprar token**. La app abre la academia, que cobra con Wompi.
+2. Al aprobarse el pago, la academia la devuelve a `https://www.historiasclinicas.net/?token=…` y la app se activa sola. Una copia llega al correo.
+3. La app guarda el token y comprueba su firma en cada arranque, sin conexión.
 
-**El paso 3 es manual.** Confirmar un pago de forma automática exige un secreto de Wompi, y un secreto no se puede guardar en un sitio estático.
+El token es una firma Ed25519 de un identificador al azar del navegador. No sirve en otro navegador.
 
-El token es una firma Ed25519 del código del equipo: 128 caracteres, se pega, no se escribe. No sirve en otro navegador. No vence.
+## Si se cae internet
+
+| Momento | Qué pasa |
+|---|---|
+| Antes de comprar | La app avisa y no sale a una página de error. |
+| Al pagar o al volver | **Ya pagué: traer mi token** lo recupera. No se cobra otra vez. |
+| Al abrir el enlace con el token | La app ya está guardada en el navegador: abre y se activa sin conexión. |
+| Con el token activo | No hace falta internet. |
 
 ## Configurarlo (una sola vez)
 
-1. **Wompi:** en el panel, crea un enlace de pago con el precio, que admita varios pagos. En la dirección de redirección pon `https://www.historiasclinicas.net/`.
-2. **Llave:** abre `emitir.html` en el sitio, crea la llave con una contraseña y **descarga la copia**. Guárdala en dos lugares, nunca en el repositorio.
-3. **GitHub:** Settings → Secrets and variables → Actions → **Variables** (ninguna es secreta):
+1. Abre `https://www.historiasclinicas.net/emitir.html`, crea la llave con una contraseña y **descarga la copia**. Guárdala en dos lugares, nunca en el repositorio.
+2. En Netlify, pon las variables de la venta: `docs/token.md` del repositorio academia. La llave privada sale de «Copiar llave para Netlify».
+3. **Cuando la venta ya funcione**, en GitHub → Settings → Secrets and variables → Actions → **Variables**:
 
    | Variable | Valor |
    |---|---|
-   | `WOMPI_ENLACE` | El enlace de pago, `https://checkout.wompi.co/l/…` |
-   | `ACCESO_WHATSAPP` | Tu WhatsApp con indicativo, `573…` |
-   | `ACCESO_CLAVE_PUBLICA` | La clave pública que muestra `emitir.html` |
+   | `ACCESO_CLAVE_PUBLICA` | La clave pública que muestra `emitir.html`. Es el interruptor: sin ella no se pide token. |
+   | `ACCESO_WHATSAPP` | Opcional. Tu WhatsApp con indicativo, `573…`: agrega el botón «Ayuda». |
 
 4. Vuelve a ejecutar «Publicar en GitHub Pages».
 
-Si falta alguna o está mal escrita, no se pide token y la app funciona como siempre. Para dejar de pedirlo, borra una y publica.
+Para dejar de pedir el token, borra `ACCESO_CLAVE_PUBLICA` y publica. Si pierdes la llave, crea otra y pon las dos claves públicas separadas por coma: los tokens anteriores siguen sirviendo.
 
-Si pierdes la llave, crea otra y pon las dos claves públicas separadas por coma: los tokens anteriores siguen sirviendo.
+**Enviar un token a mano** (cortesías o ayuda): la persona pulsa «Ayuda», y ese mensaje se pega en `emitir.html`.
 
 ## A quién no se le pide
 
@@ -39,7 +46,8 @@ Si pierdes la llave, crea otra y pon las dos claves públicas separadas por coma
 ## Límites
 
 - La verificación ocurre en el navegador. Alguien con conocimientos técnicos puede saltársela, como en cualquier app que funciona sin servidor.
-- Si se borran los datos del navegador, el código del equipo cambia y hace falta otro token o un respaldo.
+- Las demás herramientas del menú se abren desde aquí con el token, pero sus direcciones son públicas. Cada una funciona sin internet después de abrirla una vez con conexión. La academia y los canales de YouTube necesitan internet.
+- Si se borran los datos del navegador, el identificador cambia y hace falta otro token o un respaldo.
 
 ## Pruebas
 
