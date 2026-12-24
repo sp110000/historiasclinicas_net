@@ -36,6 +36,7 @@ void main() {
     for (final (ruta, url) in [
       ('index.html', sitio),
       ('conoce.html', '${sitio}conoce.html'),
+      ('telemedicina.html', '${sitio}telemedicina.html'),
     ]) {
       expect(leer(ruta), isNot(contains('noindex')));
       expect(leer(ruta), contains('<link rel="canonical" href="$url">'));
@@ -43,5 +44,17 @@ void main() {
     }
     expect(leer('robots.txt'), contains('Sitemap: ${sitio}sitemap.xml'));
     expect(File('web/compartir.png').lengthSync(), lessThan(300 * 1024));
+  });
+
+  test('telemedicina: en preparación, urgencias y sin nada que reservar', () {
+    final html = leer('telemedicina.html');
+    expect(html, contains('Consulta con un médico desde donde estés'));
+    expect(html, contains('en preparación'));
+    expect(html, contains('href="tel:123"'));
+    // Ni formularios ni código: solo enlaces de este sitio y el contacto.
+    expect(html, contains("default-src 'none'"));
+    expect(html, isNot(matches(RegExp(r'<(form|input|button|script)\b'))));
+    expect(html, isNot(contains(r'$')));
+    expect(leer('conoce.html'), contains('href="telemedicina.html"'));
   });
 }
