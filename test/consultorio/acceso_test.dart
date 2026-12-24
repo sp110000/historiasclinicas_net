@@ -141,7 +141,7 @@ void main() {
       find.textContaining('Escribe un celular de 10 dígitos.'),
       findsOneWidget,
     );
-    expect(find.text('Funciona únicamente en este navegador.'), findsOneWidget);
+    expect(find.text('El token activa este navegador.'), findsOneWidget);
     expect(b.pagos, isEmpty);
 
     await t.enterText(_campo('Tu número de WhatsApp'), '+573001234567');
@@ -180,6 +180,11 @@ void main() {
     expect(b.pagos.single, endsWith('#c=+525512345678'));
     await _pulsar(t, 'Varios computadores');
     expect(find.textContaining('salarios mínimos legales'), findsOneWidget);
+    await _pulsar(t, 'Cerrar');
+    await _pulsar(t, 'Ya tengo token en otro equipo');
+    expect(find.text('No necesitas pagar otro token.'), findsOneWidget);
+    expect(find.text('Los equipos no se actualizan entre sí'), findsOneWidget);
+    expect(find.text('Elegir el respaldo'), findsOneWidget);
   });
 
   testWidgets('al volver de la compra se activa sola, y queda guardado', (

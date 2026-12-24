@@ -9,6 +9,7 @@ import '../../../app/tema.dart';
 import '../../../core/consultorio/acceso/token_acceso.dart';
 import '../../../core/widgets/recuadro_icono.dart';
 import '../respaldo/flujos_respaldo.dart';
+import '../respaldo/otro_equipo.dart';
 import '../widgets/comunes.dart';
 import 'acceso_provider.dart';
 import 'marco_acceso.dart';
@@ -234,7 +235,7 @@ class _PantallaAccesoState extends ConsumerState<PantallaAcceso> {
               _aviso(enCompra),
               const SizedBox(height: 10),
               const Text(
-                'Funciona únicamente en este navegador.',
+                'El token activa este navegador.',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 15, color: ColoresMarca.tintaSuave),
               ),
@@ -283,6 +284,15 @@ class _PantallaAccesoState extends ConsumerState<PantallaAcceso> {
                       ),
               ),
             ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        OutlinedButton.icon(
+          onPressed: () => mostrarOtroEquipo(context, ref, elegir: true),
+          icon: const Icon(Icons.devices_outlined),
+          label: const Text('Ya tengo token en otro equipo'),
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size.fromHeight(50),
           ),
         ),
         const SizedBox(height: 12),
@@ -380,15 +390,18 @@ const _privacidad =
     'identificador. Tú lo ves y decides enviarlo.';
 
 const _clinica =
-    'Cada token funciona únicamente en un navegador de un equipo.\n\n'
+    'Para abrir tu consultorio en otro equipo no pagas otro token: pulsa «Ya '
+    'tengo token en otro equipo» y sigue los pasos. Los equipos no se '
+    'actualizan entre sí.\n\n'
     'Para una clínica con varios computadores conectados entre sí, sin '
     'internet, estamos desarrollando una integración. Su precio es de 2 '
     'salarios mínimos legales mensuales vigentes en Colombia. Todavía no está '
     'a la venta.';
 
 const _terminos =
-    'El token se paga una vez y funciona únicamente en un navegador de un '
-    'equipo; no sirve en otro. El precio está en pesos colombianos. Antes de '
+    'El token se paga una vez y activa un navegador de un equipo. Para abrir '
+    'tu consultorio en otro equipo, restaura en él tu respaldo: no pagas otro '
+    'token. El precio está en pesos colombianos. Antes de '
     'pagar lo verás, con su equivalencia en la moneda de tu país.\n\n'
     'Después de activarla, la app funciona sin conexión. Si borras los datos '
     'del navegador o cambias de equipo, restaura tu respaldo.\n\n'

@@ -89,6 +89,11 @@
     .hacer li { display: inline; }
     .hacer li:nth-child(even) { color: var(--suave); }
 
+    .equipos { display: grid; gap: 36px; padding-bottom: clamp(72px, 11vw, 160px); }
+    .equipos ol { margin: 0 0 24px; padding-left: 1.4em; font-size: 20px; }
+    .equipos li { margin-bottom: 12px; padding-left: 6px; }
+    .equipos li::marker { font-weight: 600; }
+
     .dudas { display: grid; gap: 44px; }
     .dudas h3 { font-size: 26px; line-height: 1.2; letter-spacing: -.02em; margin-bottom: 10px; }
 
@@ -105,6 +110,7 @@
       .portada > .abajo { grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: start; }
       .ia { grid-template-columns: 1.25fr 1fr; gap: 64px; align-items: end; }
       .fila { grid-template-columns: 1.25fr 1fr; gap: 64px; align-items: start; }
+      .equipos { grid-template-columns: 1fr 1fr; gap: 64px; }
       .dudas { grid-template-columns: repeat(3, 1fr); }
     }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
@@ -187,6 +193,20 @@
       </ul>
     </section>
 
+    <section class="ancho equipos">
+      <h2 class="grande">Un token, tu consultorio en otro equipo</h2>
+      <div>
+        <ol>
+          <li>En el equipo que ya usas, entra a Ajustes, Respaldo, y pulsa «Respaldar ahora».</li>
+          <li>Pasa el archivo al otro equipo con una memoria USB o tu nube. Va cifrado.</li>
+          <li>En el otro equipo abre historiasclinicas.net, pulsa «Restaurar un respaldo» y elige el archivo.</li>
+          <li>Escribe la misma frase de acceso.</li>
+          <li>En Ajustes, Equipo secundario, activa «Este equipo es el secundario».</li>
+        </ol>
+        <p><strong>Los equipos no se actualizan entre sí.</strong> Escribe las historias, las fórmulas, la agenda y la caja solo en el principal. Restaurar reemplaza todo lo que haya en ese navegador.</p>
+      </div>
+    </section>
+
     <section class="ancho dudas" style="padding-bottom: clamp(72px, 11vw, 160px)">
       <div>
         <h3>¿Funciona sin internet?</h3>
@@ -198,7 +218,7 @@
       </div>
       <div>
         <h3>¿Cuánto cuesta?</h3>
-        <p class="suave">Se activa con un token de pago único, para un navegador de un equipo. <a href="https://academia.historiasclinicas.net/token">Consulta el precio vigente</a>.</p>
+        <p class="suave">Se activa con un token de pago único. Para abrir tu consultorio en otro equipo no pagas otro. <a href="https://academia.historiasclinicas.net/token">Consulta el precio vigente</a>.</p>
       </div>
     </section>
   </main>
