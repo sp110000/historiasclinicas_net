@@ -54,10 +54,13 @@ class _PantallaAccesoState extends ConsumerState<PantallaAcceso> {
 
   String? _celularValido() {
     final c = _celular.text.replaceAll(' ', '');
-    final ok = RegExp(r'^3\d{9}$').hasMatch(c);
+    final ok = RegExp(r'^(3\d{9}|\+\d{8,15})$').hasMatch(c);
     setState(() {
       _errorToken = null;
-      _errorCelular = ok ? null : 'Escribe un celular de 10 dígitos.';
+      _errorCelular = ok
+          ? null
+          : 'Escribe un celular de 10 dígitos. Si es de otro país, empieza '
+                'con + y el indicativo.';
     });
     return ok ? c : null;
   }
@@ -177,18 +180,28 @@ class _PantallaAccesoState extends ConsumerState<PantallaAcceso> {
                 controller: _celular,
                 keyboardType: TextInputType.phone,
                 autofillHints: const [AutofillHints.telephoneNumberNational],
+                onChanged: (_) => setState(() {}),
                 inputFormatters: [_FormatoCelular()],
                 style: grande,
                 decoration: campo('Tu número de WhatsApp', _errorCelular)
                     .copyWith(
                       hintText: '300 000 0000',
-                      prefixIcon: const _PrefijoColombia(),
+                      errorMaxLines: 3,
+                      prefixIcon: _celular.text.startsWith('+')
+                          ? null
+                          : const _PrefijoColombia(),
                     ),
               ),
               const SizedBox(height: 16),
               _BotonWompi(alPulsar: _comprar),
               const SizedBox(height: 10),
               _aviso(enCompra),
+              const SizedBox(height: 10),
+              const Text(
+                'Funciona únicamente en este navegador.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 15, color: ColoresMarca.tintaSuave),
+              ),
               const SizedBox(height: 22),
               TextField(
                 controller: _token,
@@ -245,6 +258,10 @@ class _PantallaAccesoState extends ConsumerState<PantallaAcceso> {
             _enlace(
               'Términos de uso',
               () => _legal('Términos de uso', _terminos),
+            ),
+            _enlace(
+              'Varios computadores',
+              () => _legal('Varios computadores', _clinica),
             ),
             _enlace(
               'Restaurar un respaldo',
@@ -325,19 +342,32 @@ const _privacidad =
     'Si pides ayuda por WhatsApp, el mensaje lleva tu celular y ese '
     'identificador. Tú lo ves y decides enviarlo.';
 
+const _clinica =
+    'Cada token funciona únicamente en un navegador de un equipo.\n\n'
+    'Para una clínica con varios computadores conectados entre sí, sin '
+    'internet, estamos desarrollando una integración. Su precio es de 2 '
+    'salarios mínimos legales mensuales vigentes en Colombia. Todavía no está '
+    'a la venta.';
+
 const _terminos =
-    'El token se paga una vez y activa la app en un navegador de un equipo; '
-    'no sirve en otro. Verás el precio antes de pagar.\n\n'
+    'El token se paga una vez y funciona únicamente en un navegador de un '
+    'equipo; no sirve en otro. El precio está en pesos colombianos. Antes de '
+    'pagar lo verás, con su equivalencia en la moneda de tu país.\n\n'
     'Después de activarla, la app funciona sin conexión. Si borras los datos '
     'del navegador o cambias de equipo, restaura tu respaldo.\n\n'
     'La custodia de las historias clínicas y sus respaldos es tuya. Nosotros '
     'no tenemos copia y no podemos recuperarlas.\n\n'
     'Responsable: Santiago Polo Ballesteros.';
 
-/// Solo dígitos, agrupados «300 123 4567». Acepta pegar con +57.
+/// Colombia: solo dígitos, agrupados «300 123 4567»; acepta pegar con +57.
+/// Otro país: «+» y los dígitos con el indicativo.
 class _FormatoCelular extends TextInputFormatter {
   static String agrupar(String v) {
     var d = v.replaceAll(RegExp(r'\D'), '');
+    if (v.trimLeft().startsWith('+') && !d.startsWith('57')) {
+      return '+${d.substring(0, d.length.clamp(0, 15))}';
+    }
+    if (v.trimLeft().startsWith('+')) d = d.substring(2);
     if (d.length == 12 && d.startsWith('57')) d = d.substring(2);
     if (d.length > 10) d = d.substring(0, 10);
     return [
@@ -356,12 +386,13 @@ class _FormatoCelular extends TextInputFormatter {
     // El cursor queda tras los mismos dígitos que tenía a la izquierda.
     final fin = nuevo.selection.end;
     final digitos = fin < 0
-        ? 10
+        ? 15
         : nuevo.text.substring(0, fin).replaceAll(RegExp(r'\D'), '').length;
     var i = 0;
     for (var n = 0; i < texto.length && n < digitos; i++) {
-      if (texto[i] != ' ') n++;
+      if (texto[i] != ' ' && texto[i] != '+') n++;
     }
+    if (i == 0 && texto.startsWith('+')) i = 1;
     return TextEditingValue(
       text: texto,
       selection: TextSelection.collapsed(offset: i),

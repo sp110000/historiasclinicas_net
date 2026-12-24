@@ -103,7 +103,7 @@ alPulsar('boton-emitir', async () => {
   $('resultado').hidden = true;
   const mensaje = $('pedido').value;
   const equipo = /Equipo:\s*([0-9a-f]{16})\b/i.exec(mensaje)?.[1].toLowerCase();
-  celular = /Celular:\s*(3\d{9})\b/i.exec(mensaje)?.[1] ?? '';
+  celular = /Celular:\s*(3\d{9}|\+\d{8,15})\b/i.exec(mensaje)?.[1] ?? '';
   if (!equipo) throw new Error('El mensaje no trae la línea «Equipo: …». Pégalo completo.');
   const privada = await crypto.subtle.importKey('pkcs8', await abrir($('clave').value), 'Ed25519', false, ['sign']);
   // Igual que mensajeDeAcceso en lib/core/consultorio/acceso/token_acceso.dart.
@@ -116,7 +116,7 @@ alPulsar('boton-emitir', async () => {
 
 const respuesta = () => `Tu token de historiasclinicas.net. Copia este mensaje, pégalo en «Token de un solo uso» y pulsa Ingresar:\n\n${$('token').textContent}`;
 $('boton-enviar').addEventListener('click', () => {
-  window.open(`https://wa.me/57${celular}?text=${encodeURIComponent(respuesta())}`, '_blank', 'noopener');
+  window.open(`https://wa.me/${celular.startsWith('+') ? celular.slice(1) : `57${celular}`}?text=${encodeURIComponent(respuesta())}`, '_blank', 'noopener');
 });
 alPulsar('boton-copiar', async () => {
   await navigator.clipboard.writeText(respuesta());

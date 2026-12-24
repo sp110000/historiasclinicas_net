@@ -135,7 +135,11 @@ void main() {
     expect(find.text('Ajustes'), findsNothing);
 
     await _pulsar(t, 'Comprar token');
-    expect(find.text('Escribe un celular de 10 dígitos.'), findsOneWidget);
+    expect(
+      find.textContaining('Escribe un celular de 10 dígitos.'),
+      findsOneWidget,
+    );
+    expect(find.text('Funciona únicamente en este navegador.'), findsOneWidget);
     expect(b.pagos, isEmpty);
 
     await t.enterText(_campo('Tu número de WhatsApp'), '+573001234567');
@@ -162,6 +166,18 @@ void main() {
     expect(_pantalla, findsNothing);
     expect(find.text('Crea tu frase de acceso'), findsOneWidget);
     expect(b.prefs.getString(Claves.accesoToken), _token);
+  });
+
+  testWidgets('celular de otro país y precio para una clínica', (t) async {
+    final b = _Banco();
+    await b.montar(t);
+    await t.enterText(_campo('Tu número de WhatsApp'), '+52 55 1234 5678');
+    await t.pump();
+    expect(find.text('+57'), findsNothing);
+    await _pulsar(t, 'Comprar token');
+    expect(b.pagos.single, endsWith('#c=+525512345678'));
+    await _pulsar(t, 'Varios computadores');
+    expect(find.textContaining('salarios mínimos legales'), findsOneWidget);
   });
 
   testWidgets('al volver de la compra se activa sola, y queda guardado', (
