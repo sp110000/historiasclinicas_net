@@ -52,21 +52,6 @@ class ControladorAcceso extends Notifier<EstadoAcceso> {
     final config = ref.watch(configAccesoProvider);
     if (config == null) return const EstadoAcceso(FaseAcceso.conAcceso);
     final p = ref.read(preferenciasProvider);
-    // Quien ya usaba la app sigue entrando: nunca se le cierran sus datos.
-    // Se deja la marca porque el borrador, por ejemplo, después se borra.
-    const deAntes = [
-      Claves.medico,
-      Claves.borrador,
-      Claves.receta,
-      Claves.medicamentos,
-    ];
-    if (p.getBool(Claves.accesoPrevio) ?? false) {
-      return const EstadoAcceso(FaseAcceso.conAcceso);
-    }
-    if (deAntes.any(p.containsKey)) {
-      unawaited(p.setBool(Claves.accesoPrevio, true));
-      return const EstadoAcceso(FaseAcceso.conAcceso);
-    }
     final guardado = p.getString(Claves.accesoToken);
     final deRegreso = ref.read(tokenDeRegresoProvider);
     if (guardado == null && deRegreso == null) return _sinAcceso();

@@ -235,19 +235,24 @@ void main() {
     },
   );
 
-  testWidgets('quien ya usaba la app nunca queda por fuera', (t) async {
-    // Consultorio creado: se desbloquea con su frase, como siempre.
+  testWidgets('todos necesitan token, salvo un consultorio ya creado', (
+    t,
+  ) async {
+    // Quien solo usaba la historia también lo necesita; su borrador se queda.
+    final c = _Banco();
+    await c.montar(t, ruta: '/', guardado: {Claves.borrador: '{}'});
+    expect(_pantalla, findsOneWidget);
+    expect(find.byType(HistoriaPage), findsNothing);
+    expect(c.prefs.getString(Claves.borrador), '{}');
+    await _pulsar(t, 'Código de este equipo');
+    expect(find.text('Equipo: $_equipo'), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+    // Historias de pacientes ya guardadas: se abren con su frase.
     final b = _Banco();
     await b.consultorio.servicio.crear(fraseDePrueba);
     await b.consultorio.servicio.bloquear();
     await b.montar(t);
     expect(find.text('El consultorio está bloqueado'), findsOneWidget);
-    await t.pumpWidget(const SizedBox());
-    // Solo la historia: basta con un borrador, y se recuerda.
-    final c = _Banco();
-    await c.montar(t, ruta: '/', guardado: {Claves.borrador: '{}'});
-    expect(find.byType(HistoriaPage), findsOneWidget);
-    expect(c.prefs.getBool(Claves.accesoPrevio), isTrue);
     await t.pump(const Duration(seconds: 5));
   });
 

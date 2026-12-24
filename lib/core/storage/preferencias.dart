@@ -32,5 +32,4 @@ abstract final class Claves {
   static const accesoToken = 'hc.acceso.token';
   static const accesoEquipo = 'hc.acceso.equipo';
   static const accesoCelular = 'hc.acceso.celular';
-  static const accesoPrevio = 'hc.acceso.previo';
 }

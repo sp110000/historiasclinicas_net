@@ -87,6 +87,42 @@ class _PantallaAccesoState extends ConsumerState<PantallaAcceso> {
     if (c != null) ref.read(accesoProvider.notifier).pedirAyuda(c);
   }
 
+  /// Para pedir un token a mano: emitir.html lee la línea «Equipo: …».
+  void _codigo() {
+    final codigo = 'Equipo: ${ref.read(accesoProvider.notifier).equipo}';
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Código de este equipo'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SelectableText(codigo, style: const TextStyle(fontSize: 18)),
+            const SizedBox(height: 12),
+            const Text(
+              'Sirve para entregarte un token hecho para este equipo.',
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cerrar'),
+          ),
+          FilledButton(
+            onPressed: () {
+              Clipboard.setData(ClipboardData(text: codigo));
+              Navigator.pop(context);
+              mostrarMensaje(this.context, 'Código copiado.');
+            },
+            child: const Text('Copiar'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _ingresar() async {
     if (_ingresando) return;
     final token = extraerToken(_token.text);
@@ -267,6 +303,7 @@ class _PantallaAccesoState extends ConsumerState<PantallaAcceso> {
               'Restaurar un respaldo',
               () => restaurarDesdeArchivo(context, ref),
             ),
+            _enlace('Código de este equipo', _codigo),
             if (ref.watch(configAccesoProvider)?.whatsapp != null)
               TextButton.icon(
                 onPressed: _pedirAyuda,

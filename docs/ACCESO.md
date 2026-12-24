@@ -31,19 +31,20 @@ El token es una firma Ed25519 de un identificador al azar del navegador. No sirv
 
    | Variable | Valor |
    |---|---|
-   | `ACCESO_CLAVE_PUBLICA` | La clave pública que muestra `emitir.html`. Es el interruptor: sin ella no se pide token. |
+   | `ACCESO_CLAVE_PUBLICA` | La clave pública que muestra `emitir.html`. Reemplaza la que trae `pages.yml`. Para que los tokens anteriores sigan sirviendo, pon las dos separadas por coma. |
    | `ACCESO_WHATSAPP` | Opcional. Tu WhatsApp con indicativo, `573…`: agrega el botón «Ayuda». |
 
 4. Vuelve a ejecutar «Publicar en GitHub Pages».
 
-Para dejar de pedir el token, borra `ACCESO_CLAVE_PUBLICA` y publica. Si pierdes la llave, crea otra y pon las dos claves públicas separadas por coma: los tokens anteriores siguen sirviendo.
+Para dejar de pedir el token, borra la clave de `pages.yml` y la variable, y publica. Si pierdes la llave, crea otra y pon las dos claves públicas separadas por coma: los tokens anteriores siguen sirviendo.
 
-**Enviar un token a mano** (cortesías o ayuda): la persona pulsa «Ayuda», y ese mensaje se pega en `emitir.html`.
+**Enviar un token a mano** (cortesías o ayuda): la persona pulsa «Código de este equipo» → «Copiar» (o «Ayuda»), y eso se pega en `emitir.html`.
 
 ## A quién no se le pide
 
 - A quien ya tiene un consultorio creado en ese navegador, o restaura un respaldo. La custodia de las historias es del médico: nunca se le cierran sus datos.
-- A quien ya usaba la historia o la receta en ese navegador (datos del médico, borrador, receta o medicamentos guardados).
+
+Desde el 24/12/2026 se le pide a todos los demás, también a quien ya usaba la historia o la receta. Lo que tenía guardado no se borra: vuelve a verse al activar.
 
 ## Límites
 
