@@ -39,7 +39,7 @@ const _urlVideoScope = 'https://videoscope.historiasclinicas.net/';
 const _urlVideoScopeFilms = 'https://www.youtube.com/@VideoScopeFilms';
 const _urlAerospace = 'https://aerospace.historiasclinicas.net/';
 const _urlAcademia = 'https://academia.historiasclinicas.net/';
-const _urlBySPStudios = 'https://www.youtube.com/@BySPStudios';
+const _urlVideoScopeStudio = 'https://studio.historiasclinicas.net/';
 
 /// Un destino de la navegación del consultorio.
 class DestinoConsultorio {
@@ -151,8 +151,8 @@ const destinosConsultorio = [
     externo: true,
   ),
   DestinoConsultorio(
-    ruta: 'byspstudios/',
-    etiqueta: 'BySP Studios',
+    ruta: 'videoscopestudio/',
+    etiqueta: 'VideoScope Studio',
     icono: Icons.ondemand_video_outlined,
     iconoActivo: Icons.ondemand_video,
     requiereDesbloqueo: false,
@@ -168,7 +168,7 @@ const destinosConsultorio = [
   ),
   DestinoConsultorio(
     ruta: 'aerospace/',
-    etiqueta: 'BySP Aerospace',
+    etiqueta: 'Toysco Aerospace',
     icono: Icons.flight_outlined,
     iconoActivo: Icons.flight,
     requiereDesbloqueo: false,
@@ -317,8 +317,8 @@ class _ContenedorConsultorioState extends ConsumerState<ContenedorConsultorio> {
       } else if (d.externo) {
         if (d.ruta == 'videoscope/') {
           abrirEnlaceExterno(_urlVideoScope);
-        } else if (d.ruta == 'byspstudios/') {
-          abrirEnlaceExterno(_urlBySPStudios);
+        } else if (d.ruta == 'videoscopestudio/') {
+          abrirEnlaceExterno(_urlVideoScopeStudio);
         } else if (d.ruta == 'videoscopefilms/') {
           abrirEnlaceExterno(_urlVideoScopeFilms);
         } else if (d.ruta == 'aerospace/') {
@@ -1023,7 +1023,7 @@ class _PintorEstetoscopio extends CustomPainter {
 Widget _logoExterno(String ruta, {double size = 24}) => switch (ruta) {
   'aerospace/' => ClipOval(child: LogoMenu.aerospace.icono(size)),
   'videoscope/' => LogoMenu.videoScope.icono(size),
-  'byspstudios/' => _LogoBySPStudios(size: size),
+  'videoscopestudio/' => LogoMenu.studio.icono(size),
   'academia/' => Icon(
     Icons.school_outlined,
     size: size,
@@ -1032,68 +1032,6 @@ Widget _logoExterno(String ruta, {double size = 24}) => switch (ruta) {
   'videoscopefilms/' => ClipOval(child: LogoMenu.films.icono(size)),
   _ => LogoVierordt(size: size),
 };
-
-class _LogoBySPStudios extends StatelessWidget {
-  const _LogoBySPStudios({this.size = 24});
-
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => SizedBox.square(
-    dimension: size,
-    child: CustomPaint(painter: _LogoBySPPainter()),
-  );
-}
-
-class _LogoBySPPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.save();
-    canvas.scale(size.width / 120, size.height / 120);
-    canvas.drawCircle(
-      const Offset(60, 60),
-      60,
-      Paint()..color = const Color(0xFF071321),
-    );
-    canvas.drawArc(
-      const Rect.fromLTWH(20, 20, 80, 80),
-      math.pi / 4,
-      math.pi * 1.5,
-      false,
-      Paint()
-        ..color = Colors.white
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 3.8
-        ..strokeCap = StrokeCap.round,
-    );
-    final text = TextPainter(
-      text: const TextSpan(
-        text: 'BySP',
-        style: TextStyle(
-          color: Colors.white,
-          fontSize: 25,
-          fontWeight: FontWeight.w700,
-          fontFamily: 'Georgia',
-          letterSpacing: -1,
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    text.paint(canvas, Offset(55 - text.width / 2, 60 - text.height / 2));
-    canvas.drawPath(
-      Path()
-        ..moveTo(90, 49)
-        ..lineTo(106, 60)
-        ..lineTo(90, 71)
-        ..close(),
-      Paint()..color = const Color(0xFFFF6A13),
-    );
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant _LogoBySPPainter oldDelegate) => false;
-}
 
 /// «Último respaldo hace N días» cuando se pasa del plazo configurado.
 class _AvisoRespaldo extends ConsumerWidget {
