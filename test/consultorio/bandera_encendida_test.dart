@@ -91,8 +91,7 @@ void main() {
       // El Inicio es el primero del riel y el que abre.
       expect(t.widget<MenuEscritorio>(find.byType(MenuEscritorio)).indice, 0);
       // Inicio (rediseño R2), Agenda, Pacientes, Historia, Procedimientos,
-      // Caja, Inventario, Academia, Telemedicina, Anticristo AI, VideoScope,
-      // VideoScope Studio,
+      // Caja, Inventario, Academia, Anticristo AI, VideoScope, VideoScope Studio,
       // VideoScope Films, Toysco Aerospace, Descargas y
       // Ajustes (pregunta 51; Procedimientos, desde el 25/11/2026).
       expect(t.widget<MenuEscritorio>(find.byType(MenuEscritorio)).etiquetas, [
@@ -105,7 +104,6 @@ void main() {
         'Caja',
         'Inventario',
         'Academia',
-        'Telemedicina',
         'Anticristo AI',
         'VideoScope',
         'VideoScope Studio',

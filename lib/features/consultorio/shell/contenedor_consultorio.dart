@@ -39,7 +39,6 @@ const _urlVideoScope = 'https://videoscope.historiasclinicas.net/';
 const _urlVideoScopeFilms = 'https://www.youtube.com/@VideoScopeFilms';
 const _urlAerospace = 'https://aerospace.historiasclinicas.net/';
 const _urlAcademia = 'https://academia.historiasclinicas.net/';
-const _urlTelemedicina = 'https://telemedicina.historiasclinicas.net/';
 const _urlVideoScopeStudio = 'https://studio.historiasclinicas.net/';
 
 /// Un destino de la navegación del consultorio.
@@ -132,15 +131,6 @@ const destinosConsultorio = [
     etiqueta: 'Academia',
     icono: Icons.school_outlined,
     iconoActivo: Icons.school,
-    requiereDesbloqueo: false,
-    externo: true,
-  ),
-  DestinoConsultorio(
-    ruta: 'telemedicina/',
-    etiqueta: 'Telemedicina',
-    etiquetaRiel: 'Teleme-\ndicina',
-    icono: Icons.video_call_outlined,
-    iconoActivo: Icons.video_call,
     requiereDesbloqueo: false,
     externo: true,
   ),
@@ -335,8 +325,6 @@ class _ContenedorConsultorioState extends ConsumerState<ContenedorConsultorio> {
           abrirEnlaceExterno(_urlAerospace);
         } else if (d.ruta == 'academia/') {
           abrirEnlaceExterno(_urlAcademia);
-        } else if (d.ruta == 'telemedicina/') {
-          abrirEnlaceExterno(_urlTelemedicina);
         } else {
           abrirVierordt();
         }
@@ -1038,11 +1026,6 @@ Widget _logoExterno(String ruta, {double size = 24}) => switch (ruta) {
   'videoscopestudio/' => LogoMenu.studio.icono(size),
   'academia/' => Icon(
     Icons.school_outlined,
-    size: size,
-    color: ColoresMarca.marca,
-  ),
-  'telemedicina/' => Icon(
-    Icons.video_call_outlined,
     size: size,
     color: ColoresMarca.marca,
   ),
