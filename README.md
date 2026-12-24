@@ -8,6 +8,8 @@ Historia clínica y receta en el navegador. Sin servidor, sin base de datos y si
 
 **Token de acceso:** se compra en la academia con Wompi y se verifica en el equipo, sin conexión. Apagado hasta configurarlo: [docs/ACCESO.md](docs/ACCESO.md).
 
+**Visión:** varios equipos de una clínica al día por el wifi local, sin internet (sin construir): [docs/VISION_RED_LOCAL.md](docs/VISION_RED_LOCAL.md).
+
 ## Requisitos
 - Flutter **3.38.10** (stable), Dart 3.10.9.
 
