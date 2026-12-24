@@ -8,7 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../tool/consultorio/verificar_compilacion.dart';
 
 void main() {
-  test('la publicación (pages.yml) enciende el consultorio, y solo eso', () {
+  test('la publicación (pages.yml) enciende el consultorio y pasa la '
+      'configuración del token de acceso, y solo eso', () {
     final flujo = File('.github/workflows/pages.yml').readAsStringSync();
     final compilar = RegExp(
       r'construir_web\.sh[^\n]*',
@@ -19,9 +20,16 @@ void main() {
     // El módulo IHCE/RDA sigue apagado.
     expect(flujo, isNot(contains('IHCE_ENABLED')));
     expect(
-      RegExp('--dart-define=').allMatches(flujo).length,
-      2,
-      reason: 'la compilación y las pruebas con el consultorio encendido',
+      RegExp(
+        r'--dart-define="?(\w+)=',
+      ).allMatches(compilar.single).map((m) => m[1]).toList(),
+      [
+        'CONSULTORIO_ENABLED',
+        // Token de acceso: vacías mientras no se configuren (docs/ACCESO.md).
+        'WOMPI_ENLACE',
+        'ACCESO_WHATSAPP',
+        'ACCESO_CLAVE_PUBLICA',
+      ],
     );
     expect(
       flujo,

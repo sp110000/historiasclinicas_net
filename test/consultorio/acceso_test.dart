@@ -1,0 +1,221 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+//
+// Token de acceso (docs/ACCESO.md): verificación sin conexión, compra con
+// Wompi, mensaje de WhatsApp y a quién no se le pide.
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:historiasclinicas_net/app/tema.dart';
+import 'package:historiasclinicas_net/core/consultorio/acceso/token_acceso.dart';
+import 'package:historiasclinicas_net/core/storage/preferencias.dart';
+import 'package:historiasclinicas_net/features/consultorio/acceso/acceso_provider.dart';
+import 'package:historiasclinicas_net/features/consultorio/estado/consultorio_provider.dart';
+import 'package:historiasclinicas_net/features/consultorio/rutas_consultorio.dart';
+import 'package:historiasclinicas_net/features/historia/historia_page.dart';
+import 'package:historiasclinicas_net/features/receta/estado/receta_controller.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../ejemplos.dart';
+import 'ayudas_consultorio.dart';
+
+// Firmado con WebCrypto, como web/emitir.js, con la llave de prueba.
+const _equipo = '0123456789abcdef';
+const _publica =
+    '03713308e6b3e32bfd7338c28252d13d7f05be3fb57519451584177d85e9cd2c';
+const _token =
+    'a3c511602008ffa848295bbf81342d8154cf1eb927122ebc20305882735f493c'
+    '646b262d80d74db8e00954c1cf4445935c3b8cae074b7d0b7667509e3579dd0a';
+const _config = ConfigAcceso(
+  enlaceWompi: 'https://checkout.wompi.co/l/prueba',
+  whatsapp: '573000000000',
+  clavePublica: _publica,
+);
+
+class _Banco {
+  final consultorio = BancoConsultorio();
+  final pagos = <String>[];
+  final mensajes = <String>[];
+  late SharedPreferences prefs;
+
+  Future<void> montar(
+    WidgetTester t, {
+    Map<String, Object> guardado = const {},
+    ConfigAcceso? config = _config,
+    String ruta = '/inicio',
+    Size tamano = const Size(1440, 1000),
+  }) async {
+    t.view
+      ..physicalSize = tamano
+      ..devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    SharedPreferences.setMockInitialValues({
+      Claves.pais: 'CO',
+      Claves.accesoEquipo: _equipo,
+      ...guardado,
+    });
+    prefs = await SharedPreferences.getInstance();
+    final router = crearRouterConsultorio(ubicacionInicial: ruta);
+    addTearDown(router.dispose);
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [
+          preferenciasProvider.overrideWithValue(prefs),
+          rasterizadorProvider.overrideWithValue(rasterizadorDePrueba),
+          servicioConsultorioProvider.overrideWithValue(consultorio.servicio),
+          configAccesoProvider.overrideWithValue(config),
+          irAlPagoProvider.overrideWithValue(pagos.add),
+          abrirWhatsAppProvider.overrideWithValue(mensajes.add),
+          transaccionDeRegresoProvider.overrideWithValue('123-456'),
+        ],
+        child: MaterialApp.router(
+          theme: temaClaro(),
+          routerConfig: router,
+          locale: const Locale('es'),
+          supportedLocales: const [Locale('es')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+  }
+}
+
+final _pantalla = find.text('Acceso con token');
+Finder _campo(String e) =>
+    find.ancestor(of: find.text(e), matching: find.byType(TextField));
+
+Future<void> _pulsar(WidgetTester t, String texto) async {
+  await t.ensureVisible(find.text(texto));
+  await t.tap(find.text(texto));
+  await t.pumpAndSettle();
+}
+
+void main() {
+  test(
+    'el token solo vale en su equipo y con la clave de quien vende',
+    () async {
+      Future<bool> vale(
+        String token, {
+        String equipo = _equipo,
+        String? clave,
+      }) => tokenValido(token, equipo: equipo, clavePublica: clave ?? _publica);
+      expect(await vale(_token), isTrue);
+      expect(await vale(_token, equipo: 'f' * 16), isFalse);
+      expect(await vale(_token, clave: 'a' * 64), isFalse);
+      expect(await vale(_token, clave: '${'a' * 64},$_publica'), isTrue);
+      expect(await vale('0' * 128), isFalse);
+      expect(await vale('zz'), isFalse);
+    },
+  );
+
+  test('el token se encuentra dentro del mensaje pegado', () {
+    expect(extraerToken('Tu token:\n\n$_token\n'), _token);
+    expect(extraerToken(_token.toUpperCase()), _token);
+    expect(extraerToken('${_token}a'), isNull);
+    expect(extraerToken('123456'), isNull);
+  });
+
+  test('configuración incompleta o mal escrita: no se pide token', () {
+    const wompi = 'https://checkout.wompi.co/l/x';
+    expect(ConfigAcceso.desde('', '', ''), isNull);
+    expect(ConfigAcceso.desde(wompi, '573000000000', ''), isNull);
+    expect(
+      ConfigAcceso.desde('https://otro.co', '573000000000', _publica),
+      isNull,
+    );
+    expect(
+      ConfigAcceso.desde(wompi, '+57 300 000 0000', _publica)?.whatsapp,
+      '573000000000',
+    );
+  });
+
+  testWidgets('comprar, pedir el token por WhatsApp e ingresar', (t) async {
+    final b = _Banco();
+    await b.montar(t);
+    expect(_pantalla, findsOneWidget);
+    expect(find.text('Ajustes'), findsNothing);
+
+    await _pulsar(t, 'Comprar token');
+    expect(find.text('Escribe un celular de 10 dígitos.'), findsOneWidget);
+    expect(b.pagos, isEmpty);
+
+    await t.enterText(_campo('Tu número de WhatsApp'), '+573001234567');
+    await _pulsar(t, 'Comprar token');
+    expect(find.text('300 123 4567'), findsOneWidget);
+    expect(b.pagos, ['https://checkout.wompi.co/l/prueba']);
+
+    await _pulsar(t, 'Ya pagué: pedir mi token por WhatsApp');
+    final u = Uri.parse(b.mensajes.single);
+    expect('${u.host}${u.path}', 'wa.me/573000000000');
+    expect(
+      u.queryParameters['text'],
+      endsWith('Celular: 3001234567\nEquipo: $_equipo\nTransacción: 123-456'),
+    );
+
+    await t.enterText(_campo('Token de un solo uso'), '0' * 128);
+    await _pulsar(t, 'Ingresar');
+    expect(find.textContaining('no es para este equipo'), findsOneWidget);
+    await t.enterText(_campo('Token de un solo uso'), 'Tu token: $_token');
+    await _pulsar(t, 'Ingresar');
+    expect(_pantalla, findsNothing);
+    expect(find.text('Crea tu frase de acceso'), findsOneWidget);
+    expect(b.prefs.getString(Claves.accesoToken), _token);
+  });
+
+  testWidgets('sin token no se llega a la historia ni al menú', (t) async {
+    final b = _Banco();
+    await b.montar(t, ruta: '/');
+    expect(_pantalla, findsOneWidget);
+    expect(find.byType(HistoriaPage), findsNothing);
+    await t.tap(find.text('Pacientes'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('Ingresa con tu token'), findsOneWidget);
+    expect(_pantalla, findsOneWidget);
+  });
+
+  testWidgets(
+    'con el token guardado entra directo; copiado de otro equipo, no',
+    (t) async {
+      await _Banco().montar(t, guardado: {Claves.accesoToken: _token});
+      expect(_pantalla, findsNothing);
+      await t.pumpWidget(const SizedBox());
+      await _Banco().montar(
+        t,
+        guardado: {Claves.accesoToken: _token, Claves.accesoEquipo: 'f' * 16},
+      );
+      expect(_pantalla, findsOneWidget);
+    },
+  );
+
+  testWidgets('quien ya usaba la app nunca queda por fuera', (t) async {
+    // Consultorio creado: se desbloquea con su frase, como siempre.
+    final b = _Banco();
+    await b.consultorio.servicio.crear(fraseDePrueba);
+    await b.consultorio.servicio.bloquear();
+    await b.montar(t);
+    expect(find.text('El consultorio está bloqueado'), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+    // Solo la historia: basta con un borrador, y se recuerda.
+    final c = _Banco();
+    await c.montar(t, ruta: '/', guardado: {Claves.borrador: '{}'});
+    expect(find.byType(HistoriaPage), findsOneWidget);
+    expect(c.prefs.getBool(Claves.accesoPrevio), isTrue);
+    await t.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('sin configurar la venta, la app es la de siempre', (t) async {
+    await _Banco().montar(t, config: null);
+    expect(_pantalla, findsNothing);
+    expect(find.text('Crea tu frase de acceso'), findsOneWidget);
+  });
+
+  testWidgets('cabe en 320 px, también con el menú abierto', (t) async {
+    await _Banco().montar(t, tamano: const Size(320, 640));
+    expect(_pantalla, findsOneWidget);
+    await t.tap(find.byTooltip('Menú del consultorio'));
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+  });
+}

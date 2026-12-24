@@ -26,4 +26,11 @@ abstract final class Claves {
 
   /// Configuración del prestador para el RDA (módulo IHCE).
   static const ihcePrestador = 'hc.ihce.prestador.v1';
+
+  /// Token de acceso (docs/ACCESO.md): el token, el identificador al azar de
+  /// este equipo, el celular de la compra en curso y «ya usaba la app».
+  static const accesoToken = 'hc.acceso.token';
+  static const accesoEquipo = 'hc.acceso.equipo';
+  static const accesoCelular = 'hc.acceso.celular';
+  static const accesoPrevio = 'hc.acceso.previo';
 }

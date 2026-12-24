@@ -35,6 +35,7 @@ flutter:
   uses-material-design: true
 
   assets:
+    - assets/acceso/corazon.png
     - assets/cie10/cie10_sispro.txt
     - assets/ihce/catalogos_guia.json
     - assets/ihce/fhir.schema.json

@@ -3,6 +3,7 @@
 
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:clock/clock.dart';
 import 'package:flutter/gestures.dart';
@@ -17,6 +18,8 @@ import '../../../core/vierordt/abrir_vierordt.dart';
 import '../../../core/vierordt/logo_vierordt.dart';
 import '../../../core/widgets/logos_menu.dart';
 import '../../../core/widgets/marca.dart';
+import '../acceso/acceso_provider.dart';
+import '../acceso/pantalla_acceso.dart';
 import '../buscador/buscador.dart';
 import '../../historia/widgets/avisos.dart';
 import '../desbloqueo/pantalla_desbloqueo.dart';
@@ -98,8 +101,8 @@ const destinosConsultorio = [
   DestinoConsultorio(
     ruta: '/imagenes',
     etiqueta: 'Imágenes',
-    icono: Icons.monitor_heart_outlined,
-    iconoActivo: Icons.monitor_heart,
+    icono: Icons.image_outlined,
+    iconoActivo: Icons.image,
   ),
   DestinoConsultorio(
     ruta: '/procedimientos',
@@ -197,6 +200,12 @@ final _grupos = <int, String>{
       i: 'Herramientas',
 };
 
+/// Sin token no salen en el menú (no hay nada que ajustar todavía).
+const _ocultosSinToken = {'/descargas', '/ajustes'};
+
+bool _bloqueadoSinToken(DestinoConsultorio d) =>
+    d.externo && d.ruta != 'academia/';
+
 /// Rutas que se muestran tal cual aunque el consultorio esté bloqueado.
 // Descargas no tiene datos del consultorio: se ve también bloqueado.
 const _rutasLibres = {'/', '/receta', '/medico', '/descargas'};
@@ -251,6 +260,9 @@ class _ContenedorConsultorioState extends ConsumerState<ContenedorConsultorio> {
 
   Future<void> _buscar() async {
     if (_buscadorAbierto) return;
+    if (ref.read(faseAccesoProvider) != FaseAcceso.conAcceso) {
+      return _pedirIngreso();
+    }
     _buscadorAbierto = true;
     try {
       await abrirBuscador(context, ref);
@@ -259,12 +271,24 @@ class _ContenedorConsultorioState extends ConsumerState<ContenedorConsultorio> {
     }
   }
 
+  void _pedirIngreso() =>
+      mostrarMensaje(context, 'Ingresa con tu token para usar el consultorio.');
+
   @override
   Widget build(BuildContext context) {
     final e = ref.watch(consultorioProvider);
+    final acceso = ref.watch(faseAccesoProvider);
+    final sinToken = acceso != FaseAcceso.conAcceso;
     final libre = _rutasLibres.contains(ubicacion);
     final cerrado = !e.desbloqueado || e.codigoPendiente != null;
-    final contenido = !libre && cerrado ? const PantallaDesbloqueo() : child;
+    final contenido = switch (acceso) {
+      FaseAcceso.verificando => const Center(
+        child: CircularProgressIndicator(),
+      ),
+      FaseAcceso.sinAcceso => const PantallaAcceso(),
+      FaseAcceso.conAcceso when !libre && cerrado => const PantallaDesbloqueo(),
+      FaseAcceso.conAcceso => child,
+    };
     // Cada pantalla vive en un Navigator anidado cuya barrera modal usa
     // BlockSemantics, que oculta a los lectores de pantalla todo lo pintado
     // antes (el riel, la barra y el aviso de respaldo) hasta el primer
@@ -274,7 +298,7 @@ class _ContenedorConsultorioState extends ConsumerState<ContenedorConsultorio> {
       children: [
         const _FranjaPresentacion(),
         const _AvisoRespaldo(),
-        if (ubicacion == '/') const FranjaFicha(),
+        if (ubicacion == '/' && !sinToken) const FranjaFicha(),
         Expanded(
           child: Semantics(
             container: true,
@@ -288,7 +312,9 @@ class _ContenedorConsultorioState extends ConsumerState<ContenedorConsultorio> {
 
     void ir(int i) {
       final d = destinosConsultorio[i];
-      if (d.externo) {
+      if (sinToken && d.ruta != 'academia/') {
+        if (i != 0) _pedirIngreso();
+      } else if (d.externo) {
         if (d.ruta == 'videoscope/') {
           abrirEnlaceExterno(_urlVideoScope);
         } else if (d.ruta == 'byspstudios/') {
@@ -318,7 +344,12 @@ class _ContenedorConsultorioState extends ConsumerState<ContenedorConsultorio> {
         color: ColoresMarca.fondo,
         child: Row(
           children: [
-            MenuEscritorio(indice: _indice, alElegir: ir, alBuscar: _buscar),
+            MenuEscritorio(
+              indice: sinToken ? 0 : _indice,
+              alElegir: ir,
+              alBuscar: _buscar,
+              sinToken: sinToken,
+            ),
             const VerticalDivider(width: 1, thickness: 1),
             Expanded(
               child: MediaQuery(
@@ -333,7 +364,12 @@ class _ContenedorConsultorioState extends ConsumerState<ContenedorConsultorio> {
       );
     } else {
       pantalla = Scaffold(
-        drawer: _MenuLateral(indice: _indice, alElegir: ir, alBuscar: _buscar),
+        drawer: _MenuLateral(
+          indice: sinToken ? 0 : _indice,
+          alElegir: ir,
+          alBuscar: _buscar,
+          sinToken: sinToken,
+        ),
         body: SafeArea(
           bottom: false,
           child: Column(
@@ -492,7 +528,12 @@ class MenuEscritorio extends StatelessWidget {
     required this.indice,
     required this.alElegir,
     required this.alBuscar,
+    this.sinToken = false,
   });
+
+  /// Falta el token: solo se abre Academia; las demás herramientas salen
+  /// difuminadas y con candado.
+  final bool sinToken;
 
   final int indice;
   final ValueChanged<int> alElegir;
@@ -564,37 +605,45 @@ class MenuEscritorio extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (final (i, d) in destinosConsultorio.indexed) ...[
-                    if (_grupos[i] case final g?)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(10, 14, 10, 4),
-                        child: Text(
-                          g,
-                          style: const TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w500,
-                            color: ColoresMarca.textoSuave,
+                  for (final (i, d) in destinosConsultorio.indexed)
+                    if (!sinToken || !_ocultosSinToken.contains(d.ruta)) ...[
+                      if (_grupos[i] != null && i > 1)
+                        const Padding(
+                          padding: EdgeInsets.fromLTRB(10, 10, 10, 0),
+                          child: Divider(height: 1),
+                        ),
+                      if (_grupos[i] case final g?)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(10, 12, 10, 4),
+                          child: Text(
+                            g,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: ColoresMarca.tintaSuave,
+                            ),
                           ),
                         ),
+                      _ItemMenu(
+                        bloqueado: sinToken && _bloqueadoSinToken(d),
+                        destino: d,
+                        activo: i == indice && !d.externo,
+                        alPulsar: () => alElegir(i),
                       ),
-                    _ItemMenu(
-                      destino: d,
-                      activo: i == indice && !d.externo,
-                      alPulsar: () => alElegir(i),
-                    ),
-                  ],
+                    ],
                   const _MarcaAutor(),
                 ],
               ),
             ),
           ),
-          const Divider(height: 1),
+          if (!sinToken) const Divider(height: 1),
           // Contenedores propios: la barrera modal de cada pantalla los
           // ocultaría a los lectores de pantalla.
-          const Padding(
-            padding: EdgeInsets.fromLTRB(12, 8, 8, 10),
-            child: _PieMenu(),
-          ),
+          if (!sinToken)
+            const Padding(
+              padding: EdgeInsets.fromLTRB(12, 8, 8, 10),
+              child: _PieMenu(),
+            ),
         ],
       ),
     );
@@ -677,7 +726,10 @@ class _ItemMenu extends StatelessWidget {
     required this.destino,
     required this.activo,
     required this.alPulsar,
+    this.bloqueado = false,
   });
+
+  final bool bloqueado;
 
   final DestinoConsultorio destino;
   final bool activo;
@@ -692,13 +744,15 @@ class _ItemMenu extends StatelessWidget {
       container: true,
       selected: activo,
       button: true,
-      label: destino.etiqueta,
+      label: bloqueado
+          ? '${destino.etiqueta}, disponible con tu token'
+          : destino.etiqueta,
       // Sin esto, excludeSemantics quita también la acción del InkWell: el
       // lector de pantalla anunciaría un botón que no se puede pulsar.
       onTap: alPulsar,
       excludeSemantics: true,
       child: Material(
-        color: activo ? ColoresMarca.tinte : Colors.transparent,
+        color: activo ? const Color(0xFFFFE0CF) : Colors.transparent,
         borderRadius: RadiosMarca.control,
         child: InkWell(
           borderRadius: RadiosMarca.control,
@@ -707,32 +761,36 @@ class _ItemMenu extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             child: Row(
               children: [
-                if (destino.externo)
-                  _logoExterno(destino.ruta, size: 20)
-                else
-                  Icon(
-                    activo ? destino.iconoActivo : destino.icono,
-                    size: 20,
-                    color: activo
-                        ? ColoresMarca.marca
-                        : ColoresMarca.textoSuave,
-                  ),
-                const SizedBox(width: 12),
                 Expanded(
-                  child: Text(
-                    destino.etiqueta,
-                    style: TextStyle(
-                      fontSize: 14.5,
-                      fontWeight: activo ? FontWeight.w600 : FontWeight.w400,
-                      color: color,
+                  child: _difuminar(
+                    bloqueado,
+                    Row(
+                      children: [
+                        _iconoDestino(destino, activo: activo),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            destino.etiqueta,
+                            style: TextStyle(
+                              fontSize: 14.5,
+                              fontWeight: activo
+                                  ? FontWeight.w600
+                                  : FontWeight.w400,
+                              color: color,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
                 if (destino.externo)
-                  const Icon(
-                    Icons.open_in_new,
-                    size: 14,
-                    color: ColoresMarca.pista,
+                  Icon(
+                    bloqueado ? Icons.lock_outline : Icons.open_in_new,
+                    size: bloqueado ? 18 : 14,
+                    color: bloqueado
+                        ? ColoresMarca.tintaSuave
+                        : ColoresMarca.pista,
                   ),
               ],
             ),
@@ -817,7 +875,12 @@ class _MenuLateral extends StatelessWidget {
     required this.indice,
     required this.alElegir,
     required this.alBuscar,
+    this.sinToken = false,
   });
+
+  /// Falta el token: solo se abre Academia; las demás herramientas salen
+  /// difuminadas y con candado.
+  final bool sinToken;
 
   final int indice;
   final ValueChanged<int> alElegir;
@@ -849,34 +912,123 @@ class _MenuLateral extends StatelessWidget {
             label: const Text('Buscar'),
           ),
         ),
-        for (final (i, d) in destinosConsultorio.indexed) ...[
-          if (_grupos[i] case final g?)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(28, 14, 16, 6),
-              child: Text(g, style: EstilosMarca.rotulo),
+        for (final (i, d) in destinosConsultorio.indexed)
+          if (!sinToken || !_ocultosSinToken.contains(d.ruta)) ...[
+            if (_grupos[i] case final g?)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(28, 14, 16, 6),
+                child: Text(g, style: EstilosMarca.rotulo),
+              ),
+            NavigationDrawerDestination(
+              icon: _difuminar(
+                sinToken && _bloqueadoSinToken(d),
+                _iconoDestino(d, size: 24),
+              ),
+              selectedIcon: _iconoDestino(d, activo: true, size: 24),
+              label: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 180),
+                child: sinToken && _bloqueadoSinToken(d)
+                    ? Row(
+                        children: [
+                          Expanded(
+                            child: _difuminar(
+                              true,
+                              Text(d.etiqueta, maxLines: 2),
+                            ),
+                          ),
+                          const Icon(
+                            Icons.lock_outline,
+                            size: 18,
+                            semanticLabel: 'disponible con tu token',
+                          ),
+                        ],
+                      )
+                    : Text(d.etiqueta, maxLines: 2),
+              ),
             ),
-          NavigationDrawerDestination(
-            icon: d.externo ? _logoExterno(d.ruta) : Icon(d.icono),
-            selectedIcon: d.externo
-                ? _logoExterno(d.ruta)
-                : Icon(d.iconoActivo, color: ColoresMarca.primario),
-            label: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 180),
-              child: Text(d.etiqueta, maxLines: 2),
-            ),
-          ),
-        ],
+          ],
         const _MarcaAutor(),
       ],
     );
   }
 }
 
+Widget _difuminar(bool si, Widget hijo) => si
+    ? ImageFiltered(
+        imageFilter: ImageFilter.blur(sigmaX: 3, sigmaY: 3),
+        child: hijo,
+      )
+    : hijo;
+
+Widget _iconoDestino(
+  DestinoConsultorio d, {
+  bool activo = false,
+  double size = 20,
+}) {
+  if (d.externo) return _logoExterno(d.ruta, size: size);
+  final color = activo ? ColoresMarca.marca : ColoresMarca.textoSuave;
+  if (d.ruta == '/procedimientos') {
+    return CustomPaint(
+      size: Size.square(size),
+      painter: _PintorEstetoscopio(color),
+    );
+  }
+  return Icon(activo ? d.iconoActivo : d.icono, size: size, color: color);
+}
+
+/// Estetoscopio de línea: Material no trae uno.
+class _PintorEstetoscopio extends CustomPainter {
+  const _PintorEstetoscopio(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / 24, size.height / 24);
+    final trazo = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    canvas
+      ..drawPath(
+        Path()
+          ..moveTo(5.5, 3)
+          ..lineTo(3.5, 3)
+          ..lineTo(3.5, 8)
+          ..arcToPoint(
+            const Offset(13.5, 8),
+            radius: const Radius.circular(5),
+            clockwise: false,
+          )
+          ..lineTo(13.5, 3)
+          ..lineTo(11.5, 3)
+          ..moveTo(8.5, 13)
+          ..lineTo(8.5, 16)
+          ..arcToPoint(
+            const Offset(19.5, 16),
+            radius: const Radius.circular(5.5),
+            clockwise: false,
+          )
+          ..lineTo(19.5, 13.5),
+        trazo,
+      )
+      ..drawCircle(const Offset(19.5, 11), 2.3, trazo);
+  }
+
+  @override
+  bool shouldRepaint(_PintorEstetoscopio old) => old.color != color;
+}
+
 Widget _logoExterno(String ruta, {double size = 24}) => switch (ruta) {
   'aerospace/' => ClipOval(child: LogoMenu.aerospace.icono(size)),
   'videoscope/' => LogoMenu.videoScope.icono(size),
   'byspstudios/' => _LogoBySPStudios(size: size),
-  'academia/' => LogoMarca(lado: size),
+  'academia/' => Icon(
+    Icons.school_outlined,
+    size: size,
+    color: ColoresMarca.marca,
+  ),
   'videoscopefilms/' => ClipOval(child: LogoMenu.films.icono(size)),
   _ => LogoVierordt(size: size),
 };

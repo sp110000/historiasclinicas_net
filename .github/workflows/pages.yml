@@ -47,9 +47,15 @@ jobs:
       # GitHub Pages no permite cabeceras: la CSP va dentro de index.html.
       # El consultorio va encendido (docs/FASE5.md, decisión 2). Para
       # apagarlo, quita el --dart-define: el sitio vuelve a ser el de antes.
+      # Token de acceso (docs/ACCESO.md): sin estas variables del repositorio
+      # no se pide token. Ninguna es secreta.
       - name: Compilar
+        env:
+          WOMPI_ENLACE: ${{ vars.WOMPI_ENLACE }}
+          ACCESO_WHATSAPP: ${{ vars.ACCESO_WHATSAPP }}
+          ACCESO_CLAVE_PUBLICA: ${{ vars.ACCESO_CLAVE_PUBLICA }}
         run: |
-          ./tool/construir_web.sh --csp-en-html --dart-define=CONSULTORIO_ENABLED=true --base-href "${{ steps.pages.outputs.base_path }}/"
+          ./tool/construir_web.sh --csp-en-html --dart-define=CONSULTORIO_ENABLED=true --dart-define="WOMPI_ENLACE=$WOMPI_ENLACE" --dart-define="ACCESO_WHATSAPP=$ACCESO_WHATSAPP" --dart-define="ACCESO_CLAVE_PUBLICA=$ACCESO_CLAVE_PUBLICA" --base-href "${{ steps.pages.outputs.base_path }}/"
           rm -f build/web/_headers build/web/.htaccess
 
       - name: La publicación incluye el consultorio

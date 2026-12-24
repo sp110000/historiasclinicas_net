@@ -8,3 +8,6 @@ import 'package:web/web.dart' as web;
 void abrirEnlaceExterno(String url) {
   web.window.open(url, '_blank', 'noopener,noreferrer');
 }
+
+/// Ir a [url] en esta misma pestaña (el pago, que después vuelve aquí).
+void irA(String url) => web.window.location.assign(url);

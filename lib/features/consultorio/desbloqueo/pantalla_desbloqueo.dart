@@ -10,8 +10,7 @@ import '../../../core/consultorio/seguridad/fortaleza.dart';
 import '../../../core/consultorio/seguridad/llavero.dart';
 import '../../../core/utils/fechas.dart';
 import '../../../core/widgets/campos.dart';
-import '../../../core/widgets/ilustraciones.dart';
-import '../../../core/widgets/marca.dart';
+import '../acceso/marco_acceso.dart';
 import '../estado/consultorio_provider.dart';
 import '../estado/pacientes_provider.dart';
 import '../respaldo/flujos_respaldo.dart';
@@ -44,27 +43,14 @@ class PantallaDesbloqueo extends ConsumerWidget {
         ),
       FaseConsultorio.desbloqueado => const SizedBox.shrink(),
     };
-    // Un Scaffold propio: los avisos (SnackBar) también se ven aquí.
-    return Scaffold(
-      backgroundColor: ColoresMarca.fondo,
-      body: CuerpoConsultorio(
-        anchoMaximo: 560,
-        children: [
-          const Center(child: NombreMarca(sufijo: ' · Consultorio')),
-          if (e.fase != FaseConsultorio.cargando && codigo == null) ...[
-            const SizedBox(height: 16),
-            const Center(
-              child: IlustracionMarca(Ilustracion.candado, alto: 104),
-            ),
-          ],
-          const SizedBox(height: 20),
-          contenido,
-          if (e.fase != FaseConsultorio.cargando && codigo == null) ...[
-            const SizedBox(height: 20),
-            const _PieDesbloqueo(),
-          ],
-        ],
-      ),
+    final listo = e.fase != FaseConsultorio.cargando && codigo == null;
+    // Trae su Scaffold: los avisos (SnackBar) también se ven aquí.
+    return MarcoAcceso(
+      conTitulo: listo,
+      children: [
+        contenido,
+        if (listo) ...[const SizedBox(height: 20), const _PieDesbloqueo()],
+      ],
     );
   }
 }

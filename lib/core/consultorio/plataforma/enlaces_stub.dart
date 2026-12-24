@@ -3,3 +3,6 @@
 //
 /// Sin navegador no hay a dónde abrir el enlace.
 void abrirEnlaceExterno(String url) {}
+
+/// Ir a [url] en esta misma pestaña.
+void irA(String url) {}
