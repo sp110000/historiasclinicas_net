@@ -1,6 +1,8 @@
 // Token de acceso de punta a punta, con la CSP de producción: comprar (la
 // academia, simulada), volver sin internet, traer el token, entrar SIN
-// conexión y emitir uno a mano en emitir.html. Necesita una compilación con la llave de prueba:
+// conexión y emitir uno a mano en emitir.html. También el botón Telemedicina
+// (con y sin token, con y sin conexión). Necesita una compilación con la llave
+// de prueba y sin TELEMEDICINA_URL:
 //
 //   ./tool/construir_web.sh --csp-en-html --salida build/web-acceso \
 //     --dart-define=CONSULTORIO_ENABLED=true \
@@ -52,6 +54,19 @@ const semantica = async (p) => {
 };
 const boton = (p, n) => p.getByRole('button', { name: n }).first();
 const foto = (p, n) => p.waitForTimeout(700).then(() => p.screenshot({ path: `${salida}/${n}.png` }));
+// Telemedicina se abre en otra pestaña, sin pedir el token.
+const telemedicina = async (p, nombre) => {
+  const [t] = await Promise.all([p.context().waitForEvent('page'), boton(p, /^Telemedicina/).click()]);
+  await t.getByRole('heading', { level: 1, name: 'Consulta con un médico desde donde estés' }).waitFor();
+  assert.equal(t.url(), `${servidor.base}telemedicina.html`);
+  await t.getByText('Servicio en preparación').waitFor();
+  assert.equal(await t.locator('form, input, button, script').count(), 0);
+  // Las letras cargan del propio sitio y nada se sale del ancho.
+  assert.ok(await t.evaluate(async () => (await document.fonts.ready, document.fonts.check('600 20px Instrument'))));
+  assert.ok(await t.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  if (nombre) await t.screenshot({ path: `${salida}/${nombre}.png`, fullPage: true });
+  await t.close();
+};
 
 try {
   await pagina.goto(servidor.base);
@@ -60,6 +75,15 @@ try {
   await foto(pagina, 'escritorio');
   // La app queda guardada para usarla sin conexión.
   await pagina.waitForFunction(async () => !!(await navigator.serviceWorker.ready).active && !!navigator.serviceWorker.controller, null, { timeout: 60000 });
+
+  await telemedicina(pagina, 'telemedicina_1440');
+  await contexto.setOffline(true);
+  await telemedicina(pagina);
+  await contexto.setOffline(false);
+  await boton(pagina, /^VideoScope, disponible con tu token/).click();
+  await pagina.getByText(/Ingresa con tu token/).first().waitFor({ state: 'attached' });
+  assert.equal(contexto.pages().length, 1);
+  console.log('✓ Sin token: Telemedicina abre, también sin conexión; VideoScope pide el token');
 
   await pagina.getByLabel(/Tu número de WhatsApp/).first().click();
   await pagina.keyboard.type('3001234567');
@@ -90,6 +114,7 @@ try {
   await semantica(pagina);
   await pagina.getByText('Crea tu frase de acceso').first().waitFor({ state: 'attached' });
   await foto(pagina, 'activado');
+  await telemedicina(pagina);
   console.log('✓ Comprar, volver más tarde y activarse sola');
 
   await contexto.setOffline(true);
@@ -142,11 +167,27 @@ try {
   assert.deepEqual(errores, []);
   console.log('✓ Sin errores de consola ni otras peticiones externas');
 
-  const movil = await (await navegador.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })).newPage();
-  await movil.goto(servidor.base);
-  await semantica(movil);
-  await boton(movil, /Comprar token/).waitFor();
-  await foto(movil, 'movil');
+  // En el celular, con y sin token: el mismo botón, en el menú lateral.
+  const conToken = await contexto.storageState();
+  for (const [nombre, storageState] of [['sin_token', undefined], ['con_token', conToken]]) {
+    const movil = await (await navegador.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'es-CO', storageState })).newPage();
+    movil.on('pageerror', (e) => errores.push(e.message));
+    await movil.goto(servidor.base);
+    await semantica(movil);
+    if (storageState) await movil.getByText('Crea tu frase de acceso').first().waitFor({ state: 'attached' });
+    else await boton(movil, /Comprar token/).waitFor();
+    await foto(movil, storageState ? 'movil_con_token' : 'movil');
+    await boton(movil, /Menú del consultorio/).click();
+    await foto(movil, `movil_menu_${nombre}`);
+    await movil.mouse.move(150, 700);
+    await movil.mouse.wheel(0, 2000);
+    await foto(movil, `movil_menu_abajo_${nombre}`);
+    await movil.mouse.wheel(0, -2000);
+    await movil.waitForTimeout(500);
+    await telemedicina(movil, storageState ? null : 'telemedicina_390');
+  }
+  assert.deepEqual(errores, []);
+  console.log('✓ Celular: Telemedicina abre con y sin token');
 } catch (e) {
   await pagina.screenshot({ path: `${salida}/fallo.png` });
   console.error(errores);
