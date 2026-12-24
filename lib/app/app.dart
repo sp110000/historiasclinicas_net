@@ -42,7 +42,9 @@ class _HistoriasClinicasAppState extends ConsumerState<HistoriasClinicasApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      title: 'historiasclinicas.net',
+      // El mismo <title> de web/index.html: Google lo lee con la app abierta.
+      title:
+          'Historias clínicas digitales sin internet | historiasclinicas.net',
       debugShowCheckedModeBanner: false,
       theme: temaClaro(),
       routerConfig: _router,

@@ -7,7 +7,7 @@
     "display": "standalone",
     "background_color": "#FAF6F3",
     "theme_color": "#FF6A13",
-    "description": "Historia clínica y receta en el navegador, sin servidor y sin conexión.",
+    "description": "Programa colombiano para médicos y clínicas: historias clínicas, evoluciones, fórmulas y agenda en tu navegador. Funciona sin internet y guarda todo en tu equipo.",
     "orientation": "any",
     "prefer_related_applications": false,
     "icons": [

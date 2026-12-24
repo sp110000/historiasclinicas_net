@@ -14,7 +14,8 @@ import 'package:crypto/crypto.dart';
 const plantillaPorDefecto = 'tool/pwa/sw.plantilla.js';
 
 /// Lo que no se guarda: el propio service worker, el de Flutter (obsoleto,
-/// no se registra), la configuración del hosting (no se publica), los
+/// no se registra), la configuración del hosting (no se publica), lo que
+/// solo leen los buscadores y las redes sociales, los
 /// símbolos de depuración y los archivos ocultos.
 bool excluido(String ruta) =>
     const {
@@ -23,6 +24,9 @@ bool excluido(String ruta) =>
       '_headers',
       '_redirects',
       'vercel.json',
+      'robots.txt',
+      'sitemap.xml',
+      'compartir.png',
     }.contains(ruta) ||
     ruta.endsWith('.symbols') ||
     ruta.split('/').any((parte) => parte.startsWith('.'));

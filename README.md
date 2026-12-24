@@ -6,7 +6,7 @@ Historia clínica y receta en el navegador. Sin servidor, sin base de datos y si
 
 **Fase 5, el consultorio (terminada y aprobada el 25/11/2026; publicada en `historiasclinicas.net`):** el sistema del consultorio en el navegador, sin servidor y sin conexión, detrás de la bandera `CONSULTORIO_ENABLED` (apagada por defecto; con ella apagada, el sitio se comporta como antes; `pages.yml` la enciende). Almacén local cifrado con frase y código de recuperación, y respaldo cifrado (5.0); pacientes con ficha longitudinal e importación de PDF (5.1); seguimiento y fotos cifradas (5.2); programa de peso con GLP-1, valoración, consentimiento y sesión de hidrolipoclasia (5.3); certificados, incapacidad, órdenes y remisión (5.4); agenda (5.5); caja, recibos y paquetes (5.6); inventario con lotes (5.7); y notas «VERIFICAR» con su registro y modo presentación (5.8); desde el 01/12/2026, respaldo automático a una carpeta en Chrome y Edge, y «Compartir» en el celular. Plan, avance y cierre en [docs/FASE5.md](docs/FASE5.md); para usarlo (la frase, el respaldo y los equipos): [docs/fase5/PUBLICAR_CONSULTORIO.md](docs/fase5/PUBLICAR_CONSULTORIO.md).
 
-**Token de acceso:** se compra en la academia con Wompi y se verifica en el equipo, sin conexión. Apagado hasta configurarlo: [docs/ACCESO.md](docs/ACCESO.md).
+**Token de acceso:** se compra en la academia con Wompi y se verifica en el equipo, sin conexión. Se pide a todos: [docs/ACCESO.md](docs/ACCESO.md).
 
 **Visión:** varios equipos de una clínica al día por el wifi local, sin internet (sin construir): [docs/VISION_RED_LOCAL.md](docs/VISION_RED_LOCAL.md).
 
