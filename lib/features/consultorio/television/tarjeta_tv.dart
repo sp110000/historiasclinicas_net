@@ -303,21 +303,24 @@ class _TarjetaTvState extends State<TarjetaTv> {
   Widget _cuadricula(List<CanalTv> lista) => Column(
     children: [
       for (var i = 0; i < lista.length; i += 3)
-        Row(
-          children: [
-            for (var j = i; j < i + 3; j++)
-              Expanded(
-                child: j < lista.length
-                    ? _celda(lista[j])
-                    : const SizedBox.shrink(),
-              ),
-          ],
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var j = i; j < i + 3; j++)
+                Expanded(
+                  child: j < lista.length
+                      ? _celda(lista[j])
+                      : const SizedBox.shrink(),
+                ),
+            ],
+          ),
         ),
     ],
   );
 
   Widget _celda(CanalTv c) => Padding(
-    padding: const EdgeInsets.all(3),
+    padding: const EdgeInsets.all(4),
     child: Stack(
       children: [
         Semantics(
@@ -328,30 +331,55 @@ class _TarjetaTvState extends State<TarjetaTv> {
           child: Tooltip(
             message: c.nombre,
             child: Material(
-              color: c.color,
-              borderRadius: BorderRadius.circular(10),
+              color: Colors.white,
               clipBehavior: Clip.antiAlias,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: const BorderSide(color: ColoresMarca.borde),
+              ),
               child: InkWell(
                 onTap: () => _abrir(c),
-                child: SizedBox(
-                  height: 44,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(6, 4, 6, 4),
-                    child: Center(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          c.corto,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w600,
-                            height: 1.05,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 10, 8, 9),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        height: 34,
+                        constraints: const BoxConstraints(minWidth: 52),
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        decoration: BoxDecoration(
+                          color: c.color,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        alignment: Alignment.center,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            c.corto,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ),
-                    ),
+                      const SizedBox(height: 7),
+                      Text(
+                        c.nombre,
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          height: 1.15,
+                          fontWeight: FontWeight.w600,
+                          color: ColoresMarca.tinta,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -359,10 +387,20 @@ class _TarjetaTvState extends State<TarjetaTv> {
           ),
         ),
         if (_favoritos.contains(c.id))
-          const Positioned(
-            top: 3,
-            right: 3,
-            child: Icon(Icons.star_rounded, size: 13, color: Colors.white),
+          Positioned(
+            top: 7,
+            right: 7,
+            child: Container(
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.star_rounded,
+                size: 15,
+                color: ColoresMarca.marca,
+              ),
+            ),
           ),
       ],
     ),
