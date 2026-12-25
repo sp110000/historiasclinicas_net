@@ -41,7 +41,7 @@ class _TarjetaTvState extends State<TarjetaTv> {
   Widget _cuadricula() => Padding(
     padding: const EdgeInsets.fromLTRB(8, 8, 8, 2),
     child: ConstrainedBox(
-      constraints: const BoxConstraints(maxHeight: 360),
+      constraints: const BoxConstraints(maxHeight: 280),
       child: SingleChildScrollView(
         child: Column(
           children: [
@@ -63,7 +63,7 @@ class _TarjetaTvState extends State<TarjetaTv> {
   );
 
   Widget _icono(CanalTv c) => Padding(
-    padding: const EdgeInsets.all(2),
+    padding: const EdgeInsets.all(1),
     child: Semantics(
       button: true,
       label: 'Ver ${c.nombre}',
@@ -78,9 +78,9 @@ class _TarjetaTvState extends State<TarjetaTv> {
           child: InkWell(
             onTap: () => _abrir(c),
             child: SizedBox(
-              height: 44,
+              height: 32,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 4),
                 child: Center(
                   child: FittedBox(
                     fit: BoxFit.scaleDown,

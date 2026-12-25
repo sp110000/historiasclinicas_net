@@ -53,7 +53,7 @@ void main() {
         primeraFila.where((r) => r.top == primeraFila.first.top).length,
         3,
       );
-      expect(primeraFila.first.height, greaterThanOrEqualTo(44));
+      expect(primeraFila.first.height, greaterThanOrEqualTo(32));
       await t.ensureVisible(find.byTooltip(canalesTv[4].nombre));
       await t.pumpAndSettle();
       await t.tap(find.byTooltip(canalesTv[4].nombre));
