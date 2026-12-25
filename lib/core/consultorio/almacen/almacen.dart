@@ -47,6 +47,9 @@ abstract interface class AlmacenConsultorio {
     String prefijo = '',
   });
 
+  /// Solo las claves, sin leer los valores.
+  Future<List<String>> leerClaves(Deposito deposito);
+
   /// Aplica [cambios] en **una** transacción: o se aplican todos o ninguno.
   /// Con [vaciarAntes], primero borra los tres depósitos (restaurar).
   Future<void> aplicar(List<Cambio> cambios, {bool vaciarAntes = false});
@@ -81,6 +84,10 @@ class AlmacenMemoria implements AlmacenConsultorio {
       for (final k in claves) k: Uint8List.fromList(datos[deposito]![k]!),
     };
   }
+
+  @override
+  Future<List<String>> leerClaves(Deposito deposito) async =>
+      datos[deposito]!.keys.toList()..sort();
 
   @override
   Future<void> aplicar(List<Cambio> cambios, {bool vaciarAntes = false}) async {

@@ -32,6 +32,11 @@ abstract final class ClavesMeta {
   /// `secundario` si este equipo es el secundario (su serie de documentos
   /// lleva «S»). Es de este equipo: no viaja en el respaldo.
   static const rolEquipo = 'rolEquipo';
+
+  /// Id al azar de este equipo y su serie de numeración. No viajan en el
+  /// respaldo: donde se restaura es otro equipo.
+  static const equipo = 'equipo';
+  static const serie = 'serie';
 }
 
 /// El llavero y la llave de datos en memoria.
@@ -148,6 +153,21 @@ class Boveda {
       llave.fillRange(0, llave.length, 0);
     }
   }
+
+  /// Pone un llavero de esta misma llave (cambió la frase en otro equipo).
+  Future<void> reemplazarLlavero(Llavero nuevo) => almacen.aplicar([
+    Cambio(Deposito.meta, ClavesMeta.llavero, nuevo.aBytes()),
+  ]);
+
+  /// Abre con [secreto] el llavero de otro equipo. Devuelve la llave de
+  /// datos sin usarla todavía.
+  Future<Uint8List> abrirLlavero(
+    Llavero llavero,
+    String secreto, {
+    bool esCodigo = false,
+  }) => esCodigo
+      ? _fabrica.abrirConCodigo(llavero, secreto)
+      : _fabrica.abrirConFrase(llavero, secreto);
 
   /// Descarta la llave. Lo cifrado sigue en el almacén.
   void bloquear() => _cifrado = null;

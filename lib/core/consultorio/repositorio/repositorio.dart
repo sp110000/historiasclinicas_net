@@ -7,6 +7,7 @@ import 'dart:typed_data';
 
 import '../almacen/almacen.dart';
 import '../seguridad/boveda.dart';
+import '../sincronizacion/version.dart';
 
 /// Escribir ([datos]) o borrar (`datos == null`) un registro.
 class Escritura {
@@ -26,6 +27,30 @@ class RepositorioConsultorio {
   final Boveda boveda;
 
   AlmacenConsultorio get _almacen => boveda.almacen;
+
+  /// Id de este equipo. Con él, cada escritura deja su versión (y cada
+  /// borrado, una marca sin datos) para poder unir los cambios de varios
+  /// equipos. `null`: sin versiones.
+  String? equipo;
+
+  /// Reloj de las versiones, en milisegundos.
+  int Function() instante = () => DateTime.now().millisecondsSinceEpoch;
+
+  /// Marcas de lo borrado: `borrados/<colección>/<id>`.
+  static const coleccionBorrados = 'borrados';
+
+  /// Versión de cada binario: `versiones/<tipo>/<id>`.
+  static const coleccionVersiones = 'versiones';
+
+  /// Cambia con cada escritura propia: hay algo que sincronizar.
+  int get escriturasPropias => _escrituras;
+  int _escrituras = 0;
+
+  /// Versiones conocidas por clave lógica (`r:` registros, `b:` binarios);
+  /// `null` hasta que se piden. Se olvida al bloquear.
+  Map<String, VersionRegistro>? _versiones;
+
+  void olvidarVersiones() => _versiones = null;
 
   Future<void> _cola = Future.value();
 
@@ -55,7 +80,10 @@ class RepositorioConsultorio {
   Future<Map<String, Object?>> _descifrarRegistro(
     String clave,
     Uint8List sobre,
-  ) async {
+  ) async => sinVersion(await abrirSobre(clave, sobre));
+
+  /// El registro con su versión.
+  Future<Map<String, Object?>> abrirSobre(String clave, Uint8List sobre) async {
     final claro = await boveda.cifrado.descifrar(sobre, aadRegistro(clave));
     return (jsonDecode(utf8.decode(claro)) as Map).cast<String, Object?>();
   }
@@ -112,44 +140,175 @@ class RepositorioConsultorio {
     Map<String, Object?> datos,
   ) => guardarVarios([Escritura(coleccion, id, datos)]);
 
+  /// Corre [f] sin que ninguna escritura se cruce.
+  Future<T> enExclusiva<T>(Future<T> Function() f) => _enCola(f);
+
+  Future<Uint8List> cifrarConVersion(
+    String clave,
+    Map<String, Object?> datos,
+    VersionRegistro v,
+  ) => _cifrarRegistro(clave, {...datos, ...v.aMapa()});
+
+  Future<VersionRegistro?> _versionEn(String clave) async {
+    final sobre = await _almacen.leer(Deposito.registros, clave);
+    return sobre == null
+        ? null
+        : VersionRegistro.de(await abrirSobre(clave, sobre));
+  }
+
+  static String _marca(String clave) => '$coleccionBorrados/$clave';
+  static String _versionBinario(String clave) => '$coleccionVersiones/$clave';
+
   Future<void> guardarVarios(List<Escritura> escrituras) => _enCola(() async {
     final cambios = <Cambio>[];
+    final nuevas = <String, VersionRegistro>{};
+    final quien = equipo;
     for (final e in escrituras) {
       final clave = claveRegistro(e.coleccion, e.id);
       final datos = e.datos;
-      cambios.add(
-        datos == null
-            ? Cambio.borrar(Deposito.registros, clave)
-            : Cambio(
-                Deposito.registros,
-                clave,
-                await _cifrarRegistro(clave, datos),
-              ),
+      if (quien == null) {
+        cambios.add(
+          datos == null
+              ? Cambio.borrar(Deposito.registros, clave)
+              : Cambio(
+                  Deposito.registros,
+                  clave,
+                  await _cifrarRegistro(clave, datos),
+                ),
+        );
+        continue;
+      }
+      final k = 'r:$clave';
+      final actual = nuevas[k] ?? await _versionEn(clave);
+      final borrado = actual == null ? await _versionEn(_marca(clave)) : null;
+      if (datos == null && actual == null) continue;
+      final v = (actual ?? borrado ?? VersionRegistro.cero).siguiente(
+        quien,
+        instante(),
       );
+      nuevas[k] = v;
+      if (datos == null) {
+        cambios
+          ..add(Cambio.borrar(Deposito.registros, clave))
+          ..add(
+            Cambio(
+              Deposito.registros,
+              _marca(clave),
+              await cifrarConVersion(_marca(clave), const {}, v),
+            ),
+          );
+      } else {
+        cambios.add(
+          Cambio(
+            Deposito.registros,
+            clave,
+            await cifrarConVersion(clave, datos, v),
+          ),
+        );
+        if (borrado != null) {
+          cambios.add(Cambio.borrar(Deposito.registros, _marca(clave)));
+        }
+      }
     }
     await _almacen.aplicar(cambios);
+    _anotar(nuevas);
   });
+
+  void _anotar(Map<String, VersionRegistro> nuevas) {
+    _versiones?.addAll(nuevas);
+    if (nuevas.isNotEmpty) _escrituras++;
+  }
 
   Future<void> guardarBinario(String tipo, String id, Uint8List bytes) =>
       _enCola(() async {
         final clave = claveRegistro(tipo, id);
+        final version = await _nuevaVersionBinario(clave, borrado: false);
         await _almacen.aplicar([
           Cambio(
             Deposito.binarios,
             clave,
             await boveda.cifrado.cifrar(bytes, aadBinario(clave)),
           ),
+          ?version?.cambio,
         ]);
+        if (version != null) _anotar({'b:$clave': version.version});
       });
+
+  Future<({Cambio cambio, VersionRegistro version})?> _nuevaVersionBinario(
+    String clave, {
+    required bool borrado,
+  }) async {
+    final quien = equipo;
+    if (quien == null) return null;
+    final cv = _versionBinario(clave);
+    final v = (await _versionEn(cv) ?? VersionRegistro.cero).siguiente(
+      quien,
+      instante(),
+    );
+    return (
+      cambio: Cambio(
+        Deposito.registros,
+        cv,
+        await cifrarConVersion(cv, {if (borrado) 'borrado': true}, v),
+      ),
+      version: v,
+    );
+  }
 
   /// Borra binarios (`(tipo, id)`) en una sola transacción.
   Future<void> borrarBinarios(List<(String, String)> binarios) =>
       _enCola(() async {
-        await _almacen.aplicar([
-          for (final (tipo, id) in binarios)
-            Cambio.borrar(Deposito.binarios, claveRegistro(tipo, id)),
-        ]);
+        final cambios = <Cambio>[];
+        final nuevas = <String, VersionRegistro>{};
+        for (final (tipo, id) in binarios) {
+          final clave = claveRegistro(tipo, id);
+          if (await _almacen.leer(Deposito.binarios, clave) == null) continue;
+          cambios.add(Cambio.borrar(Deposito.binarios, clave));
+          final v = await _nuevaVersionBinario(clave, borrado: true);
+          if (v == null) continue;
+          cambios.add(v.cambio);
+          nuevas['b:$clave'] = v.version;
+        }
+        await _almacen.aplicar(cambios);
+        _anotar(nuevas);
       });
+
+  /// La versión de todo lo guardado, por clave lógica. Lo que se guardó
+  /// antes de que existieran las versiones sale en [VersionRegistro.cero].
+  /// Hay que llamarlo dentro de [enExclusiva].
+  Future<Map<String, VersionRegistro>> versiones() async {
+    final ya = _versiones;
+    if (ya != null) return ya;
+    final r = <String, VersionRegistro>{
+      for (final c in await _almacen.leerClaves(Deposito.binarios))
+        'b:$c': VersionRegistro.cero,
+    };
+    final todos = await _almacen.leerTodo(Deposito.registros);
+    for (final e in todos.entries) {
+      final VersionRegistro v;
+      try {
+        v = VersionRegistro.de(await abrirSobre(e.key, e.value));
+      } on Object {
+        continue; // Dañado: no se comparte.
+      }
+      r[claveLogica(e.key)] = v;
+    }
+    return _versiones = r;
+  }
+
+  /// `borrados/x/1` y `x/1` son lo mismo (`r:x/1`); `versiones/foto/1` es la
+  /// versión del binario `b:foto/1`.
+  static String claveLogica(String claveDeRegistro) {
+    const b = '$coleccionBorrados/';
+    const v = '$coleccionVersiones/';
+    if (claveDeRegistro.startsWith(b)) {
+      return 'r:${claveDeRegistro.substring(b.length)}';
+    }
+    if (claveDeRegistro.startsWith(v)) {
+      return 'b:${claveDeRegistro.substring(v.length)}';
+    }
+    return 'r:$claveDeRegistro';
+  }
 
   Future<Uint8List?> leerBinario(String tipo, String id) async {
     final clave = claveRegistro(tipo, id);

@@ -139,6 +139,19 @@ class AlmacenIndexedDb implements AlmacenConsultorio {
   }
 
   @override
+  Future<List<String>> leerClaves(Deposito deposito) async {
+    late final web.IDBRequest claves;
+    await _transaccion([deposito], 'readonly', (tx) {
+      claves = tx.objectStore(_nombre(deposito)).getAllKeys();
+    });
+    final k = (claves.result as JSArray<JSAny?>?)?.toDart ?? const [];
+    return [
+      for (final c in k)
+        if (c.isA<JSString>()) (c! as JSString).toDart,
+    ];
+  }
+
+  @override
   Future<void> aplicar(List<Cambio> cambios, {bool vaciarAntes = false}) =>
       _transaccion(Deposito.values, 'readwrite', (tx) {
         if (vaciarAntes) {

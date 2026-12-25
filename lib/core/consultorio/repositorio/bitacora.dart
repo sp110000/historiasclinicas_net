@@ -56,7 +56,10 @@ enum AccionBitacora {
   guardarCertificacion('Registró una certificación'),
   retirarCertificacion('Retiró una certificación'),
   exportarPaquete('Exportó el paquete del equipo secundario'),
-  combinarPaquete('Combinó un paquete del equipo secundario');
+  combinarPaquete('Combinó un paquete del equipo secundario'),
+  agregarEquipo('Agregó este equipo'),
+  retirarEquipo('Quitó un equipo'),
+  sincronizar('Unió cambios de otros equipos');
 
   const AccionBitacora(this.etiqueta);
 

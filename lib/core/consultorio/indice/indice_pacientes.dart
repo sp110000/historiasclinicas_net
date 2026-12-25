@@ -921,6 +921,29 @@ class IndicePacientes {
     );
   }
 
+  /// La misma persona creada en dos equipos (mismo documento): queda la
+  /// ficha más antigua y la otra se une a ella. Cada equipo elige la misma.
+  Future<int> unirRepetidas() async {
+    final grupos = <String, List<FichaPaciente>>{};
+    for (final f in _fichas.values) {
+      if (f.activa && !f.clave.startsWith('SIN:')) {
+        (grupos[f.clave] ??= []).add(f);
+      }
+    }
+    var n = 0;
+    for (final g in grupos.values.where((g) => g.length > 1)) {
+      g.sort((a, b) {
+        final c = a.creado.compareTo(b.creado);
+        return c != 0 ? c : a.id.compareTo(b.id);
+      });
+      for (final f in g.skip(1)) {
+        await unirFichas(f.id, g.first.id);
+        n++;
+      }
+    }
+    return n;
+  }
+
   // ─────────────────────────── Búsqueda ───────────────────────────
 
   /// Fichas activas que cumplen todos los filtros, de la atención más
