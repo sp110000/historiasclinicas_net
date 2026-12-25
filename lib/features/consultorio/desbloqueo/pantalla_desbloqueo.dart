@@ -14,6 +14,7 @@ import '../acceso/marco_acceso.dart';
 import '../estado/consultorio_provider.dart';
 import '../estado/pacientes_provider.dart';
 import '../respaldo/flujos_respaldo.dart';
+import '../television/tarjeta_tv.dart';
 import '../widgets/comunes.dart';
 import 'panel_codigo.dart';
 
@@ -47,6 +48,7 @@ class PantallaDesbloqueo extends ConsumerWidget {
     // Trae su Scaffold: los avisos (SnackBar) también se ven aquí.
     return MarcoAcceso(
       conTitulo: listo,
+      lateral: listo ? const TarjetaTv() : null,
       children: [
         contenido,
         if (listo) ...[const SizedBox(height: 20), const _PieDesbloqueo()],

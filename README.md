@@ -97,6 +97,7 @@ firebase.json, vercel.json, .vercelignore   configuración de esos proveedores
 
 ## Licencias de terceros
 - **Inter** (fuentes de la interfaz y de los PDF): SIL Open Font License 1.1.
+- **hls.js** 1.7.5 (`web/tv/hls.js`), para la televisión: Apache License 2.0 (ver `web/tv/LICENSE-hls`).
 - **pdf.js** 3.2.146 de Mozilla (`web/pdfjs/`): Apache License 2.0 (ver `web/pdfjs/LICENSE`).
 - **jsQR** 1.4.0 (Apache License 2.0) y **qrcode-generator** 2.0.4 (MIT), en `web/red/`, para la prueba de red local.
 - **CIE-10** (`assets/cie10/`): tabla de referencia de SISPRO, del Ministerio de Salud y Protección Social de Colombia, actualizada el 15/09/2026. La CIE-10 es una clasificación de la OMS: **VERIFICAR** las condiciones de redistribución si el sitio se vuelve comercial.

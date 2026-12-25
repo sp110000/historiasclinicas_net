@@ -1,18 +1,31 @@
 // Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
 // Software propietario: ver el fichero LICENSE en la raíz del repositorio.
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../app/tema.dart';
 import '../../../core/widgets/marca.dart';
+import '../television/tarjeta_tv.dart';
 
 /// Marco de la entrada (token, frase y desbloqueo): la marca arriba, el
 /// escudo, el título y el corazón grabado de fondo a la derecha.
 class MarcoAcceso extends StatelessWidget {
-  const MarcoAcceso({super.key, required this.children, this.conTitulo = true});
+  const MarcoAcceso({
+    super.key,
+    required this.children,
+    this.conTitulo = true,
+    this.lateral,
+  });
 
   final List<Widget> children;
   final bool conTitulo;
+
+  /// Arriba a la derecha si hay ancho; si no, debajo de todo.
+  final TarjetaTv? lateral;
+
+  static const _anchoLateral = 281.0;
 
   @override
   Widget build(BuildContext context) {
@@ -22,12 +35,16 @@ class MarcoAcceso extends StatelessWidget {
         builder: (context, c) {
           final movil = c.maxWidth < 700;
           final bajo = c.maxHeight < 760;
+          final alLado = lateral != null && c.maxWidth >= 1000;
           return Stack(
             children: [
               if (c.maxWidth >= 1000)
                 Positioned(
                   right: 6,
-                  top: c.maxHeight * 0.42,
+                  // Debajo de la televisión, sin taparse.
+                  top: alLado
+                      ? math.max(c.maxHeight * 0.42, 316)
+                      : c.maxHeight * 0.42,
                   child: Image.asset(
                     'assets/acceso/corazon.png',
                     width: 168,
@@ -59,7 +76,12 @@ class MarcoAcceso extends StatelessWidget {
                       padding: EdgeInsets.fromLTRB(
                         movil ? 12 : 24,
                         bajo ? 16 : 30,
-                        movil ? 12 : 24,
+                        // Hasta ese ancho, centrado quedaría bajo la tarjeta.
+                        alLado && c.maxWidth < 1270
+                            ? _anchoLateral + 48
+                            : movil
+                            ? 12
+                            : 24,
                         24,
                       ),
                       child: Center(
@@ -93,6 +115,10 @@ class MarcoAcceso extends StatelessWidget {
                                 SizedBox(height: movil || bajo ? 20 : 30),
                               ],
                               ...children,
+                              if (lateral != null && !alLado) ...[
+                                const SizedBox(height: 24),
+                                lateral!,
+                              ],
                             ],
                           ),
                         ),
@@ -101,6 +127,13 @@ class MarcoAcceso extends StatelessWidget {
                   ),
                 ],
               ),
+              if (alLado)
+                Positioned(
+                  right: 24,
+                  top: 84,
+                  width: _anchoLateral,
+                  child: lateral!,
+                ),
             ],
           );
         },

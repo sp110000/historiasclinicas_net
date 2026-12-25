@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <!-- La app abre esta página en un marco aislado (sandbox sin
+       allow-same-origin): puede ir a internet por el video, pero no tocar el
+       consultorio. La CSP de la app no cambia. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.historiasclinicas.net; style-src 'self' https://www.historiasclinicas.net; connect-src https:; media-src https: blob:; worker-src blob:; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Televisión en vivo · historiasclinicas.net</title>
+  <link rel="stylesheet" href="tv.css">
+  <script src="hls.js" defer></script>
+  <script src="canal.js" defer></script>
+  <script src="tv.js" defer></script>
+</head>
+<body>
+  <main class="tv" data-estado="cargando">
+    <video id="video" controls playsinline aria-label="Televisión en vivo"></video>
+    <p class="vivo"><span aria-hidden="true"></span><b id="vivo">EN VIVO</b> <span id="nombre"></span></p>
+    <button id="sonido" type="button" hidden>Activar el sonido</button>
+    <div class="aviso" role="status">
+      <p id="mensaje">Conectando…</p>
+      <button id="reintentar" type="button" hidden>Reintentar</button>
+    </div>
+  </main>
+</body>
+</html>

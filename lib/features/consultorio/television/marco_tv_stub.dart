@@ -1,0 +1,8 @@
+// Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
+// Software propietario: ver el fichero LICENSE en la raíz del repositorio.
+
+import 'package:flutter/widgets.dart';
+
+bool hayInternetTv() => true;
+
+Widget marcoTv() => const SizedBox.expand();

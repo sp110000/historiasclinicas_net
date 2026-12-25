@@ -17,7 +17,10 @@ const plantillaPorDefecto = 'tool/pwa/sw.plantilla.js';
 /// no se registra), la configuración del hosting (no se publica), lo que
 /// solo leen los buscadores y las redes sociales, los
 /// símbolos de depuración y los archivos ocultos.
+///
+/// Tampoco la televisión (`tv/`): sin internet no sirve.
 bool excluido(String ruta) =>
+    ruta.startsWith('tv/') ||
     const {
       'sw.js',
       'flutter_service_worker.js',
