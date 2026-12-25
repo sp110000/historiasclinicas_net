@@ -26,6 +26,7 @@ await contexto.route((u) => u.hostname !== 'localhost', (r) => {
   const u = r.request().url();
   externas.push(u);
   if (u.startsWith('https://wa.me/')) whatsapp = u;
+  if (u.endsWith('/api/google')) return r.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json', body: '{"cliente":null}' });
   return u.includes('/token/resultado') && volver
     ? r.fulfill({ status: 302, headers: { location: volver } })
     : r.fulfill({ body: 'academia' });
@@ -131,18 +132,20 @@ try {
   await escribir(pagina, /^Últimos 4 caracteres/, codigo.slice(-4));
   await boton(pagina, /Ya lo guardé/).click();
   await pagina.goto(`${servidor.base}#/ajustes`);
-  await boton(pagina, /Usar en otro equipo/).waitFor({ timeout: 30000 });
-  await boton(pagina, /Usar en otro equipo/).scrollIntoViewIfNeeded();
+  await boton(pagina, /Respaldar ahora/).last().waitFor({ timeout: 30000 });
   await foto(pagina, 'ajustes_otro_equipo');
   const [descarga] = await Promise.all([pagina.waitForEvent('download'), boton(pagina, /Respaldar ahora/).click()]);
   await descarga.saveAs(`${salida}/prueba.hcrespaldo`);
 
-  const otro = await (await navegador.newContext({ viewport: { width: 800, height: 1200 }, locale: 'es-CO' })).newPage();
+  const contextoOtro = await navegador.newContext({ viewport: { width: 800, height: 1200 }, locale: 'es-CO' });
+  await contextoOtro.route((u) => u.hostname !== 'localhost', (r) => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json', body: '{"cliente":null}' }));
+  const otro = await contextoOtro.newPage();
   await otro.goto(servidor.base);
   await semantica(otro);
   await boton(otro, /Comprar token/).waitFor();
   await foto(otro, 'otro_equipo');
   await boton(otro, /Ya tengo token en otro equipo/).click();
+  await boton(otro, /Con un respaldo/).click();
   await boton(otro, /Elegir el respaldo/).waitFor();
   await foto(otro, 'otro_equipo_pasos');
   const [selector] = await Promise.all([otro.waitForEvent('filechooser'), boton(otro, /Elegir el respaldo/).click()]);

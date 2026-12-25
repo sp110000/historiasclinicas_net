@@ -8,10 +8,10 @@
 
 <IfModule mod_headers.c>
   Header set Cache-Control "no-cache"
-  Header set Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-+M0fGRkOqgYlCQCff9oNQn6k6a7Si4Et8iofLMceadE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
+  Header set Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-+M0fGRkOqgYlCQCff9oNQn6k6a7Si4Et8iofLMceadE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://www.googleapis.com https://academia.historiasclinicas.net; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
   Header set X-Content-Type-Options "nosniff"
   Header set Referrer-Policy "no-referrer"
-  Header set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+  Header set Permissions-Policy "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
   Header set Cross-Origin-Opener-Policy "same-origin"
   Header set Strict-Transport-Security "max-age=31536000"
 </IfModule>

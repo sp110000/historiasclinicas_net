@@ -3,6 +3,8 @@
 //
 // Respaldo automático a carpeta: reglas (nombres, cuándo toca, qué se
 // borra) y el controlador con una carpeta falsa en memoria.
+import 'dart:typed_data';
+
 import 'package:crypto/crypto.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -63,6 +65,12 @@ class _CarpetaFalsa implements CarpetaRespaldo {
 
   @override
   Future<void> borrar(String nombre) async => archivos.remove(nombre);
+  @override
+  Future<Uint8List?> leer(String nombre) async {
+    final b = archivos[nombre];
+    return b == null ? null : Uint8List.fromList(b);
+  }
+
   @override
   Future<bool> compartir(String nombre, List<int> bytes) async => false;
 }

@@ -9,7 +9,7 @@ import '../../../app/tema.dart';
 import '../../../core/consultorio/acceso/token_acceso.dart';
 import '../../../core/widgets/recuadro_icono.dart';
 import '../respaldo/flujos_respaldo.dart';
-import '../respaldo/otro_equipo.dart';
+import '../equipos/equipo_nuevo.dart';
 import '../widgets/comunes.dart';
 import 'acceso_provider.dart';
 import 'marco_acceso.dart';
@@ -288,7 +288,7 @@ class _PantallaAccesoState extends ConsumerState<PantallaAcceso> {
         ),
         const SizedBox(height: 14),
         OutlinedButton.icon(
-          onPressed: () => mostrarOtroEquipo(context, ref, elegir: true),
+          onPressed: () => mostrarEquipoNuevo(context, ref),
           icon: const Icon(Icons.devices_outlined),
           label: const Text('Ya tengo token en otro equipo'),
           style: OutlinedButton.styleFrom(
@@ -380,7 +380,9 @@ class _PantallaAccesoState extends ConsumerState<PantallaAcceso> {
 
 const _privacidad =
     'Tus pacientes, historias, fotos, agenda y caja se guardan solo en este '
-    'equipo. No se envían a ningún servidor.\n\n'
+    'equipo. No se envían a nuestros servidores. Si conectas otro equipo '
+    'tuyo, pasan a él cifrados con tu frase: por tu wifi, por la carpeta que '
+    'elijas o por tu Google Drive.\n\n'
     'Wompi procesa el pago: los datos de tu tarjeta o cuenta los recibe Wompi, '
     'no nosotros.\n\n'
     'Para venderte el token, la academia de historiasclinicas.net guarda tu '
@@ -391,20 +393,21 @@ const _privacidad =
 
 const _clinica =
     'Para abrir tu consultorio en otro equipo no pagas otro token: pulsa «Ya '
-    'tengo token en otro equipo» y sigue los pasos. Los equipos no se '
-    'actualizan entre sí.\n\n'
-    'Para una clínica con varios computadores conectados entre sí, sin '
-    'internet, estamos desarrollando una integración. Su precio es de 2 '
+    'tengo token en otro equipo» y sigue los pasos. Sirve para los equipos '
+    'de un mismo médico, hasta 5.\n\n'
+    'Para una clínica con varias personas trabajando a la vez, sin internet, '
+    'estamos desarrollando una integración. Su precio es de 2 '
     'salarios mínimos legales mensuales vigentes en Colombia. Todavía no está '
     'a la venta.';
 
 const _terminos =
     'El token se paga una vez y activa un navegador de un equipo. Para abrir '
-    'tu consultorio en otro equipo, restaura en él tu respaldo: no pagas otro '
-    'token. El precio está en pesos colombianos. Antes de '
+    'tu consultorio en otros equipos tuyos (hasta 5) no pagas otro token: es '
+    'para un solo médico. El precio está en pesos colombianos. Antes de '
     'pagar lo verás, con su equivalencia en la moneda de tu país.\n\n'
     'Después de activarla, la app funciona sin conexión. Si borras los datos '
-    'del navegador o cambias de equipo, restaura tu respaldo.\n\n'
+    'del navegador o cambias de equipo, conecta otro de tus equipos o restaura '
+    'tu respaldo.\n\n'
     'La custodia de las historias clínicas y sus respaldos es tuya. Nosotros '
     'no tenemos copia y no podemos recuperarlas.\n\n'
     'Responsable: Santiago Polo Ballesteros.';

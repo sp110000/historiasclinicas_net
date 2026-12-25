@@ -10,7 +10,7 @@ No hay servicios de pago aparte de la comisión de Wompi. El sitio sigue siendo 
 2. Al aprobarse el pago, la academia la devuelve a `https://www.historiasclinicas.net/?token=…` y la app se activa sola. Una copia llega al correo.
 3. La app guarda el token y comprueba su firma en cada arranque, sin conexión.
 
-**Precios** (aprobados el 24/12/2026): $149.999 de lanzamiento y después $390.000. El token activa un navegador; en otro equipo se restaura el respaldo, sin otro token. La integración de una clínica cuesta 2 salarios mínimos legales mensuales vigentes y está en desarrollo ([visión](VISION_RED_LOCAL.md)). Se cobra en pesos; la página de compra muestra la equivalencia del día en la moneda del país. Los valores se cambian en la academia (`docs/token.md`), no aquí: esta app no puede consultar tasas sin internet.
+**Precios** (aprobados el 24/12/2026): $149.999 de lanzamiento y después $390.000. El token activa un navegador; los otros equipos del mismo médico (hasta 5) entran sin otro token y se ponen al día entre sí ([sincronización](SINCRONIZACION.md)). La integración de una clínica cuesta 2 salarios mínimos legales mensuales vigentes y está en desarrollo ([visión](VISION_RED_LOCAL.md)). Se cobra en pesos; la página de compra muestra la equivalencia del día en la moneda del país. Los valores se cambian en la academia (`docs/token.md`), no aquí: esta app no puede consultar tasas sin internet.
 
 El token es una firma Ed25519 de un identificador al azar del navegador. No sirve en otro navegador.
 

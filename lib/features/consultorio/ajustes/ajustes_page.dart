@@ -22,7 +22,7 @@ import '../estado/consultorio_provider.dart';
 import '../estetica/certificaciones.dart';
 import '../peso/ajustes_peso.dart';
 import '../respaldo/flujos_respaldo.dart';
-import '../respaldo/otro_equipo.dart';
+import '../equipos/tarjeta_equipos.dart';
 import '../respaldo/respaldo_automatico_provider.dart';
 import '../widgets/comunes.dart';
 import 'equipo_secundario.dart';
@@ -49,6 +49,8 @@ class AjustesConsultorioPage extends ConsumerWidget {
           _TuConsultorio(),
           SizedBox(height: 16),
           _Seguridad(),
+          SizedBox(height: 16),
+          TarjetaMisEquipos(),
           SizedBox(height: 16),
           _Respaldo(),
           SizedBox(height: 16),
@@ -353,11 +355,6 @@ class _RespaldoState extends ConsumerState<_Respaldo> {
                 onPressed: () => restaurarDesdeArchivo(context, ref),
                 icon: const Icon(Icons.restore_outlined),
                 label: const Text('Restaurar…'),
-              ),
-              OutlinedButton.icon(
-                onPressed: () => mostrarOtroEquipo(context, ref),
-                icon: const Icon(Icons.devices_outlined),
-                label: const Text('Usar en otro equipo'),
               ),
             ],
           ),

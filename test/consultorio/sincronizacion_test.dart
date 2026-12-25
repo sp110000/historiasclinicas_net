@@ -20,7 +20,6 @@ import 'package:historiasclinicas_net/core/consultorio/sincronizacion/reglas_uni
 import 'package:historiasclinicas_net/core/consultorio/sincronizacion/sincronizador.dart';
 import 'package:historiasclinicas_net/core/consultorio/sincronizacion/version.dart';
 
-import '../ejemplos.dart';
 import 'ayudas_consultorio.dart';
 import 'ayudas_historias.dart';
 

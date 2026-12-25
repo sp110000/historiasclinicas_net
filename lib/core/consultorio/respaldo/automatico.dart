@@ -4,6 +4,8 @@
 /// Reglas del respaldo automático (sin navegador: se prueban en la VM).
 library;
 
+import 'dart:typed_data';
+
 import 'respaldo.dart';
 
 /// Cada cuánto se respalda solo mientras el consultorio está abierto.
@@ -76,6 +78,9 @@ abstract class CarpetaRespaldo {
   Future<String> escribir(String nombre, List<int> bytes);
   Future<List<String>> listar(String prefijo);
   Future<void> borrar(String nombre);
+
+  /// `null` si no está.
+  Future<Uint8List?> leer(String nombre);
 
   /// `true` si se compartió; `false` si el médico canceló.
   Future<bool> compartir(String nombre, List<int> bytes);

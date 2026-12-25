@@ -12,6 +12,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   archive: ^4.0.9
+  barcode: ^2.2.9
   clock: ^1.1.2
   cupertino_icons: ^1.0.8
   crypto: ^3.0.7

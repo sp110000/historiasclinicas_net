@@ -21,6 +21,12 @@ abstract final class Claves {
   static const recetaNumerar = 'hc.receta.numerar';
   static const recetaContador = 'hc.receta.contador';
   static const recetaTitulo = 'hc.receta.titulo';
+
+  /// Letras de este equipo en la numeración, si hay varios.
+  static const recetaSerie = 'hc.receta.serie';
+
+  /// Lo último sincronizado de cada preferencia (`hc.perfil.<clave>`).
+  static const perfil = 'hc.perfil.';
   static const medicamentos = 'hc.medicamentos.v1';
   static const cie10 = 'hc.cie10.info';
 

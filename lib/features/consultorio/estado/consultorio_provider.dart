@@ -130,6 +130,16 @@ class ControladorConsultorio extends Notifier<EstadoConsultorio> {
     await _abierto();
   }
 
+  /// Equipo nuevo: toma la llave de los otros con la misma frase.
+  Future<void> unirse(
+    Uint8List consultorio,
+    String secreto, {
+    bool esCodigo = false,
+  }) async {
+    await _s.unirse(consultorio, secreto, esCodigo: esCodigo);
+    await _abierto();
+  }
+
   Future<void> cambiarFrase(String actual, String nueva) =>
       _s.cambiarFrase(actual, nueva);
 

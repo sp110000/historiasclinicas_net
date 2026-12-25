@@ -42,13 +42,17 @@ class RecetaStore {
   int get ultimoNumero => _prefs.getInt(Claves.recetaContador) ?? 0;
 
   /// El número que recibirá la próxima receta.
-  String get proximoNumero => formatoNumeroReceta(ultimoNumero + 1);
+  String get proximoNumero =>
+      formatoNumeroReceta(ultimoNumero + 1, serie: serie);
+
+  /// Letras de este equipo, para que dos equipos no repitan un número.
+  String get serie => _prefs.getString(Claves.recetaSerie) ?? '';
 
   /// Asigna el siguiente número y lo deja guardado.
   Future<String> asignarNumero() async {
     final n = ultimoNumero + 1;
     await _prefs.setInt(Claves.recetaContador, n);
-    return formatoNumeroReceta(n);
+    return formatoNumeroReceta(n, serie: serie);
   }
 
   /// Para continuar la numeración de otro equipo o de un talonario.

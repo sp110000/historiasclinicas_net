@@ -37,6 +37,9 @@ abstract final class ClavesMeta {
   /// respaldo: donde se restaura es otro equipo.
   static const equipo = 'equipo';
   static const serie = 'serie';
+
+  /// Permiso de Google Drive de este equipo (cifrado).
+  static const google = 'google';
 }
 
 /// El llavero y la llave de datos en memoria.

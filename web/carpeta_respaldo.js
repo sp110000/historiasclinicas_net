@@ -11,7 +11,6 @@
   'use strict';
   const BD = 'hc_respaldo_carpeta';
   const ALMACEN = 'manejadores';
-  const CLAVE = 'carpeta';
 
   function abrirBd() {
     return new Promise((ok, mal) => {
@@ -37,51 +36,9 @@
     }
   }
 
-  const leerManejador = () => operar('readonly', (s) => s.get(CLAVE));
 
   function disponible() {
     return typeof globalThis.showDirectoryPicker === 'function' && window.isSecureContext;
-  }
-
-  // Abre el selector de carpetas (debe venir de un toque del usuario).
-  // Devuelve el nombre de la carpeta, o null si cancela.
-  async function elegir() {
-    let carpeta;
-    try {
-      carpeta = await globalThis.showDirectoryPicker({ id: 'hc-respaldos', mode: 'readwrite' });
-    } catch (e) {
-      if (e && e.name === 'AbortError') return null;
-      throw e;
-    }
-    await operar('readwrite', (s) => s.put(carpeta, CLAVE));
-    return carpeta.name;
-  }
-
-  async function nombre() {
-    const c = await leerManejador();
-    return c ? c.name : null;
-  }
-
-  // 'granted' | 'prompt' | 'denied' | 'sin-carpeta'
-  async function permiso() {
-    const c = await leerManejador();
-    if (!c) return 'sin-carpeta';
-    try {
-      return await c.queryPermission({ mode: 'readwrite' });
-    } catch (_) {
-      return 'prompt';
-    }
-  }
-
-  // Pide permiso otra vez (debe venir de un toque del usuario).
-  async function pedirPermiso() {
-    const c = await leerManejador();
-    if (!c) return 'sin-carpeta';
-    return await c.requestPermission({ mode: 'readwrite' });
-  }
-
-  async function olvidar() {
-    await operar('readwrite', (s) => s.delete(CLAVE));
   }
 
   async function sha256Hex(buf) {
@@ -89,37 +46,98 @@
     return Array.from(new Uint8Array(h), (b) => b.toString(16).padStart(2, '0')).join('');
   }
 
-  // Escribe el archivo, lo vuelve a leer y comprueba su SHA-256. Devuelve la
-  // huella leída del disco (Dart la compara con la del respaldo).
-  async function escribir(nombreArchivo, bytes) {
-    const c = await leerManejador();
-    if (!c) throw new Error('No hay carpeta de respaldo elegida.');
-    if ((await c.queryPermission({ mode: 'readwrite' })) !== 'granted') {
-      throw new Error('PERMISO');
-    }
-    // createWritable escribe en un archivo aparte y solo lo pone en su lugar
-    // al cerrar: un corte a la mitad no deja un respaldo a medias.
-    const f = await c.getFileHandle(nombreArchivo, { create: true });
-    const w = await f.createWritable();
-    await w.write(bytes);
-    await w.close();
-    return await sha256Hex(await (await f.getFile()).arrayBuffer());
-  }
+  // Una carpeta recordada: la de respaldos o la de sincronizar equipos.
+  function carpeta(CLAVE, ID) {
+    const leerManejador = () => operar('readonly', (s) => s.get(CLAVE));
 
-  // Nombres de los archivos de la carpeta que empiezan por [prefijo].
-  async function listar(prefijo) {
-    const c = await leerManejador();
-    if (!c) return [];
-    const nombres = [];
-    for await (const [n, h] of c.entries()) {
-      if (h.kind === 'file' && n.startsWith(prefijo)) nombres.push(n);
+    // Abre el selector de carpetas (debe venir de un toque del usuario).
+    // Devuelve el nombre de la carpeta, o null si cancela.
+    async function elegir() {
+      let carpeta;
+      try {
+        carpeta = await globalThis.showDirectoryPicker({ id: ID, mode: 'readwrite' });
+      } catch (e) {
+        if (e && e.name === 'AbortError') return null;
+        throw e;
+      }
+      await operar('readwrite', (s) => s.put(carpeta, CLAVE));
+      return carpeta.name;
     }
-    return nombres;
-  }
 
-  async function borrar(nombreArchivo) {
-    const c = await leerManejador();
-    if (c) await c.removeEntry(nombreArchivo);
+    async function nombre() {
+      const c = await leerManejador();
+      return c ? c.name : null;
+    }
+
+    // 'granted' | 'prompt' | 'denied' | 'sin-carpeta'
+    async function permiso() {
+      const c = await leerManejador();
+      if (!c) return 'sin-carpeta';
+      try {
+        return await c.queryPermission({ mode: 'readwrite' });
+      } catch (_) {
+        return 'prompt';
+      }
+    }
+
+    // Pide permiso otra vez (debe venir de un toque del usuario).
+    async function pedirPermiso() {
+      const c = await leerManejador();
+      if (!c) return 'sin-carpeta';
+      return await c.requestPermission({ mode: 'readwrite' });
+    }
+
+    async function olvidar() {
+      await operar('readwrite', (s) => s.delete(CLAVE));
+    }
+
+    // Escribe el archivo, lo vuelve a leer y comprueba su SHA-256. Devuelve la
+    // huella leída del disco (Dart la compara con la del respaldo).
+    async function escribir(nombreArchivo, bytes) {
+      const c = await leerManejador();
+      if (!c) throw new Error('No hay carpeta de respaldo elegida.');
+      if ((await c.queryPermission({ mode: 'readwrite' })) !== 'granted') {
+        throw new Error('PERMISO');
+      }
+      // createWritable escribe en un archivo aparte y solo lo pone en su lugar
+      // al cerrar: un corte a la mitad no deja un respaldo a medias.
+      const f = await c.getFileHandle(nombreArchivo, { create: true });
+      const w = await f.createWritable();
+      await w.write(bytes);
+      await w.close();
+      return await sha256Hex(await (await f.getFile()).arrayBuffer());
+    }
+
+    // Nombres de los archivos de la carpeta que empiezan por [prefijo].
+    async function listar(prefijo) {
+      const c = await leerManejador();
+      if (!c) return [];
+      const nombres = [];
+      for await (const [n, h] of c.entries()) {
+        if (h.kind === 'file' && n.startsWith(prefijo)) nombres.push(n);
+      }
+      return nombres;
+    }
+
+    async function borrar(nombreArchivo) {
+      const c = await leerManejador();
+      if (c) await c.removeEntry(nombreArchivo);
+    }
+
+    // El contenido de un archivo, o null si no está.
+    async function leer(nombreArchivo) {
+      const c = await leerManejador();
+      if (!c) return null;
+      try {
+        const f = await (await c.getFileHandle(nombreArchivo)).getFile();
+        return new Uint8Array(await f.arrayBuffer());
+      } catch (e) {
+        if (e && e.name === 'NotFoundError') return null;
+        throw e;
+      }
+    }
+
+    return { elegir, nombre, permiso, pedirPermiso, olvidar, escribir, listar, borrar, leer };
   }
 
   // Hoja de «Compartir» del sistema con el archivo (celulares y tabletas):
@@ -146,7 +164,7 @@
   }
 
   globalThis.hcCarpeta = {
-    disponible, elegir, nombre, permiso, pedirPermiso, olvidar,
-    escribir, listar, borrar, puedeCompartir, compartir,
+    disponible, puedeCompartir, compartir, ...carpeta('carpeta', 'hc-respaldos'),
   };
+  globalThis.hcCarpetaEquipos = carpeta('equipos', 'hc-equipos');
 })();

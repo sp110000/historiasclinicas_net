@@ -23,7 +23,7 @@ Base: commit `ecc16a4` (rama de trabajo `claude/new-session-04jvxz`, ver [DESVIA
 | Generador de PDF | `pdf` 3.12.0 + `printing` 5.14.3; `generarPdfHistoria` | `lib/core/pdf/historia_pdf.dart:34` |
 | Pruebas | `flutter_test`; 191 pruebas | `test/` |
 | Linter / type-checker | `flutter_lints` 6 + `flutter analyze`; `dart format` en CI | `analysis_options.yaml:10`, `.github/workflows/ci.yml` |
-| Seguridad del sitio | CSP estricta: la app **solo se conecta a su propio dominio** (`connect-src 'self'`) | `docs/FASE4.md` §4, `web/_headers` |
+| Seguridad del sitio | CSP estricta: la app solo se conecta a su propio dominio y, si el médico enciende Google Drive, a `www.googleapis.com` y a la academia ([sincronización](../SINCRONIZACION.md)) | `docs/FASE4.md` §4, `web/_headers` |
 
 **Línea base (antes de cualquier cambio):** `dart format --set-exit-if-changed lib test tool` sin cambios; `flutter analyze` sin problemas; `flutter test` **191/191 en verde**.
 

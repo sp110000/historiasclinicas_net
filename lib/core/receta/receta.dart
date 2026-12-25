@@ -363,7 +363,8 @@ class Receta {
 }
 
 /// Formato del número de receta: `R-000123`.
-String formatoNumeroReceta(int n) => 'R-${n.toString().padLeft(6, '0')}';
+String formatoNumeroReceta(int n, {String serie = ''}) =>
+    'R-$serie${n.toString().padLeft(6, '0')}';
 
 // ─────────────── Opciones sugeridas (se puede escribir otra) ───────────────
 

@@ -30,7 +30,7 @@ abstract final class Segmento {
   static const formato = 1;
 
   /// Tamaño a partir del cual se empieza otro segmento.
-  static const tamanoIdeal = 6 * 1024 * 1024;
+  static const tamanoIdeal = 4 * 1024 * 1024;
 
   static Future<Uint8List> cerrar(
     CifradoRegistros cifrado,

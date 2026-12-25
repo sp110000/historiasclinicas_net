@@ -42,6 +42,10 @@ class RepositorioConsultorio {
   /// Versión de cada binario: `versiones/<tipo>/<id>`.
   static const coleccionVersiones = 'versiones';
 
+  /// Lo que es de este equipo y no viaja: el borrador y la receta que se
+  /// están escribiendo ahora.
+  static const coleccionesLocales = {'enCurso'};
+
   /// Cambia con cada escritura propia: hay algo que sincronizar.
   int get escriturasPropias => _escrituras;
   int _escrituras = 0;
@@ -166,7 +170,7 @@ class RepositorioConsultorio {
     for (final e in escrituras) {
       final clave = claveRegistro(e.coleccion, e.id);
       final datos = e.datos;
-      if (quien == null) {
+      if (quien == null || coleccionesLocales.contains(e.coleccion)) {
         cambios.add(
           datos == null
               ? Cambio.borrar(Deposito.registros, clave)
@@ -285,6 +289,7 @@ class RepositorioConsultorio {
     };
     final todos = await _almacen.leerTodo(Deposito.registros);
     for (final e in todos.entries) {
+      if (coleccionesLocales.contains(e.key.split('/').first)) continue;
       final VersionRegistro v;
       try {
         v = VersionRegistro.de(await abrirSobre(e.key, e.value));

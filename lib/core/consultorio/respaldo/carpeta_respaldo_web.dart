@@ -11,26 +11,31 @@ import 'automatico.dart';
 external bool _disponible();
 @JS('hcCarpeta.puedeCompartir')
 external bool _puedeCompartir();
-@JS('hcCarpeta.elegir')
-external JSPromise<JSString?> _elegir();
-@JS('hcCarpeta.nombre')
-external JSPromise<JSString?> _nombre();
-@JS('hcCarpeta.permiso')
-external JSPromise<JSString> _permiso();
-@JS('hcCarpeta.pedirPermiso')
-external JSPromise<JSString> _pedirPermiso();
-@JS('hcCarpeta.olvidar')
-external JSPromise<JSAny?> _olvidar();
-@JS('hcCarpeta.escribir')
-external JSPromise<JSString> _escribir(String nombre, JSUint8Array bytes);
-@JS('hcCarpeta.listar')
-external JSPromise<JSArray<JSString>> _listar(String prefijo);
-@JS('hcCarpeta.borrar')
-external JSPromise<JSAny?> _borrar(String nombre);
 @JS('hcCarpeta.compartir')
 external JSPromise<JSString> _compartir(String nombre, JSUint8Array bytes);
 
-CarpetaRespaldo crearCarpetaRespaldo() => _CarpetaWeb();
+@JS('hcCarpeta')
+external _Carpeta get _respaldos;
+@JS('hcCarpetaEquipos')
+external _Carpeta get _equipos;
+
+extension type _Carpeta(JSObject _) implements JSObject {
+  external JSPromise<JSString?> elegir();
+  external JSPromise<JSString?> nombre();
+  external JSPromise<JSString> permiso();
+  external JSPromise<JSString> pedirPermiso();
+  external JSPromise<JSAny?> olvidar();
+  external JSPromise<JSString> escribir(String nombre, JSUint8Array bytes);
+  external JSPromise<JSArray<JSString>> listar(String prefijo);
+  external JSPromise<JSAny?> borrar(String nombre);
+  external JSPromise<JSUint8Array?> leer(String nombre);
+}
+
+CarpetaRespaldo crearCarpetaRespaldo() => _CarpetaWeb(() => _respaldos);
+
+/// La carpeta por donde se sincronizan los equipos (aparte de la de
+/// respaldos).
+CarpetaRespaldo crearCarpetaEquipos() => _CarpetaWeb(() => _equipos);
 
 PermisoCarpeta _aPermiso(String p) => switch (p) {
   'granted' => PermisoCarpeta.concedido,
@@ -43,6 +48,10 @@ JSUint8Array _js(List<int> b) =>
     (b is Uint8List ? b : Uint8List.fromList(b)).toJS;
 
 class _CarpetaWeb implements CarpetaRespaldo {
+  _CarpetaWeb(this._c);
+
+  final _Carpeta Function() _c;
+
   // Si el script no cargó, todo queda «no disponible» en vez de fallar.
   bool _seguro(bool Function() f) {
     try {
@@ -57,33 +66,36 @@ class _CarpetaWeb implements CarpetaRespaldo {
   @override
   bool get puedeCompartir => _seguro(() => _puedeCompartir());
   @override
-  Future<String?> elegir() async => (await _elegir().toDart)?.toDart;
+  Future<String?> elegir() async => (await _c().elegir().toDart)?.toDart;
   @override
   Future<String?> nombre() async {
     if (!disponible) return null;
-    return (await _nombre().toDart)?.toDart;
+    return (await _c().nombre().toDart)?.toDart;
   }
 
   @override
   Future<PermisoCarpeta> permiso() async {
     if (!disponible) return PermisoCarpeta.sinCarpeta;
-    return _aPermiso((await _permiso().toDart).toDart);
+    return _aPermiso((await _c().permiso().toDart).toDart);
   }
 
   @override
   Future<PermisoCarpeta> pedirPermiso() async =>
-      _aPermiso((await _pedirPermiso().toDart).toDart);
+      _aPermiso((await _c().pedirPermiso().toDart).toDart);
   @override
-  Future<void> olvidar() async => _olvidar().toDart;
+  Future<void> olvidar() async => _c().olvidar().toDart;
   @override
   Future<String> escribir(String nombre, List<int> bytes) async =>
-      (await _escribir(nombre, _js(bytes)).toDart).toDart;
+      (await _c().escribir(nombre, _js(bytes)).toDart).toDart;
   @override
   Future<List<String>> listar(String prefijo) async => [
-    for (final n in (await _listar(prefijo).toDart).toDart) n.toDart,
+    for (final n in (await _c().listar(prefijo).toDart).toDart) n.toDart,
   ];
   @override
-  Future<void> borrar(String nombre) async => _borrar(nombre).toDart;
+  Future<void> borrar(String nombre) async => _c().borrar(nombre).toDart;
+  @override
+  Future<Uint8List?> leer(String nombre) async =>
+      (await _c().leer(nombre).toDart)?.toDart;
   @override
   Future<bool> compartir(String nombre, List<int> bytes) async =>
       (await _compartir(nombre, _js(bytes)).toDart).toDart == 'compartido';

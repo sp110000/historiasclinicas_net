@@ -45,3 +45,6 @@ class EspacioMemoria implements EspacioCompartido {
   @override
   Future<void> borrar(String nombre) async => archivos.remove(nombre);
 }
+
+bool esDeSincronizacion(String nombre) =>
+    nombre == 'consultorio.json' || nombre.endsWith('.hcsinc');

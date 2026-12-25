@@ -101,6 +101,10 @@ await context.addInitScript(() => {
     console.error(`CSP: ${e.violatedDirective} bloqueó ${e.blockedURI}`),
   );
 });
+// Ajustes pregunta si Google Drive está activo.
+await context.route('https://academia.historiasclinicas.net/api/google', (r) =>
+  r.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json', body: '{"cliente":null}' }),
+);
 const page = await context.newPage();
 page.on('console', (m) => m.type() === 'error' && errores.push(m.text()));
 page.on('pageerror', (e) => errores.push(e.message));

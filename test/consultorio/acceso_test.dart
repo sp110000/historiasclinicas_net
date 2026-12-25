@@ -180,8 +180,11 @@ void main() {
     expect(find.textContaining('salarios mínimos legales'), findsOneWidget);
     await _pulsar(t, 'Cerrar');
     await _pulsar(t, 'Ya tengo token en otro equipo');
-    expect(find.text('No necesitas pagar otro token.'), findsOneWidget);
-    expect(find.text('Los equipos no se actualizan entre sí'), findsOneWidget);
+    expect(
+      find.textContaining('No necesitas pagar otro token.'),
+      findsOneWidget,
+    );
+    await _pulsar(t, 'Con un respaldo');
     expect(find.text('Elegir el respaldo'), findsOneWidget);
   });
 

@@ -24,6 +24,8 @@ import '../buscador/buscador.dart';
 import '../../historia/widgets/avisos.dart';
 import '../desbloqueo/pantalla_desbloqueo.dart';
 import '../../medico/medico_provider.dart';
+import '../equipos/aviso_equipos.dart';
+import '../equipos/equipos_provider.dart';
 import '../estado/consultorio_provider.dart';
 import '../estado/presentacion_provider.dart';
 import '../pacientes/franja_ficha.dart';
@@ -258,6 +260,43 @@ class _ContenedorConsultorioState extends ConsumerState<ContenedorConsultorio> {
 
   var _buscadorAbierto = false;
 
+  /// Pantallas de lista: no tienen nada a medio escribir que se pueda
+  /// guardar encima de lo que llega de otro equipo.
+  static const _seguras = {
+    '/inicio',
+    '/agenda',
+    '/pacientes',
+    '/imagenes',
+    '/procedimientos',
+    '/caja',
+    '/inventario',
+    '/descargas',
+    '/ajustes',
+  };
+
+  bool _momentoSeguro() =>
+      mounted &&
+      _seguras.contains(ubicacion) &&
+      // Ningún diálogo ni panel abierto, ni nadie escribiendo.
+      !GoRouter.of(context).canPop() &&
+      FocusManager.instance.primaryFocus?.context?.widget is! EditableText;
+
+  @override
+  void initState() {
+    super.initState();
+    ref.read(sincronizacionProvider.notifier).esMomentoSeguro = _momentoSeguro;
+  }
+
+  @override
+  void didUpdateWidget(ContenedorConsultorio anterior) {
+    super.didUpdateWidget(anterior);
+    if (anterior.ubicacion != ubicacion) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ref.read(sincronizacionProvider.notifier).alNavegar();
+      });
+    }
+  }
+
   Future<void> _buscar() async {
     if (_buscadorAbierto) return;
     if (ref.read(faseAccesoProvider) != FaseAcceso.conAcceso) {
@@ -298,6 +337,7 @@ class _ContenedorConsultorioState extends ConsumerState<ContenedorConsultorio> {
       children: [
         const _FranjaPresentacion(),
         const _AvisoRespaldo(),
+        const AvisoEquipos(),
         if (ubicacion == '/' && !sinToken) const FranjaFicha(),
         Expanded(
           child: Semantics(
@@ -395,7 +435,15 @@ class _ContenedorConsultorioState extends ConsumerState<ContenedorConsultorio> {
       },
       child: Focus(
         autofocus: true,
-        child: _VigilanteInactividad(child: pantalla),
+        child: _VigilanteInactividad(
+          // Mientras entra lo de otro equipo no se abre nada que lo pise.
+          child: AbsorbPointer(
+            absorbing: ref.watch(
+              sincronizacionProvider.select((e) => e.uniendo),
+            ),
+            child: pantalla,
+          ),
+        ),
       ),
     );
   }

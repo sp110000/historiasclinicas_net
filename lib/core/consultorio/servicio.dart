@@ -649,12 +649,18 @@ class ServicioConsultorio {
       await _ponerMeta(ClavesMeta.serie, serie);
       documentos.serie = serie;
     }
+    // Dos computadores iguales: «Computador», «Computador 2».
+    final nombres = {for (final e in otros) e.nombre};
+    var propio = nombre;
+    for (var n = 2; nombres.contains(propio); n++) {
+      propio = '$nombre $n';
+    }
     final ahora = reloj.ahora();
     final nuevo =
         (yo ??
                 EquipoConsultorio(
                   id: idEquipo,
-                  nombre: nombre,
+                  nombre: propio,
                   serie: serie,
                   creado: ahora,
                   visto: ahora,
@@ -686,12 +692,14 @@ class ServicioConsultorio {
     EspacioCompartido espacio, {
     required String nombreEquipo,
     bool unir = true,
+    bool Function()? antesDeUnir,
     Future<void> Function()? antesDePublicar,
   }) async {
     await _prepararSincronizacion();
     return Sincronizador(repositorio).sincronizar(
       espacio,
       unir: unir,
+      antesDeUnir: antesDeUnir,
       alUnir: (r) async {
         await _trasUnir(r, nombreEquipo);
         await antesDePublicar?.call();
@@ -726,6 +734,35 @@ class ServicioConsultorio {
     ]);
     await boveda.adoptarLlave(llave);
     await _alAbrir(AccionBitacora.agregarEquipo);
+  }
+
+  static const _aadSecreto = 'hcc1|equipo|';
+
+  /// Guarda algo de este equipo, cifrado, que no viaja; `null` lo borra.
+  Future<void> guardarDelEquipo(String clave, String? valor) async =>
+      almacen.aplicar([
+        valor == null
+            ? Cambio.borrar(Deposito.meta, clave)
+            : Cambio(
+                Deposito.meta,
+                clave,
+                await boveda.cifrado.cifrar(
+                  Uint8List.fromList(utf8.encode(valor)),
+                  '$_aadSecreto$clave',
+                ),
+              ),
+      ]);
+
+  Future<String?> leerDelEquipo(String clave) async {
+    final b = await almacen.leer(Deposito.meta, clave);
+    if (b == null) return null;
+    try {
+      return utf8.decode(
+        await boveda.cifrado.descifrar(b, '$_aadSecreto$clave'),
+      );
+    } on Object {
+      return null;
+    }
   }
 
   /// `consultorio.json` para un equipo nuevo conectado directamente.

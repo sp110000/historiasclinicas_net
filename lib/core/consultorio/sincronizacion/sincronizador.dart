@@ -206,18 +206,23 @@ class Sincronizador {
   /// Lee lo de los otros equipos, lo une y publica lo de este.
   ///
   /// Con [unir] en `false` solo publica (hay algo abierto en pantalla que se
-  /// guardaría encima). [alUnir] corre con lo unido ya en el almacén y antes
+  /// guardaría encima). [antesDeUnir] se pregunta con todo ya descargado: si
+  /// dice que no, se une en otra ocasión. [alUnir] corre con lo unido ya en el almacén y antes
   /// de publicar.
   Future<ResultadoSincronizacion> sincronizar(
     EspacioCompartido espacio, {
     bool unir = true,
+    bool Function()? antesDeUnir,
     Future<void> Function(ResultadoCombinar r)? alUnir,
   }) async {
     final esquema = await leerVersionEsquema(_almacen);
     var nombres = (await espacio.listar()).toSet();
+    Llavero? publicado;
     if (nombres.contains(nombreConsultorio)) {
       final b = await espacio.leer(nombreConsultorio);
-      if (b != null) await ConsultorioCompartido.comprobar(b, _boveda);
+      if (b != null) {
+        publicado = await ConsultorioCompartido.comprobar(b, _boveda);
+      }
     }
     var i = await _leerIndice(espacio.id);
     // Vaciaron la carpeta (o es otra con el mismo nombre): se empieza de cero.
@@ -234,6 +239,7 @@ class Sincronizador {
     var recibidos = 0;
     var porRevisar = 0;
     var incompletos = 0;
+    var unido = false;
     if (unir) {
       final elementos = <ElementoSincronizado>[];
       final leidos = <String>[];
@@ -251,26 +257,30 @@ class Sincronizador {
           incompletos++;
         }
       }
-      final r = elementos.isEmpty
-          ? const ResultadoCombinar()
-          : await repo.combinar(elementos);
-      for (final e in elementos) {
-        i.ver(e.clave, e.version);
+      if (elementos.isEmpty || (antesDeUnir?.call() ?? true)) {
+        unido = true;
+        final r = elementos.isEmpty
+            ? const ResultadoCombinar()
+            : await repo.combinar(elementos);
+        for (final e in elementos) {
+          i.ver(e.clave, e.version);
+        }
+        i.leidos.addAll(leidos);
+        recibidos = contar(r.claves);
+        porRevisar = r.porRevisar;
+        if (elementos.isNotEmpty) await _guardarIndice(espacio.id, i);
+        await alUnir?.call(r);
       }
-      i.leidos.addAll(leidos);
-      recibidos = contar(r.claves);
-      porRevisar = r.porRevisar;
-      if (elementos.isNotEmpty) await _guardarIndice(espacio.id, i);
-      await alUnir?.call(r);
     }
 
     final faltan = await repo.clavesQueFaltan(i.vistos);
     await _publicar(espacio, i, faltan, esquema);
-    if (!nombres.contains(nombreConsultorio)) {
-      await espacio.escribir(
-        nombreConsultorio,
-        await ConsultorioCompartido.crear(_boveda, esquema),
-      );
+    // Falta, o cambió la frase (ya unida con la de los demás): un equipo
+    // nuevo tiene que poder entrar con la vigente.
+    final mio = (await _boveda.leerLlavero())!.aMapa();
+    if (publicado == null ||
+        (unido && jsonEncode(publicado.aMapa()) != jsonEncode(mio))) {
+      await publicarLlavero(espacio);
     }
     await _compactar(espacio, i, esquema);
     await _guardarIndice(espacio.id, i);
@@ -279,7 +289,7 @@ class Sincronizador {
       enviados: contar(faltan),
       porRevisar: porRevisar,
       incompletos: incompletos,
-      faltanPorUnir: !unir && nuevos.isNotEmpty,
+      faltanPorUnir: !unido && nuevos.isNotEmpty,
     );
   }
 

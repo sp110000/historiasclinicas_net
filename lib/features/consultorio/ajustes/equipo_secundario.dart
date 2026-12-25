@@ -149,7 +149,8 @@ class _TarjetaEquipoSecundarioState
             'llave) y márcalo como secundario. Lo que hagas allí (fichas '
             'nuevas, mediciones, fotos y documentos firmados) vuelve al '
             'principal en un paquete cifrado que se combina sin duplicar. Sus '
-            'documentos llevan una serie propia («CIM-S000001»).',
+            'documentos llevan una serie propia («CIM-S000001»).\n\n'
+            'Con «Mis equipos» no hace falta: todos se actualizan solos.',
             style: TextStyle(color: ColoresMarca.textoSuave),
           ),
           const SizedBox(height: 8),
