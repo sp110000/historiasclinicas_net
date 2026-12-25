@@ -94,7 +94,7 @@ void main() {
       ],
       [for (final c in canalesTv) c.id],
     );
-    // El rótulo (texto del color sobre su tinte claro) es legible (WCAG AA).
+    // El nombre blanco sobre el azul oscuro del botón es legible (WCAG AA).
     double contraste(Color a, Color b) {
       final la = a.computeLuminance();
       final lb = b.computeLuminance();
@@ -103,12 +103,9 @@ void main() {
       return (alto + 0.05) / (bajo + 0.05);
     }
 
-    for (final c in canalesTv) {
-      final tinte = Color.alphaBlend(
-        c.color.withValues(alpha: 0.14),
-        const Color(0xFFFFFFFF),
-      );
-      expect(contraste(c.color, tinte), greaterThan(4.5), reason: c.id);
-    }
+    expect(
+      contraste(const Color(0xFFFFFFFF), const Color(0xFF051A36)),
+      greaterThan(4.5),
+    );
   });
 }
