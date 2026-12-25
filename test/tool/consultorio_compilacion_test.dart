@@ -9,7 +9,7 @@ import '../../tool/consultorio/verificar_compilacion.dart';
 
 void main() {
   test('la publicación (pages.yml) enciende el consultorio y pasa la '
-      'configuración del token de acceso, y solo eso', () {
+      'configuración del token de acceso y de Telemedicina, y solo eso', () {
     final flujo = File('.github/workflows/pages.yml').readAsStringSync();
     final compilar = RegExp(
       r'construir_web\.sh[^\n]*',
@@ -28,6 +28,8 @@ void main() {
         // Token de acceso: vacías mientras no se configuren (docs/ACCESO.md).
         'ACCESO_WHATSAPP',
         'ACCESO_CLAVE_PUBLICA',
+        // A dónde lleva el botón; vacía, a telemedicina.html.
+        'TELEMEDICINA_URL',
       ],
     );
     expect(
