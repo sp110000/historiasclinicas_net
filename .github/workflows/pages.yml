@@ -57,6 +57,10 @@ jobs:
         env:
           ACCESO_WHATSAPP: ${{ vars.ACCESO_WHATSAPP }}
           TELEMEDICINA_URL: ${{ vars.TELEMEDICINA_URL }}
+          # Las tres juntas abren la venta de consultas (docs/telemedicina/MEET.md).
+          TELEMEDICINA_WHATSAPP: ${{ vars.TELEMEDICINA_WHATSAPP }}
+          TELEMEDICINA_PRECIO: ${{ vars.TELEMEDICINA_PRECIO }}
+          TELEMEDICINA_MEDICO: ${{ vars.TELEMEDICINA_MEDICO }}
           ACCESO_CLAVE_PUBLICA: ${{ vars.ACCESO_CLAVE_PUBLICA || '1f9c720749928bd88567ee8c53cb10177886c558d86c8a8909c9e787fdd8d571,a6ebf45031fd5cb31c8b9384f48e279ba0ed5b2033a15c15e34c29400d793820' }}
         run: |
           ./tool/construir_web.sh --csp-en-html --dart-define=CONSULTORIO_ENABLED=true --dart-define="ACCESO_WHATSAPP=$ACCESO_WHATSAPP" --dart-define="ACCESO_CLAVE_PUBLICA=$ACCESO_CLAVE_PUBLICA" --dart-define="TELEMEDICINA_URL=$TELEMEDICINA_URL" --base-href "${{ steps.pages.outputs.base_path }}/"

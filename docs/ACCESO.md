@@ -33,7 +33,7 @@ El token es una firma Ed25519 de un identificador al azar del navegador. No sirv
    |---|---|
    | `ACCESO_CLAVE_PUBLICA` | La clave pública que muestra `emitir.html`. Reemplaza la que trae `pages.yml`. Para que los tokens anteriores sigan sirviendo, pon las dos separadas por coma. |
    | `ACCESO_WHATSAPP` | Opcional. Tu WhatsApp con indicativo, `573…`: agrega el botón «Ayuda». |
-   | `TELEMEDICINA_URL` | Opcional. A dónde lleva el botón «Telemedicina», con `https://`. Sin ella abre `telemedicina.html`, la página que explica que está en preparación. Ponla cuando la plataforma ya responda. |
+   | `TELEMEDICINA_URL` | Opcional. A dónde lleva el botón «Telemedicina», con `https://`. Sin ella abre `telemedicina.html`, la página que explica que está en preparación. Ponla cuando la plataforma ya responda. Para vender consultas por Google Meet no hace falta: ver `docs/telemedicina/MEET.md`. |
 
 4. Vuelve a ejecutar «Publicar en GitHub Pages».
 

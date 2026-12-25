@@ -55,6 +55,9 @@
     .estado { background: var(--papel); border-radius: 28px 28px 28px 6px; padding: 22px 26px; }
     .estado strong { display: block; font-size: 21px; font-weight: 600; }
 
+    .pedir { display: inline-block; margin: 16px 0 12px; padding: 14px 24px; border-radius: 999px; background: var(--tinta); color: #fff; font-weight: 600; text-decoration: none; }
+    .estado .nota { font-size: 16px; line-height: 1.45; color: var(--suave); }
+
     /* El pulso une a las dos personas: es la videollamada. */
     .escena { display: block; width: 100vw; height: clamp(190px, 27vw, 380px); margin: clamp(20px, 4vw, 48px) 0 0 calc(50% - 50vw); background: var(--noche); }
 
@@ -90,11 +93,16 @@
     <section class="portada ancho">
       <h1>Consulta con un médico desde donde estés</h1>
       <div class="abajo">
-        <p class="entrada">Una videollamada con un médico, desde el navegador del celular o del computador, sin instalar nada.</p>
-        <div class="estado">
+        <p class="entrada">Una videollamada con un médico, desde el celular o el computador.</p>
+        <!--preparacion--><div class="estado">
           <strong>Servicio en preparación</strong>
           <p>Todavía no se pueden pedir consultas. Esta página explica cómo funcionará.</p>
-        </div>
+        </div><!--/preparacion--><!--abierta <div class="estado">
+          <strong>{{PRECIO}} por consulta</strong>
+          <p>Te atiende {{MEDICO}}.</p>
+          <a class="pedir" href="{{ENLACE}}" target="_blank" rel="noopener noreferrer">Pedir cita por WhatsApp</a>
+          <p class="nota">No envíes síntomas, exámenes ni tu documento por WhatsApp. Eso se habla en la consulta.</p>
+        </div> /abierta-->
       </div>
       <svg class="escena" viewBox="54 0 1600 380" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Un paciente en su celular y un médico en su computador, unidos por la videollamada">
         <!-- El paciente, en su celular -->
@@ -114,14 +122,20 @@
     </section>
 
     <section class="tramo ancho">
-      <h2 class="grande">Cómo funcionará</h2>
-      <ol class="pasos">
+      <h2 class="grande"><!--preparacion-->Cómo funcionará<!--/preparacion--><!--abierta Cómo funciona /abierta--></h2>
+      <!--preparacion--><ol class="pasos">
         <li><h3>Elige un horario</h3><p class="suave">Verás los horarios que el médico tenga libres, en hora de Colombia.</p></li>
         <li><h3>Cuenta qué necesitas</h3><p class="suave">Tus datos, un motivo breve y tu consentimiento para la atención a distancia. No tendrás que crear una contraseña.</p></li>
         <li><h3>Paga por transferencia</h3><p class="suave">El precio se mostrará antes de reservar. La cita se confirma cuando se verifica el pago.</p></li>
         <li><h3>Entra a la videollamada</h3><p class="suave">Pruebas la cámara y el micrófono, esperas en la sala y el médico te admite.</p></li>
         <li><h3>Recibe tus documentos</h3><p class="suave">Descargas en PDF lo que el médico te entregue y, si hace falta, reservas un control.</p></li>
-      </ol>
+      </ol><!--/preparacion--><!--abierta <ol class="pasos">
+        <li><h3>Pide tu cita</h3><p class="suave">Escríbenos por WhatsApp el día y la hora que prefieres. Te decimos qué horarios hay, en hora de Colombia.</p></li>
+        <li><h3>Paga por transferencia</h3><p class="suave">Te enviamos los datos de la cuenta. La cita se confirma cuando verificamos el pago en el banco.</p></li>
+        <li><h3>Recibe tu enlace</h3><p class="suave">Te llega un enlace de Google Meet solo para tu cita. No lo compartas.</p></li>
+        <li><h3>Entra a la videollamada</h3><p class="suave">Ten a la mano tu documento. El médico confirma quién eres y te pide el consentimiento antes de empezar.</p></li>
+        <li><h3>Recibe tus documentos</h3><p class="suave">El médico te entrega en PDF la fórmula, las órdenes o el resumen que necesites.</p></li>
+      </ol> /abierta-->
     </section>
 
     <section class="ancho dudas">
@@ -131,8 +145,16 @@
       </div>
       <div>
         <h2>¿Qué necesitaré?</h2>
-        <p class="suave">Un celular o computador con cámara y micrófono, buena conexión, un lugar tranquilo y tu documento de identidad.</p>
+        <p class="suave">Un celular o computador con cámara y micrófono, buena conexión, un lugar tranquilo y tu documento de identidad.<!--abierta  En el celular, instala antes la aplicación Google Meet. /abierta--></p>
+      </div><!--abierta 
+      <div>
+        <h2>¿Quién ve la videollamada?</h2>
+        <p class="suave">En la llamada están solo tú y el médico, que no la graba. La llamada pasa por Google Meet, un servicio de Google que maneja los datos de conexión según sus políticas.</p>
       </div>
+      <div>
+        <h2>¿Y si falla la llamada?</h2>
+        <p class="suave">Si falla la conexión, el médico te llama al celular y acuerdan cómo seguir. Si no se pudo hacer la consulta, eliges otra hora o te devolvemos el dinero.</p>
+      </div> /abierta-->
       <div>
         <h2>¿Y para una urgencia?</h2>
         <p class="suave">No uses este servicio. En Colombia, <a href="tel:123">llama al 123</a> o ve a urgencias.</p>
