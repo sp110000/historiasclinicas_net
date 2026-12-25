@@ -505,4 +505,86 @@ void main() {
       reason: 'pendientes en el desbloqueo',
     );
   });
+
+  test('una ficha creada a mano conserva todos sus campos', () async {
+    final banco = await _consultorioConPacientes();
+    final ahora = banco.servicio.reloj.ahora();
+    final f = await banco.servicio.indice.crearFicha(
+      FichaPaciente(
+        id: '',
+        clave: '',
+        creado: ahora,
+        actualizado: ahora,
+        nombres: 'Ana',
+        ocupacion: 'Docente',
+        aseguradora: 'Aseguradora X',
+        contactoEmergencia: 'Contacto Ficticio',
+        notas: 'Nota interna',
+      ),
+    );
+    final g = banco.servicio.indice.ficha(f.id)!;
+    expect(
+      [g.ocupacion, g.aseguradora, g.contactoEmergencia, g.notas],
+      ['Docente', 'Aseguradora X', 'Contacto Ficticio', 'Nota interna'],
+    );
+  });
+
+  testWidgets('trae los datos de telemedicina y rechaza otros archivos', (
+    t,
+  ) async {
+    final banco = await _consultorioConPacientes();
+    Uint8List json(Object o) => utf8.encode(jsonEncode(o));
+    var archivo = json({'paciente': <String, Object>{}});
+    await _montar(
+      t,
+      banco: banco,
+      extra: [
+        elegirDatosTelemedicinaProvider.overrideWithValue(
+          () async => ArchivoAbierto(nombre: 'p.json', bytes: archivo),
+        ),
+      ],
+    );
+    await t.tap(find.text('Paciente'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Traer datos de telemedicina'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('no es de telemedicina'), findsOneWidget);
+
+    archivo = json({
+      'formato': 'historiasclinicas.net/telemedicina-paciente',
+      'version': 1,
+      'paciente': {
+        'primerApellido': 'Ficticia',
+        'segundoApellido': 'Prueba',
+        'nombres': 'Ana',
+        'tipoDocumento': 'CC',
+        'numeroDocumento': '900000777',
+        'fechaNacimiento': '1990-05-20',
+        'telefono': '3000000000',
+        'correo': 'ana@ejemplo.test',
+        'contactoEmergencia': 'Contacto Ficticio · 3000000001',
+      },
+    });
+    await t.tap(find.text('Traer datos de telemedicina'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('no es de telemedicina'), findsNothing);
+    expect(find.text('Ficticia'), findsOneWidget);
+    expect(
+      banco.servicio.indice.fichasActivas.where(
+        (f) => f.numeroDocumento == '900000777',
+      ),
+      isEmpty,
+      reason: 'nada se guarda hasta que el médico confirma',
+    );
+    await t.tap(find.text('Crear ficha'));
+    await t.pumpAndSettle();
+    final f = banco.servicio.indice.fichasActivas.singleWhere(
+      (f) => f.numeroDocumento == '900000777',
+    );
+    expect(f.nombres, 'Ana');
+    expect(f.fechaNacimiento, DateTime(1990, 5, 20));
+    expect(f.correo, 'ana@ejemplo.test');
+    expect(f.contactoEmergencia, 'Contacto Ficticio · 3000000001');
+    await _terminar(t);
+  });
 }

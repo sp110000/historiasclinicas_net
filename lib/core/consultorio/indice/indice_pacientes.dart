@@ -809,8 +809,12 @@ class IndicePacientes {
           correo: borrador.correo,
           direccion: borrador.direccion,
           ciudad: borrador.ciudad,
+          ocupacion: borrador.ocupacion,
+          aseguradora: borrador.aseguradora,
+          contactoEmergencia: borrador.contactoEmergencia,
           lineas: borrador.lineas,
           etiquetas: borrador.etiquetas,
+          notas: borrador.notas,
         );
     await guardarFicha(ficha);
     return ficha;
