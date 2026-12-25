@@ -13,7 +13,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/tema.dart';
-import '../../../core/consultorio/plataforma/enlaces.dart';
 import '../../../core/vierordt/abrir_vierordt.dart';
 import '../../../core/vierordt/logo_vierordt.dart';
 import '../../../core/widgets/logos_menu.dart';
@@ -25,6 +24,7 @@ import '../../historia/widgets/avisos.dart';
 import '../desbloqueo/pantalla_desbloqueo.dart';
 import '../../medico/medico_provider.dart';
 import '../estado/consultorio_provider.dart';
+import '../estado/pacientes_provider.dart' show abrirEnlaceProvider;
 import '../estado/presentacion_provider.dart';
 import '../pacientes/franja_ficha.dart';
 import '../respaldo/flujos_respaldo.dart';
@@ -41,6 +41,19 @@ const _urlAerospace = 'https://aerospace.historiasclinicas.net/';
 const _urlAcademia = 'https://academia.historiasclinicas.net/';
 const _urlVideoScopeStudio = 'https://studio.historiasclinicas.net/';
 
+/// A dónde lleva «Telemedicina»: la plataforma, si la compilación trae
+/// `--dart-define=TELEMEDICINA_URL=https://…`; si no (vacía o sin https), la
+/// página de presentación de este mismo sitio. Así el botón nunca abre una
+/// página caída.
+String urlTelemedicina([
+  String configurada = const String.fromEnvironment('TELEMEDICINA_URL'),
+]) {
+  final u = Uri.tryParse(configurada.trim());
+  return u != null && u.scheme == 'https' && u.host.isNotEmpty
+      ? u.toString()
+      : 'telemedicina.html';
+}
+
 /// Un destino de la navegación del consultorio.
 class DestinoConsultorio {
   const DestinoConsultorio({
@@ -51,6 +64,7 @@ class DestinoConsultorio {
     this.requiereDesbloqueo = true,
     this.etiquetaRiel,
     this.externo = false,
+    this.publico = false,
   });
 
   final String ruta;
@@ -67,6 +81,9 @@ class DestinoConsultorio {
   /// No es una pantalla del consultorio: elegirlo abre otra app en una
   /// pestaña nueva (Vierordt) y nunca queda seleccionado.
   final bool externo;
+
+  /// Se abre también sin token: nunca sale difuminado ni con candado.
+  final bool publico;
 }
 
 /// Destinos del consultorio (pregunta 51); Imágenes (ecografías) y
@@ -127,12 +144,22 @@ const destinosConsultorio = [
   // Ruta sin «/» inicial: nunca coincide con la ubicación, así que nunca
   // queda marcado como la pantalla actual.
   DestinoConsultorio(
+    ruta: 'telemedicina/',
+    etiqueta: 'Telemedicina',
+    icono: Icons.video_call_outlined, // se dibuja _PintorTelemedicina
+    iconoActivo: Icons.video_call,
+    requiereDesbloqueo: false,
+    externo: true,
+    publico: true,
+  ),
+  DestinoConsultorio(
     ruta: 'academia/',
     etiqueta: 'Academia',
     icono: Icons.school_outlined,
     iconoActivo: Icons.school,
     requiereDesbloqueo: false,
     externo: true,
+    publico: true,
   ),
   DestinoConsultorio(
     ruta: 'vierordt/',
@@ -196,15 +223,14 @@ final _grupos = <int, String>{
       i: 'Consulta'
     else if (d.ruta == '/caja')
       i: 'Consultorio'
-    else if (d.ruta == 'academia/')
+    else if (d.ruta == 'telemedicina/')
       i: 'Herramientas',
 };
 
-/// Sin token no salen en el menú (no hay nada que ajustar todavía).
-const _ocultosSinToken = {'/descargas', '/ajustes'};
-
+/// Sin token salen difuminados y con candado: las herramientas que no son
+/// públicas y, debajo, Descargas y Ajustes.
 bool _bloqueadoSinToken(DestinoConsultorio d) =>
-    d.externo && d.ruta != 'academia/';
+    !d.publico && (d.externo || d.ruta == '/descargas' || d.ruta == '/ajustes');
 
 /// Rutas que se muestran tal cual aunque el consultorio esté bloqueado.
 // Descargas no tiene datos del consultorio: se ve también bloqueado.
@@ -312,19 +338,22 @@ class _ContenedorConsultorioState extends ConsumerState<ContenedorConsultorio> {
 
     void ir(int i) {
       final d = destinosConsultorio[i];
-      if (sinToken && d.ruta != 'academia/') {
+      if (sinToken && !d.publico) {
         if (i != 0) _pedirIngreso();
       } else if (d.externo) {
-        if (d.ruta == 'videoscope/') {
-          abrirEnlaceExterno(_urlVideoScope);
+        final abrir = ref.read(abrirEnlaceProvider);
+        if (d.ruta == 'telemedicina/') {
+          abrir(urlTelemedicina());
+        } else if (d.ruta == 'videoscope/') {
+          abrir(_urlVideoScope);
         } else if (d.ruta == 'videoscopestudio/') {
-          abrirEnlaceExterno(_urlVideoScopeStudio);
+          abrir(_urlVideoScopeStudio);
         } else if (d.ruta == 'videoscopefilms/') {
-          abrirEnlaceExterno(_urlVideoScopeFilms);
+          abrir(_urlVideoScopeFilms);
         } else if (d.ruta == 'aerospace/') {
-          abrirEnlaceExterno(_urlAerospace);
+          abrir(_urlAerospace);
         } else if (d.ruta == 'academia/') {
-          abrirEnlaceExterno(_urlAcademia);
+          abrir(_urlAcademia);
         } else {
           abrirVierordt();
         }
@@ -531,8 +560,9 @@ class MenuEscritorio extends StatelessWidget {
     this.sinToken = false,
   });
 
-  /// Falta el token: solo se abre Academia; las demás herramientas salen
-  /// difuminadas y con candado.
+  /// Falta el token: solo se abren las públicas (Telemedicina y Academia);
+  /// las demás herramientas, Descargas y Ajustes salen difuminados y con
+  /// candado.
   final bool sinToken;
 
   final int indice;
@@ -605,32 +635,31 @@ class MenuEscritorio extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (final (i, d) in destinosConsultorio.indexed)
-                    if (!sinToken || !_ocultosSinToken.contains(d.ruta)) ...[
-                      if (_grupos[i] != null && i > 1)
-                        const Padding(
-                          padding: EdgeInsets.fromLTRB(10, 10, 10, 0),
-                          child: Divider(height: 1),
-                        ),
-                      if (_grupos[i] case final g?)
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(10, 12, 10, 4),
-                          child: Text(
-                            g,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: ColoresMarca.tintaSuave,
-                            ),
+                  for (final (i, d) in destinosConsultorio.indexed) ...[
+                    if (_grupos[i] != null && i > 1)
+                      const Padding(
+                        padding: EdgeInsets.fromLTRB(10, 10, 10, 0),
+                        child: Divider(height: 1),
+                      ),
+                    if (_grupos[i] case final g?)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(10, 12, 10, 4),
+                        child: Text(
+                          g,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: ColoresMarca.tintaSuave,
                           ),
                         ),
-                      _ItemMenu(
-                        bloqueado: sinToken && _bloqueadoSinToken(d),
-                        destino: d,
-                        activo: i == indice && !d.externo,
-                        alPulsar: () => alElegir(i),
                       ),
-                    ],
+                    _ItemMenu(
+                      bloqueado: sinToken && _bloqueadoSinToken(d),
+                      destino: d,
+                      activo: i == indice && !d.externo,
+                      alPulsar: () => alElegir(i),
+                    ),
+                  ],
                   const _MarcaAutor(),
                 ],
               ),
@@ -784,7 +813,7 @@ class _ItemMenu extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (destino.externo)
+                if (destino.externo || bloqueado)
                   Icon(
                     bloqueado ? Icons.lock_outline : Icons.open_in_new,
                     size: bloqueado ? 18 : 14,
@@ -878,8 +907,9 @@ class _MenuLateral extends StatelessWidget {
     this.sinToken = false,
   });
 
-  /// Falta el token: solo se abre Academia; las demás herramientas salen
-  /// difuminadas y con candado.
+  /// Falta el token: solo se abren las públicas (Telemedicina y Academia);
+  /// las demás herramientas, Descargas y Ajustes salen difuminados y con
+  /// candado.
   final bool sinToken;
 
   final int indice;
@@ -912,41 +942,40 @@ class _MenuLateral extends StatelessWidget {
             label: const Text('Buscar'),
           ),
         ),
-        for (final (i, d) in destinosConsultorio.indexed)
-          if (!sinToken || !_ocultosSinToken.contains(d.ruta)) ...[
-            if (_grupos[i] case final g?)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(28, 14, 16, 6),
-                child: Text(g, style: EstilosMarca.rotulo),
-              ),
-            NavigationDrawerDestination(
-              icon: _difuminar(
-                sinToken && _bloqueadoSinToken(d),
-                _iconoDestino(d, size: 24),
-              ),
-              selectedIcon: _iconoDestino(d, activo: true, size: 24),
-              label: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 180),
-                child: sinToken && _bloqueadoSinToken(d)
-                    ? Row(
-                        children: [
-                          Expanded(
-                            child: _difuminar(
-                              true,
-                              Text(d.etiqueta, maxLines: 2),
-                            ),
-                          ),
-                          const Icon(
-                            Icons.lock_outline,
-                            size: 18,
-                            semanticLabel: 'disponible con tu token',
-                          ),
-                        ],
-                      )
-                    : Text(d.etiqueta, maxLines: 2),
-              ),
+        for (final (i, d) in destinosConsultorio.indexed) ...[
+          if (_grupos[i] case final g?)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(28, 14, 16, 6),
+              child: Text(g, style: EstilosMarca.rotulo),
             ),
-          ],
+          NavigationDrawerDestination(
+            icon: _difuminar(
+              sinToken && _bloqueadoSinToken(d),
+              _iconoDestino(d, size: 24),
+            ),
+            selectedIcon: _iconoDestino(d, activo: true, size: 24),
+            label: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 180),
+              child: sinToken && _bloqueadoSinToken(d)
+                  ? Row(
+                      children: [
+                        Expanded(
+                          child: _difuminar(
+                            true,
+                            Text(d.etiqueta, maxLines: 2),
+                          ),
+                        ),
+                        const Icon(
+                          Icons.lock_outline,
+                          size: 18,
+                          semanticLabel: 'disponible con tu token',
+                        ),
+                      ],
+                    )
+                  : Text(d.etiqueta, maxLines: 2),
+            ),
+          ),
+        ],
         const _MarcaAutor(),
       ],
     );
@@ -1020,7 +1049,52 @@ class _PintorEstetoscopio extends CustomPainter {
   bool shouldRepaint(_PintorEstetoscopio old) => old.color != color;
 }
 
+/// Cámara de video con una cruz médica, de línea: el ícono de Telemedicina.
+class _PintorTelemedicina extends CustomPainter {
+  const _PintorTelemedicina(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / 24, size.height / 24);
+    final trazo = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    canvas
+      ..drawRRect(
+        RRect.fromLTRBR(1.5, 5, 16, 19, const Radius.circular(3)),
+        trazo,
+      )
+      ..drawPath(
+        Path()
+          // Lente
+          ..moveTo(16, 10.5)
+          ..lineTo(22.5, 7)
+          ..lineTo(22.5, 17)
+          ..lineTo(16, 13.5)
+          // Cruz
+          ..moveTo(8.75, 9)
+          ..lineTo(8.75, 15)
+          ..moveTo(5.75, 12)
+          ..lineTo(11.75, 12),
+        trazo,
+      );
+  }
+
+  @override
+  bool shouldRepaint(_PintorTelemedicina old) => old.color != color;
+}
+
 Widget _logoExterno(String ruta, {double size = 24}) => switch (ruta) {
+  'telemedicina/' => CustomPaint(
+    key: const ValueKey('icono-telemedicina'),
+    size: Size.square(size),
+    painter: const _PintorTelemedicina(ColoresMarca.marca),
+  ),
   'aerospace/' => ClipOval(child: LogoMenu.aerospace.icono(size)),
   'videoscope/' => LogoMenu.videoScope.icono(size),
   'videoscopestudio/' => LogoMenu.studio.icono(size),

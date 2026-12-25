@@ -33,6 +33,7 @@ El token es una firma Ed25519 de un identificador al azar del navegador. No sirv
    |---|---|
    | `ACCESO_CLAVE_PUBLICA` | La clave pública que muestra `emitir.html`. Reemplaza la que trae `pages.yml`. Para que los tokens anteriores sigan sirviendo, pon las dos separadas por coma. |
    | `ACCESO_WHATSAPP` | Opcional. Tu WhatsApp con indicativo, `573…`: agrega el botón «Ayuda». |
+   | `TELEMEDICINA_URL` | Opcional. A dónde lleva el botón «Telemedicina», con `https://`. Sin ella abre `telemedicina.html`, la página que explica que está en preparación. Ponla cuando `https://telemedicina.historiasclinicas.net` ya abra: también cambian `telemedicina.html` y `conoce.html`. La página está en el repositorio `telemedicina`, carpeta `pagina/`. |
 
 4. Vuelve a ejecutar «Publicar en GitHub Pages».
 
@@ -45,6 +46,8 @@ Para dejar de pedir el token, borra la clave de `pages.yml` y la variable, y pub
 - A quien ya tiene un consultorio creado en ese navegador, o restaura un respaldo. La custodia de las historias es del médico: nunca se le cierran sus datos.
 
 Desde el 24/12/2026 se le pide a todos los demás, también a quien ya usaba la historia o la receta. Lo que tenía guardado no se borra: vuelve a verse al activar.
+
+- **Telemedicina y Academia** se abren sin token (`publico: true` en `DestinoConsultorio`).
 
 ## Límites
 
