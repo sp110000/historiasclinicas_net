@@ -24,6 +24,7 @@ import path from 'node:path';
 import { chromium } from 'playwright';
 
 import { crearServidor } from './servidor.mjs';
+import { probarCalculadoras } from './calculadoras.mjs';
 
 const SITIO = path.resolve(process.env.SITIO ?? 'build/web');
 const OUT = path.resolve(process.env.OUT_DIR ?? 'build/e2e');
@@ -239,6 +240,13 @@ await esperarApp(otra);
 await otra.close();
 paginaActual = page;
 paso('Sin conexión: una pestaña nueva también abre la app');
+
+execFileSync(process.execPath, ['--test', 'tool/calculadoras/pruebas.mjs']);
+const calculadoras = await vigilar(await context.newPage());
+await probarCalculadoras(calculadoras, BASE, OUT);
+await calculadoras.close();
+paginaActual = page;
+paso('Calculadoras sin red en móvil y escritorio');
 
 await escribir(page, 'Primer apellido *', 'Ríos');
 await escribir(page, 'Nombres *', 'Marta');

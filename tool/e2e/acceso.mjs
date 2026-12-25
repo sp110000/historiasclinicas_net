@@ -69,6 +69,14 @@ const telemedicina = async (p, nombre) => {
   await t.close();
 };
 
+const calculadoras = async (p) => {
+  const [t] = await Promise.all([p.context().waitForEvent('page'), boton(p, /^Calculadoras/).click()]);
+  await t.getByRole('heading', { level: 1, name: 'Calculadoras clínicas' }).waitFor();
+  assert.equal(t.url(), servidor.base + 'calculadoras/');
+  await t.getByRole('link', { name: /Índice de masa corporal/ }).first().waitFor();
+  await t.close();
+};
+
 try {
   await pagina.goto(servidor.base);
   await semantica(pagina);
@@ -80,6 +88,7 @@ try {
   await telemedicina(pagina, 'telemedicina_1440');
   await contexto.setOffline(true);
   await telemedicina(pagina);
+  await calculadoras(pagina);
   await contexto.setOffline(false);
   await boton(pagina, /^VideoScope, disponible con tu token/).click();
   await pagina.getByText(/Ingresa con tu token/).first().waitFor({ state: 'attached' });
@@ -116,6 +125,7 @@ try {
   await pagina.getByText('Crea tu frase de acceso').first().waitFor({ state: 'attached' });
   await foto(pagina, 'activado');
   await telemedicina(pagina);
+  await calculadoras(pagina);
   console.log('✓ Comprar, volver más tarde y activarse sola');
 
   await contexto.setOffline(true);
@@ -233,6 +243,8 @@ try {
     await movil.mouse.wheel(0, -2000);
     await movil.waitForTimeout(500);
     await telemedicina(movil, storageState ? null : 'telemedicina_390');
+    await boton(movil, /Menú del consultorio/).click();
+    await calculadoras(movil);
   }
   assert.deepEqual(errores, []);
   console.log('✓ Celular: Telemedicina abre con y sin token');

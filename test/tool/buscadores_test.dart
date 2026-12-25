@@ -35,6 +35,7 @@ void main() {
   test('las páginas públicas se pueden indexar y están en el mapa', () {
     for (final (ruta, url) in [
       ('index.html', sitio),
+      ('calculadoras/index.html', '${sitio}calculadoras/'),
       ('conoce.html', '${sitio}conoce.html'),
       ('telemedicina.html', '${sitio}telemedicina.html'),
     ]) {
