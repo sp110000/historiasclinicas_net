@@ -64,6 +64,8 @@ void main() {
       await t.pumpAndSettle();
       await t.tap(find.byTooltip('Minimizar y ver los canales'));
       await t.pump();
+      await t.ensureVisible(find.byTooltip('Abrir la televisión'));
+      await t.pumpAndSettle();
       await t.tap(find.byTooltip('Abrir la televisión'));
       await t.pump();
       expect(t.getSize(find.byType(TarjetaTv)).height, abierta);

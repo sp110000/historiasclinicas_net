@@ -41,6 +41,51 @@ globalThis.CANALES = [
     senal: 'https://rtvelivestream.rtve.es/rtvesec/24h/24h_main_dvr.m3u8',
   },
   {
+    id: 'fifa',
+    nombre: 'FIFA+ Español',
+    senal: 'https://6c849fb3.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/TEctbXhfRklGQVBsdXNTcGFuaXNoLTFfSExT/playlist.m3u8',
+  },
+  {
+    id: 'redbull',
+    nombre: 'Red Bull TV (inglés)',
+    senal: 'https://freqsyndlin.redbull.com/644/vizio/hls/master/playlist.m3u8',
+  },
+  {
+    id: 'bein',
+    nombre: 'beIN Sports Xtra Español',
+    senal: 'https://bein-esp-xumo.amagi.tv/playlist.m3u8',
+  },
+  {
+    id: 'rcn-mas',
+    nombre: 'RCN Más',
+    senal: 'https://rcntv-rcnmas-1-us.plex.wurl.tv/playlist.m3u8',
+  },
+  {
+    id: 'tve-star',
+    nombre: 'TVE Star',
+    senal: 'https://rtvelivestream-rtveplayplus.rtve.es/rtvesec/int/star_main_dvr_1080.m3u8',
+  },
+  {
+    id: 'bom-cine',
+    nombre: 'Bom Cine',
+    senal: 'https://squirrel.cdn.plenitas.pro/bomcine/hls/master.m3u8',
+  },
+  {
+    id: 'squirrel',
+    nombre: 'Squirrel',
+    senal: 'https://squirrel.cdn.plenitas.pro/squirrel-es/hls/master.m3u8',
+  },
+  {
+    id: 'squirrel2',
+    nombre: 'Squirrel 2',
+    senal: 'https://squirrel.cdn.plenitas.pro/squirreldos/hls/master.m3u8',
+  },
+  {
+    id: 'filmex',
+    nombre: 'Filmex Clásico',
+    senal: 'https://filmex-filmexclasico-xumo.amagi.tv/playlist.m3u8',
+  },
+  {
     id: 'telepacifico',
     nombre: 'Telepacífico',
     senal: 'https://play.cdn.enetres.net/6E5C615AA5FF4123ACAF0DAB57B7B8DC021/022/playlist.m3u8',
