@@ -101,10 +101,20 @@
     .fin .boton { background: #f4f8ff; color: #020d1f; margin-top: 32px; }
     .enlaces { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 64px; font-size: 17px; }
     .enlaces a { padding-block: 10px; }
-    /* Marca de agua: grande y tenue, pero con contraste para leerla y tocarla. */
-    .ecosistema { list-style: none; margin: 56px 0 -0.09em; padding: 0 22px; font-size: calc((100vw - 60px) / 8.6); line-height: 1; letter-spacing: -.055em; font-weight: 600; }
-    .ecosistema a { display: block; width: fit-content; white-space: nowrap; text-decoration: none; color: #4a6791; transition: color .25s; }
-    .ecosistema a:hover, .ecosistema a:focus-visible { color: #f4f8ff; }
+    /* Ecosistema: desfile horizontal que se mueve solo, con nombres pequeños. */
+    .ecosistema { overflow: hidden; display: flex; width: 100%; margin: 48px 0 40px;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+    .desfile { list-style: none; margin: 0; padding: 0 clamp(24px, 5vw, 52px) 0 0; flex: 0 0 auto; display: flex; gap: clamp(24px, 5vw, 52px); animation: desfile 34s linear infinite; }
+    .ecosistema:hover .desfile, .ecosistema:focus-within .desfile { animation-play-state: paused; }
+    .desfile a { display: block; white-space: nowrap; text-decoration: none; color: #4a6791; font-size: clamp(18px, 3.2vw, 32px); font-weight: 600; letter-spacing: -.03em; padding-block: 12px; transition: color .25s; }
+    .desfile a:hover, .desfile a:focus-visible { color: #f4f8ff; }
+    @keyframes desfile { to { transform: translateX(-100%); } }
+    @media (prefers-reduced-motion: reduce) {
+      .ecosistema { overflow-x: auto; }
+      .desfile { animation: none; }
+      .desfile[aria-hidden="true"] { display: none; }
+    }
 
     @media (min-width: 760px) {
       .portada > .abajo { grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: start; }
@@ -230,8 +240,8 @@
         <a href="https://academia.historiasclinicas.net/politicas">Términos y políticas</a>
       </nav>
     </div>
-    <nav aria-label="Ecosistema de apps">
-      <ul class="ecosistema">
+    <nav class="ecosistema" aria-label="Ecosistema de apps">
+      <ul class="desfile">
         <li><a href="https://academia.historiasclinicas.net/">Academia</a></li>
         <li><a href="https://telemedicina.historiasclinicas.net/">Telemedicina</a></li>
         <li><a href="https://anticristo.historiasclinicas.net/">Anticristo AI</a></li>
@@ -240,6 +250,16 @@
         <li><a href="https://www.youtube.com/@VideoScopeFilms">VideoScope Films</a></li>
         <li><a href="https://aerospace.historiasclinicas.net/">Toysco Aerospace</a></li>
         <li><a href="./">historiasclinicas.net</a></li>
+      </ul>
+      <ul class="desfile" aria-hidden="true">
+        <li><a tabindex="-1" href="https://academia.historiasclinicas.net/">Academia</a></li>
+        <li><a tabindex="-1" href="https://telemedicina.historiasclinicas.net/">Telemedicina</a></li>
+        <li><a tabindex="-1" href="https://anticristo.historiasclinicas.net/">Anticristo AI</a></li>
+        <li><a tabindex="-1" href="https://videoscope.historiasclinicas.net/">VideoScope</a></li>
+        <li><a tabindex="-1" href="https://studio.historiasclinicas.net/">VideoScope Studio</a></li>
+        <li><a tabindex="-1" href="https://www.youtube.com/@VideoScopeFilms">VideoScope Films</a></li>
+        <li><a tabindex="-1" href="https://aerospace.historiasclinicas.net/">Toysco Aerospace</a></li>
+        <li><a tabindex="-1" href="./">historiasclinicas.net</a></li>
       </ul>
     </nav>
   </footer>
