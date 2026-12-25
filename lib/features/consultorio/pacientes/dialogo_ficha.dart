@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/tema.dart';
 import '../../../core/consultorio/modelos/ficha_paciente.dart';
+import '../../../core/consultorio/paciente_telemedicina.dart';
 import '../../../core/pais/pais_provider.dart';
 import '../../../core/pais/perfil_pais.dart';
 import '../../../core/widgets/campos.dart';
@@ -40,6 +41,9 @@ class _DialogoFichaState extends ConsumerState<_DialogoFicha> {
   String? _error;
   var _guardando = false;
 
+  /// Cambia al traer datos: los campos se vuelven a armar con ellos.
+  var _carga = 0;
+
   bool get _nueva => widget.ficha == null;
 
   @override
@@ -64,6 +68,25 @@ class _DialogoFichaState extends ConsumerState<_DialogoFicha> {
 
   void _cambiar(FichaPaciente Function(FichaPaciente f) cambio) =>
       setState(() => _f = cambio(_f));
+
+  Future<void> _traerDeTelemedicina() async {
+    final archivo = await ref.read(elegirDatosTelemedicinaProvider)();
+    if (archivo == null || !mounted) return;
+    try {
+      var f = leerPacienteTelemedicina(archivo.bytes, _f);
+      final tipos = ref.read(paisProvider).perfil.tiposDocumento;
+      if (!tipos.any((o) => o.codigo == f.tipoDocumento)) {
+        f = f.copyWith(tipoDocumento: _f.tipoDocumento);
+      }
+      setState(() {
+        _f = f;
+        _carga++;
+        _error = null;
+      });
+    } on FormatException catch (e) {
+      setState(() => _error = e.message);
+    }
+  }
 
   Future<void> _guardar() async {
     if (_f.primerApellido.trim().isEmpty && _f.nombres.trim().isEmpty) {
@@ -125,8 +148,19 @@ class _DialogoFichaState extends ConsumerState<_DialogoFicha> {
         width: 640,
         child: SingleChildScrollView(
           child: Column(
+            key: ValueKey(_carga),
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (_nueva)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: _guardando ? null : _traerDeTelemedicina,
+                    icon: const Icon(Icons.video_call_outlined),
+                    label: const Text('Traer datos de telemedicina'),
+                  ),
+                ),
+              if (_nueva) const SizedBox(height: 8),
               if (!_nueva)
                 const Padding(
                   padding: EdgeInsets.only(bottom: 12),

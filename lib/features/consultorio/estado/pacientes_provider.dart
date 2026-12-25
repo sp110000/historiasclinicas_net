@@ -42,6 +42,10 @@ final elegirPdfsProvider = Provider<Future<List<ArchivoAbierto>> Function()>(
   (ref) => archivos.elegirPdfs,
 );
 
+/// Elige el archivo de datos de telemedicina. Las pruebas lo sustituyen.
+final elegirDatosTelemedicinaProvider =
+    Provider<Future<ArchivoAbierto?> Function()>((ref) => archivos.elegirJson);
+
 /// Muestra un PDF guardado en la vista de impresión del navegador (desde
 /// ahí se ve, se imprime o se guarda). Las pruebas lo sustituyen.
 final verPdfProvider = Provider<Future<void> Function(Uint8List, String)>(
