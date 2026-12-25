@@ -162,7 +162,7 @@ class _TarjetaTvState extends State<TarjetaTv> {
   );
 
   Widget _pantalla() => _encendida
-      ? marco.marcoTv(_canal.id)
+      ? KeyedSubtree(key: ValueKey(_canal.id), child: marco.marcoTv(_canal.id))
       : InkWell(
           onTap: _encender,
           child: Ink(
