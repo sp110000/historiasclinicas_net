@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:historiasclinicas_net/features/consultorio/acceso/marco_acceso.dart';
+import 'package:historiasclinicas_net/features/consultorio/television/canales.dart';
 import 'package:historiasclinicas_net/features/consultorio/television/tarjeta_tv.dart';
 
 import '../../tool/pwa/generar_service_worker.dart';
@@ -40,9 +41,29 @@ void main() {
       await t.pump();
       // No se quita: solo se minimiza y se vuelve a abrir.
       final abierta = t.getSize(find.byType(TarjetaTv)).height;
-      await t.tap(find.byTooltip('Minimizar la televisión'));
+      await t.tap(find.byTooltip('Minimizar y ver los canales'));
       await t.pump();
-      expect(t.getSize(find.byType(TarjetaTv)).height, lessThan(60));
+      // Minimizada: un icono por canal, de a tres por fila.
+      final iconos = [
+        for (final c in canalesTv) t.getRect(find.byTooltip(c.nombre)),
+      ];
+      expect(iconos.where((r) => r.top == iconos.first.top).length, 3);
+      expect(iconos.first.height, greaterThanOrEqualTo(44));
+      expect(
+        t
+            .getRect(find.byType(TarjetaTv))
+            .overlaps(t.getRect(find.byKey(const Key('formulario')))),
+        false,
+      );
+      await t.ensureVisible(find.byTooltip(canalesTv[4].nombre));
+      await t.pumpAndSettle();
+      await t.tap(find.byTooltip(canalesTv[4].nombre));
+      await t.pump();
+      expect(find.text(canalesTv[4].nombre), findsOneWidget);
+      await t.ensureVisible(find.byTooltip('Minimizar y ver los canales'));
+      await t.pumpAndSettle();
+      await t.tap(find.byTooltip('Minimizar y ver los canales'));
+      await t.pump();
       await t.tap(find.byTooltip('Abrir la televisión'));
       await t.pump();
       expect(t.getSize(find.byType(TarjetaTv)).height, abierta);
@@ -61,5 +82,20 @@ void main() {
     expect(cabeceras, isNot(contains('connect-src https:')));
     final canales = File('web/tv/canal.js').readAsStringSync();
     expect(canales, isNot(contains("'http://")));
+    // Cada icono tiene su dirección, en el mismo orden.
+    expect(
+      [
+        for (final m in RegExp(
+          r"^    id: '(.+)',$",
+          multiLine: true,
+        ).allMatches(canales))
+          m[1],
+      ],
+      [for (final c in canalesTv) c.id],
+    );
+    // Texto blanco legible sobre cada icono (WCAG AA).
+    for (final c in canalesTv) {
+      expect(1.05 / (c.color.computeLuminance() + 0.05), greaterThan(4.5));
+    }
   });
 }

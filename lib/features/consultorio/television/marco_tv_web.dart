@@ -8,7 +8,7 @@ bool hayInternetTv() => web.window.navigator.onLine;
 
 /// `web/tv/` en un marco aislado: sin `allow-same-origin` no puede leer el
 /// almacenamiento del consultorio, y su CSP es otra (docs/TELEVISION.md).
-Widget marcoTv() => HtmlElementView.fromTagName(
+Widget marcoTv(String canal) => HtmlElementView.fromTagName(
   tagName: 'iframe',
   onElementCreated: (e) {
     final m = e as web.HTMLIFrameElement;
@@ -20,6 +20,6 @@ Widget marcoTv() => HtmlElementView.fromTagName(
       ..border = '0'
       ..width = '100%'
       ..height = '100%';
-    m.src = 'tv/index.html';
+    m.src = 'tv/index.html#$canal';
   },
 );

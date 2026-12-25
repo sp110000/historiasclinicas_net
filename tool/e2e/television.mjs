@@ -3,7 +3,7 @@
 // consultorio y avisa sin internet, si el canal falla o si bloquea CORS.
 // Usa la compilación de acceso.mjs, sin su `_headers` (como en GitHub Pages):
 //   SITIO=… node tool/e2e/television.mjs
-// Con REAL=1 prueba además el canal verdadero de web/tv/canal.js.
+// Con REAL=1 prueba además los canales verdaderos de web/tv/canal.js.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -150,7 +150,7 @@ try {
   await t.marco.getByText(/Sin internet/).waitFor();
   await t.c.setOffline(false);
   await t.marco.getByText('AL AIRE').waitFor({ timeout: 20000 });
-  await t.p.getByRole('button', { name: 'Minimizar la televisión' }).click();
+  await t.p.getByRole('button', { name: 'Minimizar y ver los canales' }).click();
   await t.p.locator('iframe').waitFor({ state: 'detached' }); // ni video ni sonido
   await t.p.waitForTimeout(500);
   const pedidos = t.pedidos.length;
@@ -171,30 +171,49 @@ try {
   await t.c.close();
   console.log('✓ Sin internet lo dice, vuelve sola; minimizada se calla y al abrir vuelve');
 
-  // Señal caída, señal sin CORS y luego una que sirve.
-  const senal = (h) => ({ nombre: h, senal: `https://${h}.ejemplo.org/a.m3u8` });
-  const red = (r) => (r.request().url().includes('videos') ? ok(r) : r.request().url().includes('sincors') ? r.fulfill({ body: '#EXTM3U' }) : r.fulfill({ status: 404 }));
-  t = await probar([senal('caida'), senal('sincors'), ...programa], { red });
+  // Un canal caído y otro sin CORS avisan; desde la cuadrícula se elige otro.
+  const senal = (id) => ({ id, nombre: id, senal: `https://${id}.ejemplo.org/a.m3u8` });
+  const red = (r) => (r.request().url().includes('videos') ? ok(r) : r.request().url().includes('france24') ? r.fulfill({ body: '#EXTM3U' }) : r.fulfill({ status: 404 }));
+  t = await probar([senal('dw'), senal('france24'), { ...programa[0], id: 'umsa' }], { red });
+  const caido = t.marco.getByText('Este canal no está disponible ahora. Puedes elegir otro.');
+  const elegir = async (n) => {
+    await t.p.getByRole('button', { name: 'Minimizar y ver los canales' }).click();
+    await t.p.screenshot({ path: `${salida}/cuadricula.png` });
+    await t.p.getByRole('button', { name: n }).click();
+  };
   await t.boton.click();
-  await t.marco.getByText('Canal propio').waitFor({ timeout: 40000 });
-  await t.c.close();
-  t = await probar([senal('caida'), senal('sincors')], { red });
-  await t.boton.click();
-  await t.marco.getByText('El canal no está disponible en este momento.').waitFor({ timeout: 40000 });
+  await caido.waitFor({ timeout: 40000 });
   await t.marco.getByRole('button', { name: 'Reintentar' }).waitFor();
   await t.p.screenshot({ path: `${salida}/no_disponible.png` });
+  await elegir('Ver France 24 Español');
+  await caido.waitFor({ timeout: 40000 });
+  await elegir(/^Ver UMSA/);
+  await t.marco.getByText('AL AIRE').waitFor({ timeout: 20000 });
+  assert.deepEqual(t.errores, []);
   await t.c.close();
-  console.log('✓ Canal caído o sin CORS: pasa al siguiente y, si no hay, mensaje y «Reintentar»');
+  console.log('✓ Canal caído o sin CORS: mensaje, «Reintentar» y otro canal desde la cuadrícula');
 
   if (process.env.REAL) {
-    t = await probar(null, { real: true });
-    await t.boton.click();
-    await t.marco.getByText('EN VIVO').waitFor({ timeout: 25000 });
-    await t.p.waitForTimeout(3000);
-    const g = t.p.frames().find((x) => x.url().includes('/tv/'));
-    console.log('Canal real:', await g.evaluate(() => ({ estado: document.querySelector('.tv').dataset.estado, h264: MediaSource.isTypeSupported('video/mp4;codecs="avc1.4d401f,mp4a.40.2"') })), t.pedidos.length, 'peticiones', t.errores);
-    await t.p.screenshot({ path: `${salida}/real.png` });
-    await t.c.close();
+    delete servidor.estado.reemplazos['tv/canal.js'];
+    const c = await navegador.newContext({ viewport: { width: 640, height: 360 } });
+    const p = await c.newPage();
+    await p.goto(`${servidor.base}tv/index.html`);
+    const canales = await p.evaluate(() => globalThis.CANALES.map((x) => x.id));
+    await p.close();
+    const r = [];
+    for (let i = 0; i < canales.length; i += 5) {
+      r.push(...await Promise.all(canales.slice(i, i + 5).map(async (id) => {
+        const q = await c.newPage();
+        await q.goto(`${servidor.base}tv/index.html#${id}`);
+        const vivo = await q.getByText('EN VIVO').waitFor({ timeout: 25000 }).then(() => true, () => false);
+        await q.waitForTimeout(2000);
+        await q.screenshot({ path: `${salida}/real_${id}.png` });
+        await q.close();
+        return `${vivo ? '✓' : '✗'} ${id}`;
+      })));
+    }
+    console.log('Canales reales:', r.join('  '));
+    await c.close();
   }
 } finally {
   await navegador.close();

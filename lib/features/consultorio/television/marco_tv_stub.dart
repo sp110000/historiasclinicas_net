@@ -5,4 +5,4 @@ import 'package:flutter/widgets.dart';
 
 bool hayInternetTv() => true;
 
-Widget marcoTv() => const SizedBox.expand();
+Widget marcoTv(String canal) => const SizedBox.expand();

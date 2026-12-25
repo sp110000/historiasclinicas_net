@@ -1,8 +1,6 @@
 // Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
 // Software propietario: ver el fichero LICENSE en la raíz del repositorio.
 
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 import '../../../app/tema.dart';
@@ -36,22 +34,16 @@ class MarcoAcceso extends StatelessWidget {
           final movil = c.maxWidth < 700;
           final bajo = c.maxHeight < 760;
           final alLado = lateral != null && c.maxWidth >= 1000;
+          final corazon = Image.asset(
+            'assets/acceso/corazon.png',
+            width: 168,
+            filterQuality: FilterQuality.medium,
+            excludeFromSemantics: true,
+          );
           return Stack(
             children: [
-              if (c.maxWidth >= 1000)
-                Positioned(
-                  right: 6,
-                  // Debajo de la televisión, sin taparse.
-                  top: alLado
-                      ? math.max(c.maxHeight * 0.42, 316)
-                      : c.maxHeight * 0.42,
-                  child: Image.asset(
-                    'assets/acceso/corazon.png',
-                    width: 168,
-                    filterQuality: FilterQuality.medium,
-                    excludeFromSemantics: true,
-                  ),
-                ),
+              if (c.maxWidth >= 1000 && !alLado)
+                Positioned(right: 6, top: c.maxHeight * 0.42, child: corazon),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -132,7 +124,15 @@ class MarcoAcceso extends StatelessWidget {
                   right: 24,
                   top: 84,
                   width: _anchoLateral,
-                  child: lateral!,
+                  // El corazón va debajo de la televisión, mida lo que mida.
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      lateral!,
+                      const SizedBox(height: 32),
+                      Align(alignment: Alignment.centerRight, child: corazon),
+                    ],
+                  ),
                 ),
             ],
           );

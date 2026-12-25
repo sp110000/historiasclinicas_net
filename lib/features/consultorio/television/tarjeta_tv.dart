@@ -4,14 +4,15 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/tema.dart';
+import 'canales.dart';
 import 'marco_tv_stub.dart'
     if (dart.library.js_interop) 'marco_tv_web.dart'
     as marco;
 
 /// Televisión en la entrada. No carga nada hasta que la encienden: ni
 /// reproductor, ni video, ni peticiones a otros sitios. No se puede quitar,
-/// solo minimizar: queda la barra y el canal se apaga, sonido incluido; al
-/// abrirla vuelve a conectarse.
+/// solo minimizar: el canal se apaga, sonido incluido, y queda la cuadrícula
+/// de canales; tocar uno lo abre.
 class TarjetaTv extends StatefulWidget {
   const TarjetaTv({super.key});
 
@@ -23,11 +24,78 @@ class _TarjetaTvState extends State<TarjetaTv> {
   var _encendida = false;
   var _sinInternet = false;
   var _minimizada = false;
+  var _canal = canalesTv.first;
 
   void _encender() => setState(() {
     _sinInternet = !marco.hayInternetTv();
     _encendida = !_sinInternet;
   });
+
+  void _abrir(CanalTv canal) {
+    _canal = canal;
+    _minimizada = false;
+    _encender();
+  }
+
+  /// Un icono por canal, de a tres por fila.
+  Widget _cuadricula() => Padding(
+    padding: const EdgeInsets.fromLTRB(8, 8, 8, 2),
+    child: Column(
+      children: [
+        for (var i = 0; i < canalesTv.length; i += 3)
+          Row(
+            children: [
+              for (var j = i; j < i + 3; j++)
+                Expanded(
+                  child: j < canalesTv.length
+                      ? _icono(canalesTv[j])
+                      : const SizedBox.shrink(),
+                ),
+            ],
+          ),
+      ],
+    ),
+  );
+
+  Widget _icono(CanalTv c) => Padding(
+    padding: const EdgeInsets.all(2),
+    child: Semantics(
+      button: true,
+      label: 'Ver ${c.nombre}',
+      excludeSemantics: true,
+      onTap: () => _abrir(c),
+      child: Tooltip(
+        message: c.nombre,
+        child: Material(
+          color: c.color,
+          borderRadius: BorderRadius.circular(8),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => _abrir(c),
+            child: SizedBox(
+              height: 44,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: Center(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      c.corto,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -44,7 +112,9 @@ class _TarjetaTvState extends State<TarjetaTv> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (!_minimizada)
+          if (_minimizada)
+            _cuadricula()
+          else
             AspectRatio(aspectRatio: 16 / 9, child: _pantalla()),
           SizedBox(
             height: 42,
@@ -59,7 +129,11 @@ class _TarjetaTvState extends State<TarjetaTv> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    _encendida ? 'Televisión' : 'Televisión · usa tus datos',
+                    _minimizada
+                        ? 'Elige un canal'
+                        : _encendida
+                        ? _canal.nombre
+                        : 'Televisión · usa tus datos',
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 13.5),
                   ),
@@ -72,7 +146,7 @@ class _TarjetaTvState extends State<TarjetaTv> {
                   ),
                   tooltip: _minimizada
                       ? 'Abrir la televisión'
-                      : 'Minimizar la televisión',
+                      : 'Minimizar y ver los canales',
                 ),
               ],
             ),
@@ -83,7 +157,7 @@ class _TarjetaTvState extends State<TarjetaTv> {
   );
 
   Widget _pantalla() => _encendida
-      ? marco.marcoTv()
+      ? marco.marcoTv(_canal.id)
       : InkWell(
           onTap: _encender,
           child: Ink(

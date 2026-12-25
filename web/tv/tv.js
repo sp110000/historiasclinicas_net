@@ -1,8 +1,9 @@
 // Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
 // Software propietario: ver el fichero LICENSE en la raíz del repositorio.
 //
-// Televisión: reproduce el primer canal de canal.js que funcione. Si no hay
-// internet o ninguno responde, lo dice; nunca queda un reproductor roto.
+// Televisión: reproduce el canal de canal.js que pide la dirección (`#id`) o,
+// si no pide ninguno, el primero. Si no hay internet o el canal no responde,
+// lo dice; nunca queda un reproductor roto.
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
@@ -10,6 +11,7 @@
   const video = $('video');
   const ESPERA = 20000;
   const SIN_INTERNET = 'Sin internet. El resto de la app sigue funcionando.';
+  const CAIDO = 'Este canal no está disponible ahora. Puedes elegir otro.';
   let hls = null;
   let reloj = 0;
   let intento = 0;
@@ -43,7 +45,7 @@
     }
   }
 
-  // Señal en vivo (HLS). `fallar` pasa al canal siguiente.
+  // Señal en vivo (HLS).
   function senal(url, fallar) {
     if (globalThis.Hls && Hls.isSupported()) {
       hls = new Hls({ enableWorker: false, capLevelToPlayerSize: true, backBufferLength: 30 });
@@ -89,14 +91,15 @@
     return undefined;
   }
 
-  function abrir(i = 0) {
+  function abrir() {
     soltar();
     const este = ++intento;
     if (navigator.onLine === false) return mostrar('aviso', SIN_INTERNET, true);
-    const canal = (globalThis.CANALES || [])[i];
-    if (!canal) return mostrar('aviso', 'El canal no está disponible en este momento.', true);
+    const canales = globalThis.CANALES || [];
+    const canal = canales.find((c) => `#${c.id}` === location.hash) || canales[0];
+    if (!canal) return mostrar('aviso', CAIDO, true);
     mostrar('cargando', 'Conectando…');
-    const fallar = () => { if (este === intento) abrir(i + 1); };
+    const fallar = () => { if (este !== intento) return; intento++; soltar(); mostrar('aviso', CAIDO, true); };
     video.onplaying = () => {
       if (este !== intento) return;
       clearTimeout(reloj);
