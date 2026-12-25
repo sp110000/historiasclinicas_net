@@ -255,4 +255,39 @@ globalThis.CANALES = [
     nombre: 'Imagen TV',
     senal: 'https://igd-it-runtime.otteravision.com/igd/it/it.m3u8',
   },
+  {
+    id: 'maxcine',
+    nombre: 'Maxcine',
+    senal: 'https://183.giatvcdn.com/giatvplayout7/giatv-208138/playlist.m3u8',
+  },
+  {
+    id: 'maxcine-2',
+    nombre: 'Maxcine 2',
+    senal: 'https://183.giatvcdn.com/giatvplayout7/giatv-209163/playlist.m3u8',
+  },
+  {
+    id: 'maxcine-family',
+    nombre: 'Maxcine Family',
+    senal: 'https://183.giatvcdn.com/giatvplayout7/giatv-208817/playlist.m3u8',
+  },
+  {
+    id: 'maxcine-comedy',
+    nombre: 'Maxcine Comedy',
+    senal: 'https://183.giatvcdn.com/giatvplayout7/giatv-208730/playlist.m3u8',
+  },
+  {
+    id: 'cinerama',
+    nombre: 'Cinerama Television',
+    senal: 'https://tv.cineramatvbo.com/hls/stream.m3u8',
+  },
+  {
+    id: 'cine-sony',
+    nombre: 'Cine Sony',
+    senal: 'https://a-cdn.klowdtv.com/live1/cine_720p/playlist.m3u8',
+  },
+  {
+    id: 'moviesphere',
+    nombre: 'MovieSphere',
+    senal: 'https://moviesphereuk-samsunguk.amagi.tv/playlist.m3u8',
+  },
 ];

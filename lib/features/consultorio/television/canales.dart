@@ -101,4 +101,26 @@ const canalesTv = [
     Color(0xFF6B3F10),
   ),
   CanalTv('imagen', 'Imagen TV', 'Imagen TV', Color(0xFF1E3A5F)),
+  CanalTv('maxcine', 'Maxcine', 'Maxcine', Color(0xFF4A148C)),
+  CanalTv('maxcine-2', 'Maxcine 2', 'Maxcine 2', Color(0xFF311B92)),
+  CanalTv(
+    'maxcine-family',
+    'Maxcine Family',
+    'Maxcine Fam.',
+    Color(0xFF1A237E),
+  ),
+  CanalTv(
+    'maxcine-comedy',
+    'Maxcine Comedy',
+    'Maxcine Com.',
+    Color(0xFF4E342E),
+  ),
+  CanalTv('cinerama', 'Cinerama Television', 'Cinerama', Color(0xFF0D47A1)),
+  CanalTv('cine-sony', 'Cine Sony', 'Cine Sony', Color(0xFF263238)),
+  CanalTv(
+    'moviesphere',
+    'MovieSphere (inglés)',
+    'MovieSphere',
+    Color(0xFF5D4037),
+  ),
 ];
