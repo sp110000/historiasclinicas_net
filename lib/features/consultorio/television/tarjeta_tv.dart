@@ -33,7 +33,6 @@ class _TarjetaTvState extends State<TarjetaTv> {
   var _busqueda = '';
   CategoriaTv? _categoria;
   var _soloFavoritos = false;
-  var _vistaLista = false;
   final _favoritos = <String>{};
 
   @override
@@ -77,7 +76,7 @@ class _TarjetaTvState extends State<TarjetaTv> {
     ];
   }
 
-  // ── Cabecera: título, contador y conmutador cuadrícula/lista ──────────────
+  // ── Cabecera: título y contador ───────────────────────────────────────────
   Widget _cabecera() => Padding(
     padding: const EdgeInsets.fromLTRB(12, 10, 8, 4),
     child: Row(
@@ -121,64 +120,7 @@ class _TarjetaTvState extends State<TarjetaTv> {
           ),
         ),
         const Spacer(),
-        _conmutador(),
       ],
-    ),
-  );
-
-  Widget _conmutador() => Container(
-    padding: const EdgeInsets.all(2),
-    decoration: BoxDecoration(
-      color: ColoresMarca.neutroFondo,
-      borderRadius: BorderRadius.circular(9),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _botonVista(
-          Icons.grid_view_rounded,
-          'Ver en cuadrícula',
-          !_vistaLista,
-          () => setState(() => _vistaLista = false),
-        ),
-        _botonVista(
-          Icons.view_list_rounded,
-          'Ver en lista',
-          _vistaLista,
-          () => setState(() => _vistaLista = true),
-        ),
-      ],
-    ),
-  );
-
-  Widget _botonVista(
-    IconData icono,
-    String etiqueta,
-    bool activo,
-    VoidCallback al,
-  ) => Semantics(
-    button: true,
-    selected: activo,
-    label: etiqueta,
-    excludeSemantics: true,
-    child: Tooltip(
-      message: etiqueta,
-      child: Material(
-        color: activo ? Colors.white : Colors.transparent,
-        borderRadius: BorderRadius.circular(7),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(7),
-          onTap: al,
-          child: Padding(
-            padding: const EdgeInsets.all(5),
-            child: Icon(
-              icono,
-              size: 18,
-              color: activo ? ColoresMarca.marca : ColoresMarca.pista,
-            ),
-          ),
-        ),
-      ),
     ),
   );
 
@@ -281,7 +223,7 @@ class _TarjetaTvState extends State<TarjetaTv> {
         ),
       );
 
-  // ── Resultados: cuadrícula o lista ─────────────────────────────────────
+  // ── Resultados: lista de canales ───────────────────────────────────────
   Widget _resultados() {
     final lista = _filtrados;
     if (lista.isEmpty) {
@@ -298,97 +240,10 @@ class _TarjetaTvState extends State<TarjetaTv> {
       constraints: const BoxConstraints(maxHeight: 248),
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(8, 2, 8, 6),
-        child: _vistaLista ? _lista(lista) : _cuadricula(lista),
+        child: Column(children: [for (final c in lista) _fila(c)]),
       ),
     );
   }
-
-  /// Un icono por canal, de a tres por fila.
-  Widget _cuadricula(List<CanalTv> lista) => Column(
-    children: [
-      for (var i = 0; i < lista.length; i += 3)
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (var j = i; j < i + 3; j++)
-                Expanded(
-                  child: j < lista.length
-                      ? _celda(lista[j])
-                      : const SizedBox.shrink(),
-                ),
-            ],
-          ),
-        ),
-    ],
-  );
-
-  Widget _celda(CanalTv c) {
-    final activo = _encendida && c.id == _canal.id;
-    return Padding(
-      padding: const EdgeInsets.all(4),
-      child: Stack(
-        children: [
-          Semantics(
-            button: true,
-            label: 'Ver ${c.nombre}',
-            excludeSemantics: true,
-            onTap: () => _abrir(c),
-            child: Tooltip(
-              message: c.nombre,
-              child: Material(
-                color: activo ? ColoresMarca.marca : _azulPagina,
-                clipBehavior: Clip.antiAlias,
-                borderRadius: BorderRadius.circular(14),
-                child: InkWell(
-                  onTap: () => _abrir(c),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(8, 11, 8, 10),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.play_circle_fill_rounded,
-                          size: 22,
-                          color: activo ? Colors.white : ColoresMarca.marca,
-                        ),
-                        const SizedBox(height: 7),
-                        Text(
-                          c.nombre,
-                          textAlign: TextAlign.center,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 11.5,
-                            height: 1.15,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          if (_favoritos.contains(c.id))
-            Positioned(
-              top: 7,
-              right: 7,
-              child: Icon(
-                Icons.star_rounded,
-                size: 15,
-                color: activo ? Colors.white : ColoresMarca.marca,
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _lista(List<CanalTv> lista) =>
-      Column(children: [for (final c in lista) _fila(c)]);
 
   Widget _fila(CanalTv c) {
     final activo = _encendida && c.id == _canal.id;

@@ -45,15 +45,11 @@ void main() {
       await t.pumpAndSettle();
       await t.tap(find.byTooltip('Minimizar y ver los canales'));
       await t.pump();
-      // Minimizada: un icono por canal, de a tres por fila.
-      final primeraFila = [
-        for (final c in canalesTv.take(3)) t.getRect(find.byTooltip(c.nombre)),
-      ];
-      expect(
-        primeraFila.where((r) => r.top == primeraFila.first.top).length,
-        3,
-      );
-      expect(primeraFila.first.height, greaterThanOrEqualTo(32));
+      // Minimizada: la lista, un canal por fila (uno debajo del otro).
+      final fila0 = t.getRect(find.byTooltip(canalesTv[0].nombre));
+      final fila1 = t.getRect(find.byTooltip(canalesTv[1].nombre));
+      expect(fila1.top, greaterThan(fila0.top));
+      expect(fila0.height, greaterThanOrEqualTo(30));
       await t.ensureVisible(find.byTooltip(canalesTv[4].nombre));
       await t.pumpAndSettle();
       await t.tap(find.byTooltip(canalesTv[4].nombre));
