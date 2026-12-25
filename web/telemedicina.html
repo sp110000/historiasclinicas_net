@@ -55,14 +55,6 @@
     .estado { background: var(--papel); border-radius: 28px 28px 28px 6px; padding: 22px 26px; }
     .estado strong { display: block; font-size: 21px; font-weight: 600; }
 
-    .pedir { display: inline-block; justify-self: start; margin-block: 10px 4px; padding: 14px 24px; border-radius: 999px; background: var(--tinta); color: #fff; font-weight: 600; text-decoration: none; }
-    .nota { align-self: center; color: var(--suave); }
-    .profesionales { list-style: none; padding: 0; border-bottom: 1px solid var(--linea); }
-    .profesionales li { display: grid; gap: 4px 32px; padding-block: 22px; border-top: 1px solid var(--linea); overflow-wrap: anywhere; }
-    .profesionales h2 { font-size: 26px; line-height: 1.2; letter-spacing: -.02em; }
-    .precio { font-size: 21px; font-weight: 600; }
-    @media (min-width: 760px) { .profesionales li { grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; } }
-
     /* El pulso une a las dos personas: es la videollamada. */
     .escena { display: block; width: 100vw; height: clamp(190px, 27vw, 380px); margin: clamp(20px, 4vw, 48px) 0 0 calc(50% - 50vw); background: var(--noche); }
 
@@ -96,17 +88,14 @@
   </header>
   <main>
     <section class="portada ancho">
-      <h1><!--preparacion-->Consulta con un médico desde donde estés<!--/preparacion--><!--abierta Consulta por videollamada desde donde estés /abierta--></h1>
+      <h1>Consulta con un médico desde donde estés</h1>
       <div class="abajo">
-        <p class="entrada"><!--preparacion-->Una videollamada con un médico, desde el celular o el computador.<!--/preparacion--><!--abierta Elige quién te atiende, desde el celular o el computador. Cada profesional maneja su propia agenda. /abierta--></p>
-        <!--preparacion--><div class="estado">
+        <p class="entrada">Una videollamada con un médico, desde el navegador del celular o del computador, sin instalar nada.</p>
+        <div class="estado">
           <strong>Servicio en preparación</strong>
           <p>Todavía no se pueden pedir consultas. Esta página explica cómo funcionará.</p>
-        </div><!--/preparacion--><!--abierta <p class="nota">Por WhatsApp solo se acuerdan la hora y el pago. No envíes síntomas, exámenes ni tu documento: eso se habla en la consulta.</p> /abierta-->
+        </div>
       </div>
-      <!--abierta <ul class="profesionales" aria-label="Profesionales disponibles">
-        {{PROFESIONALES}}
-      </ul> /abierta-->
       <svg class="escena" viewBox="54 0 1600 380" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Un paciente en su celular y un médico en su computador, unidos por la videollamada">
         <!-- El paciente, en su celular -->
         <rect x="452" y="52" width="164" height="290" rx="26" fill="#f4f8ff"/>
@@ -125,39 +114,25 @@
     </section>
 
     <section class="tramo ancho">
-      <h2 class="grande"><!--preparacion-->Cómo funcionará<!--/preparacion--><!--abierta Cómo funciona /abierta--></h2>
-      <!--preparacion--><ol class="pasos">
+      <h2 class="grande">Cómo funcionará</h2>
+      <ol class="pasos">
         <li><h3>Elige un horario</h3><p class="suave">Verás los horarios que el médico tenga libres, en hora de Colombia.</p></li>
         <li><h3>Cuenta qué necesitas</h3><p class="suave">Tus datos, un motivo breve y tu consentimiento para la atención a distancia. No tendrás que crear una contraseña.</p></li>
         <li><h3>Paga por transferencia</h3><p class="suave">El precio se mostrará antes de reservar. La cita se confirma cuando se verifica el pago.</p></li>
         <li><h3>Entra a la videollamada</h3><p class="suave">Pruebas la cámara y el micrófono, esperas en la sala y el médico te admite.</p></li>
         <li><h3>Recibe tus documentos</h3><p class="suave">Descargas en PDF lo que el médico te entregue y, si hace falta, reservas un control.</p></li>
-      </ol><!--/preparacion--><!--abierta <ol class="pasos">
-        <li><h3>Pide tu cita</h3><p class="suave">Elige un profesional y escríbele por WhatsApp el día y la hora que prefieres. Te dirá qué horarios tiene, en hora de Colombia.</p></li>
-        <li><h3>Paga por transferencia</h3><p class="suave">El profesional te envía los datos de la cuenta. La cita se confirma cuando verifica el pago en el banco.</p></li>
-        <li><h3>Recibe tu enlace</h3><p class="suave">Te llega un enlace de Google Meet solo para tu cita. No lo compartas.</p></li>
-        <li><h3>Entra a la videollamada</h3><p class="suave">Ten a la mano tu documento. El profesional confirma quién eres y te pide el consentimiento antes de empezar.</p></li>
-        <li><h3>Recibe tus documentos</h3><p class="suave">El profesional te entrega en PDF los documentos de tu consulta.</p></li>
-      </ol> /abierta-->
+      </ol>
     </section>
 
     <section class="ancho dudas">
       <div>
         <h2>¿Sirve para todo?</h2>
-        <p class="suave">No. Hay síntomas que necesitan un examen en persona. Si es tu caso, <!--preparacion-->el médico<!--/preparacion--><!--abierta el profesional /abierta--> te lo dirá.</p>
+        <p class="suave">No. Hay síntomas que necesitan un examen en persona. Si es tu caso, el médico te lo dirá.</p>
       </div>
       <div>
         <h2>¿Qué necesitaré?</h2>
-        <p class="suave">Un celular o computador con cámara y micrófono, buena conexión, un lugar tranquilo y tu documento de identidad.<!--abierta  En el celular, instala antes la aplicación Google Meet. /abierta--></p>
-      </div><!--abierta 
-      <div>
-        <h2>¿Quién ve la videollamada?</h2>
-        <p class="suave">En la llamada están solo tú y el profesional, que no la graba. La llamada pasa por Google Meet, un servicio de Google que maneja los datos de conexión según sus políticas.</p>
+        <p class="suave">Un celular o computador con cámara y micrófono, buena conexión, un lugar tranquilo y tu documento de identidad.</p>
       </div>
-      <div>
-        <h2>¿Y si falla la llamada?</h2>
-        <p class="suave">Si falla la conexión, el profesional te llama al celular y acuerdan cómo seguir. Si no se pudo hacer la consulta, eliges otra hora o te devuelve el dinero.</p>
-      </div> /abierta-->
       <div>
         <h2>¿Y para una urgencia?</h2>
         <p class="suave">No uses este servicio. En Colombia, <a href="tel:123">llama al 123</a> o ve a urgencias.</p>
