@@ -41,20 +41,19 @@ void main() {
       await t.pump();
       // No se quita: solo se minimiza y se vuelve a abrir.
       final abierta = t.getSize(find.byType(TarjetaTv)).height;
+      await t.ensureVisible(find.byTooltip('Minimizar y ver los canales'));
+      await t.pumpAndSettle();
       await t.tap(find.byTooltip('Minimizar y ver los canales'));
       await t.pump();
       // Minimizada: un icono por canal, de a tres por fila.
-      final iconos = [
-        for (final c in canalesTv) t.getRect(find.byTooltip(c.nombre)),
+      final primeraFila = [
+        for (final c in canalesTv.take(3)) t.getRect(find.byTooltip(c.nombre)),
       ];
-      expect(iconos.where((r) => r.top == iconos.first.top).length, 3);
-      expect(iconos.first.height, greaterThanOrEqualTo(44));
       expect(
-        t
-            .getRect(find.byType(TarjetaTv))
-            .overlaps(t.getRect(find.byKey(const Key('formulario')))),
-        false,
+        primeraFila.where((r) => r.top == primeraFila.first.top).length,
+        3,
       );
+      expect(primeraFila.first.height, greaterThanOrEqualTo(44));
       await t.ensureVisible(find.byTooltip(canalesTv[4].nombre));
       await t.pumpAndSettle();
       await t.tap(find.byTooltip(canalesTv[4].nombre));

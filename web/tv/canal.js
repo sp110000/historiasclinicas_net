@@ -130,4 +130,129 @@ globalThis.CANALES = [
     nombre: 'Platzi TV',
     senal: 'https://mdstrm.com/live-stream-playlist/629a63ae8df27c082901f78b.m3u8',
   },
+  {
+    id: 'rcn-novelas',
+    nombre: 'RCN Novelas',
+    senal: 'https://cdnlive.klicgo.net/rcnnovelas/live/playlist.m3u8',
+  },
+  {
+    id: 'red-plus',
+    nombre: 'Red+',
+    senal: 'https://inforedvos.lcdn.claro.net.co/Content/HLS_HLS_DIR/Live/channel(REDMASHDWEB)/master.m3u8',
+  },
+  {
+    id: 'amc-es',
+    nombre: 'AMC en Español',
+    senal: 'https://amc-amcespanol-1-us.plex.wurl.tv/playlist.m3u8',
+  },
+  {
+    id: 'azteca-int',
+    nombre: 'Azteca Internacional',
+    senal: 'https://azt-mun.otteravision.com/azt/mun/mun.m3u8',
+  },
+  {
+    id: 'runtime-es',
+    nombre: 'Runtime Español',
+    senal: 'https://run-rt-uh-roku.otteravision.com/run/rt_uh/rt_uh.m3u8',
+  },
+  {
+    id: 'canal-cine-dios',
+    nombre: 'Canal Cine Dios',
+    senal: 'https://canal.mediaserver.com.co/live/cinedios.m3u8',
+  },
+  {
+    id: 'boreal',
+    nombre: 'Boreal',
+    senal: 'https://edge.essastream.com/borealtelevision/tracks-v1a1/mono.m3u8',
+  },
+  {
+    id: 'cindie',
+    nombre: 'CINDIE TV',
+    senal: 'https://cc-hqw8u5r1nshjc.akamaized.net/scheduler/scheduleMaster/352.m3u8',
+  },
+  {
+    id: 'clan',
+    nombre: 'Clan Internacional',
+    senal: 'https://rtvelivestream-rtveplayplus.rtve.es/rtvesec/int/clan_int_main_1080.m3u8',
+  },
+  {
+    id: 'tl-plus',
+    nombre: 'TL+',
+    senal: 'https://cdn.40mediagroup.com/live/c7eds/TLMasSV/SA_LIVE_hls_enc/master.m3u8',
+  },
+  {
+    id: 'buzzr',
+    nombre: 'Buzzr',
+    senal: 'https://buzzrota-ono.amagi.tv/playlist720p.m3u8',
+  },
+  {
+    id: 'bicolor',
+    nombre: 'Bicolor+',
+    senal: 'https://live-evg10.tv360.bitel.com.pe/bitel/bicolorfree_abr/playlist.m3u8',
+  },
+  {
+    id: 'showsport',
+    nombre: 'Canal Showsport',
+    senal: 'https://livestream.lumpentv.com.ar/hls/lumpen.m3u8',
+  },
+  {
+    id: 'sports-first',
+    nombre: 'Sports First TV',
+    senal: 'https://do5w74cshknmq.cloudfront.net/scheduler/scheduleMaster/442.m3u8',
+  },
+  {
+    id: 'world-poker',
+    nombre: 'World Poker Tour',
+    senal: 'https://amg00218-wptenterprisesi-worldpokertour-xumo-us.amagi.tv/playlist.m3u8',
+  },
+  {
+    id: 'estrella-tv',
+    nombre: 'Estrella TV',
+    senal: 'https://estrellatv-oando.amagi.tv/playlist.m3u8',
+  },
+  {
+    id: 'estrella-games',
+    nombre: 'Estrella Games',
+    senal: 'https://amg00567-amg00567c1-firetv-us-4124.playouts.now.amagi.tv/playlist.m3u8',
+  },
+  {
+    id: 'itv-deportes',
+    nombre: 'ITV Deportes',
+    senal: 'https://thm-it-roku.otteravision.com/thm/it/it.m3u8',
+  },
+  {
+    id: 'popcorn',
+    nombre: 'Popcorn Central',
+    senal: 'https://oly-ftvpc.otteravision.com/oly/ftvpc/ftvpc.m3u8',
+  },
+  {
+    id: 'filmex-cine',
+    nombre: 'Filmex',
+    senal: 'https://filmex-filmex-xumo.amagi.tv/playlist.m3u8',
+  },
+  {
+    id: 'mytime',
+    nombre: 'MyTime Movie Network',
+    senal: 'https://appletree-mytimespain-rakuten.amagi.tv/playlist.m3u8',
+  },
+  {
+    id: 'failarmy',
+    nombre: 'FailArmy',
+    senal: 'https://failarmy-international-it.samsung.wurl.tv/playlist.m3u8',
+  },
+  {
+    id: 'love-nature',
+    nombre: 'Love Nature en Español',
+    senal: 'https://amg01515-amg01515c17-vizio-us-10418.playouts.now.amagi.tv/playlist.m3u8',
+  },
+  {
+    id: 'mr-bean',
+    nombre: 'Mr Bean Animated',
+    senal: 'https://amg00627-amg00627c23-samsung-au-4110.playouts.now.amagi.tv/playlist.m3u8',
+  },
+  {
+    id: 'imagen',
+    nombre: 'Imagen TV',
+    senal: 'https://igd-it-runtime.otteravision.com/igd/it/it.m3u8',
+  },
 ];

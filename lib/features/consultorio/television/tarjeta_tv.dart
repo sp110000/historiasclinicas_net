@@ -40,20 +40,25 @@ class _TarjetaTvState extends State<TarjetaTv> {
   /// Un icono por canal, de a tres por fila.
   Widget _cuadricula() => Padding(
     padding: const EdgeInsets.fromLTRB(8, 8, 8, 2),
-    child: Column(
-      children: [
-        for (var i = 0; i < canalesTv.length; i += 3)
-          Row(
-            children: [
-              for (var j = i; j < i + 3; j++)
-                Expanded(
-                  child: j < canalesTv.length
-                      ? _icono(canalesTv[j])
-                      : const SizedBox.shrink(),
-                ),
-            ],
-          ),
-      ],
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxHeight: 360),
+      child: SingleChildScrollView(
+        child: Column(
+          children: [
+            for (var i = 0; i < canalesTv.length; i += 3)
+              Row(
+                children: [
+                  for (var j = i; j < i + 3; j++)
+                    Expanded(
+                      child: j < canalesTv.length
+                          ? _icono(canalesTv[j])
+                          : const SizedBox.shrink(),
+                    ),
+                ],
+              ),
+          ],
+        ),
+      ),
     ),
   );
 
