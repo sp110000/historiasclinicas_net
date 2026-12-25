@@ -129,13 +129,15 @@ Future<void> confirmarYRestaurar(
     );
   }
   if (!si || !context.mounted) return;
+  // La pantalla que lo pidió (la de acceso) puede cerrarse al restaurar.
+  final avisos = ScaffoldMessenger.maybeOf(context);
   try {
     await ref
         .read(consultorioProvider.notifier)
         .restaurar(v, aceptarParcial: !v.integro);
-    if (context.mounted) {
-      mostrarMensaje(context, 'Respaldo restaurado: $nombre.');
-    }
+    avisos?.showSnackBar(
+      SnackBar(content: Text('Respaldo restaurado: $nombre.')),
+    );
   } catch (e) {
     if (context.mounted) mostrarMensaje(context, mensajeDeError(e));
   }

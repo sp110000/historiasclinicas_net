@@ -154,7 +154,7 @@ try {
   await boton(otro, /Abrir y verificar/).click();
   await boton(otro, /Reemplazar y restaurar/).click({ timeout: 60000 });
   await boton(otro, /Comprar token/).waitFor({ state: 'detached', timeout: 60000 });
-  await otro.getByText(/Último respaldo|Respaldo restaurado|Inicio|El consultorio está bloqueado/).first().waitFor({ state: 'attached' });
+  await boton(otro, /Nueva cita/).waitFor();
   assert.equal(await otro.evaluate(() => localStorage.getItem('flutter.hc.acceso.token')), null);
   await foto(otro, 'otro_equipo_abierto');
   console.log('✓ Otro equipo: abre el consultorio con el respaldo, sin otro token');
@@ -196,7 +196,8 @@ try {
   await boton(movil, /Comprar token/).waitFor();
   await foto(movil, 'movil');
 } catch (e) {
-  await pagina.screenshot({ path: `${salida}/fallo.png` });
+  let i = 0;
+  for (const c of navegador.contexts()) for (const p of c.pages()) await p.screenshot({ path: `${salida}/fallo${i++}.png` }).catch(() => {});
   console.error(errores);
   throw e;
 } finally {
