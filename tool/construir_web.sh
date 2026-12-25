@@ -38,4 +38,6 @@ dart run tool/pwa/datos_ihce.dart "$salida" ${argumentos[@]+"${argumentos[@]}"}
 if [ "$csp_en_html" = 1 ]; then
   dart run tool/pwa/csp_en_html.dart "$salida"
 fi
+# Con TELEMEDICINA_URL, telemedicina.html y conoce.html llevan allá.
+dart run tool/pwa/telemedicina.dart "$salida"
 dart run tool/pwa/generar_service_worker.dart "$salida"

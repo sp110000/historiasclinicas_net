@@ -132,7 +132,9 @@ void main() {
     final b = _Banco();
     await b.montar(t);
     expect(_pantalla, findsOneWidget);
-    expect(find.text('Ajustes'), findsNothing);
+    // Descargas y Ajustes salen difuminados y con candado, y no se abren
+    // (menu_publico_test.dart).
+    expect(find.text('Ajustes'), findsOneWidget);
 
     await _pulsar(t, 'Comprar token');
     expect(
