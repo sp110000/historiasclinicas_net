@@ -12,6 +12,7 @@ import '../respaldo/flujos_respaldo.dart';
 import '../equipos/equipo_nuevo.dart';
 import '../widgets/comunes.dart';
 import 'acceso_provider.dart';
+import '../television/tarjeta_tv.dart';
 import 'marco_acceso.dart';
 
 const _ajeno =
@@ -175,6 +176,7 @@ class _PantallaAccesoState extends ConsumerState<PantallaAcceso> {
       contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
     );
     return MarcoAcceso(
+      lateral: const TarjetaTv(),
       children: [
         Container(
           padding: EdgeInsets.fromLTRB(

@@ -18,6 +18,7 @@ import '../agenda/dialogo_cita.dart';
 import '../estado/consultorio_provider.dart';
 import '../estado/pacientes_provider.dart';
 import '../estado/presentacion_provider.dart';
+import '../television/tarjeta_tv.dart';
 
 /// Inicio del consultorio (docs/REDISENO.md, R2): responde «¿qué sigue?».
 /// Arriba, el siguiente paciente con «Empezar consulta»; debajo, las citas
@@ -49,6 +50,9 @@ class InicioPage extends ConsumerWidget {
     final nombre = medico.nombre.trim();
     final fecha = diaLargo(ahora);
 
+    final siguiente = abiertas.isEmpty
+        ? _SinMasCitas(habiaCitas: hoy.isNotEmpty)
+        : _SiguientePaciente(cita: abiertas.first);
     final despues = _Despues(citas: abiertas.skip(1).toList());
     final lateral = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -100,24 +104,43 @@ class InicioPage extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  if (abiertas.isEmpty)
-                    _SinMasCitas(habiaCitas: hoy.isNotEmpty)
-                  else
-                    _SiguientePaciente(cita: abiertas.first),
-                  const SizedBox(height: 28),
                   if (dosColumnas)
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(flex: 3, child: despues),
+                        Expanded(
+                          flex: 3,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              siguiente,
+                              const SizedBox(height: 28),
+                              despues,
+                            ],
+                          ),
+                        ),
                         const SizedBox(width: 28),
-                        Expanded(flex: 2, child: lateral),
+                        Expanded(
+                          flex: 2,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              const TarjetaTv(),
+                              const SizedBox(height: 28),
+                              lateral,
+                            ],
+                          ),
+                        ),
                       ],
                     )
                   else ...[
+                    siguiente,
+                    const SizedBox(height: 28),
                     despues,
                     const SizedBox(height: 24),
                     lateral,
+                    const SizedBox(height: 24),
+                    const TarjetaTv(),
                   ],
                 ],
               ),

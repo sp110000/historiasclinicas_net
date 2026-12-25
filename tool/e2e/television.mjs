@@ -71,6 +71,65 @@ try {
   const ok = (r) => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: 'video/webm', body: video });
   const programa = [{ nombre: 'Canal propio', programa: [{ url: 'https://videos.ejemplo.org/1.webm', segundos: 3 }] }];
 
+  // Está en las tres entradas: token, frase e Inicio, y no solo en una.
+  await Promise.all([[1280, 720], [800, 1200], [390, 844]].map(async ([width, height]) => {
+    const c = await navegador.newContext({ viewport: { width, height }, locale: 'es-CO' });
+    await c.route((u) => u.hostname !== 'localhost', (r) => r.abort());
+    const p = await c.newPage();
+    const abrir = async () => {
+      const b = p.locator('flt-semantics-placeholder');
+      await b.waitFor({ state: 'attached', timeout: 60000 });
+      await b.dispatchEvent('click');
+    };
+    const tv = async (nombre) => {
+      const boton = p.getByRole('button', { name: /Ver televisión en vivo/ });
+      // En pantallas angostas va al final: hay que bajar para verla.
+      if (nombre === 'inicio' && width < 1200) {
+        await p.waitForTimeout(500);
+        await p.mouse.move(width / 2, height / 2);
+        await p.mouse.wheel(0, 5000);
+      }
+      await boton.waitFor({ state: 'attached', timeout: 20000 });
+      if (width >= 1200) assert.ok((await boton.boundingBox()).y < 400, `${nombre}: a la vista`);
+      await p.screenshot({ path: `${salida}/${nombre}_${width}.png` });
+    };
+    await p.goto(servidor.base);
+    await abrir();
+    await p.getByText('Acceso con token').first().waitFor({ timeout: 20000 });
+    await tv('token');
+    const equipo = 'a'.repeat(16);
+    await p.evaluate(([e, t]) => {
+      localStorage.setItem('flutter.hc.acceso.equipo', JSON.stringify(e));
+      localStorage.setItem('flutter.hc.acceso.token', JSON.stringify(t));
+    }, [equipo, await firmar(equipo)]);
+    await p.reload();
+    await abrir();
+    await tv('frase');
+    const escribir = async (etiqueta, valor) => {
+      const c = p.getByLabel(etiqueta).first();
+      await c.waitFor({ timeout: 20000 });
+      await c.scrollIntoViewIfNeeded();
+      await p.waitForTimeout(300);
+      await c.click();
+      await p.waitForTimeout(300);
+      await c.fill(valor);
+      await p.waitForTimeout(200);
+    };
+    const pulsar = (n) => p.getByRole('button', { name: n }).first().dispatchEvent('click');
+    await escribir(/^Frase de acceso/, 'cuatro palabras de prueba juntas');
+    await escribir(/^Repite la frase/, 'cuatro palabras de prueba juntas');
+    await pulsar(/Crear frase/);
+    await p.getByLabel(/^Últimos 4 caracteres/).first().waitFor({ timeout: 60000 });
+    const codigo = await p.evaluate(() => [...document.querySelectorAll('flt-semantics')]
+      .map((e) => `${e.getAttribute('aria-label') ?? ''} ${e.textContent}`.match(/Código de recuperación: ([0-9A-Z-]{29})/)?.[1]).find(Boolean));
+    await escribir(/^Últimos 4 caracteres/, codigo.slice(-4));
+    await pulsar(/Ya lo guardé/);
+    await p.getByText(/Buen[oa]s (días|tardes|noches)/).first().waitFor({ state: 'attached', timeout: 20000 });
+    await tv('inicio');
+    await c.close();
+  }));
+  console.log('✓ Aparece en el token, la frase y el Inicio (computador, tablet y celular)');
+
   let t = await probar(programa, { red: ok });
   await p500(t.p);
   await t.p.screenshot({ path: `${salida}/apagada.png` });

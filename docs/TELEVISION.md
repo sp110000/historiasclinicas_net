@@ -1,6 +1,6 @@
 # Televisión
 
-Tarjeta en la pantalla de la frase: arriba a la derecha en computador, debajo del formulario en celular. No se puede quitar, solo minimizar: ahí se apaga, sonido incluido, y al abrirla vuelve. No descarga nada hasta que alguien la enciende.
+Tarjeta en las pantallas del token y de la frase y en el Inicio del consultorio: arriba a la derecha en computador, debajo de lo demás en tablet vertical y celular. No se puede quitar, solo minimizar: ahí se apaga, sonido incluido, y al abrirla vuelve. No descarga nada hasta que alguien la enciende.
 
 ## Cómo está hecha
 - `web/tv/`: página aparte con el reproductor (hls.js 1.7.5, código abierto, servido desde el propio sitio y no por CDN).
