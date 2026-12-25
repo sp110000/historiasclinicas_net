@@ -23,3 +23,25 @@ Widget marcoTv(String canal) => HtmlElementView.fromTagName(
     m.src = 'tv/index.html#$canal';
   },
 );
+
+const _claveFav = 'hc.tv.favoritos';
+
+/// Los canales favoritos, guardados en este origen (no es dato de pacientes
+/// ni sale a la red). Vacío si nunca se guardó o si el navegador lo impide.
+List<String> leerFavoritos() {
+  try {
+    final guardado = web.window.localStorage.getItem(_claveFav);
+    if (guardado == null || guardado.isEmpty) return const [];
+    return guardado.split(',').where((s) => s.isNotEmpty).toList();
+  } catch (_) {
+    return const [];
+  }
+}
+
+void guardarFavoritos(List<String> ids) {
+  try {
+    web.window.localStorage.setItem(_claveFav, ids.join(','));
+  } catch (_) {
+    // Modo privado o sin permiso: los favoritos quedan solo en memoria.
+  }
+}

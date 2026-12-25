@@ -124,3 +124,82 @@ const canalesTv = [
     Color(0xFF5D4037),
   ),
 ];
+
+/// Las pestañas de la televisión. El orden es el de la fila de filtros.
+enum CategoriaTv {
+  noticias('Noticias'),
+  deportes('Deportes'),
+  cine('Cine'),
+  entretenimiento('Entretenimiento'),
+  cultura('Cultura'),
+  educacion('Educación'),
+  infantil('Infantil'),
+  documentales('Documentales');
+
+  const CategoriaTv(this.etiqueta);
+
+  final String etiqueta;
+}
+
+const _categorias = <String, CategoriaTv>{
+  'dw': CategoriaTv.noticias,
+  'france24': CategoriaTv.noticias,
+  'rtve24h': CategoriaTv.noticias,
+  'euronews': CategoriaTv.noticias,
+  'fifa': CategoriaTv.deportes,
+  'redbull': CategoriaTv.deportes,
+  'bein': CategoriaTv.deportes,
+  'bicolor': CategoriaTv.deportes,
+  'showsport': CategoriaTv.deportes,
+  'sports-first': CategoriaTv.deportes,
+  'world-poker': CategoriaTv.deportes,
+  'itv-deportes': CategoriaTv.deportes,
+  'bom-cine': CategoriaTv.cine,
+  'squirrel': CategoriaTv.cine,
+  'squirrel2': CategoriaTv.cine,
+  'filmex': CategoriaTv.cine,
+  'amc-es': CategoriaTv.cine,
+  'runtime-es': CategoriaTv.cine,
+  'canal-cine-dios': CategoriaTv.cine,
+  'boreal': CategoriaTv.cine,
+  'cindie': CategoriaTv.cine,
+  'popcorn': CategoriaTv.cine,
+  'filmex-cine': CategoriaTv.cine,
+  'mytime': CategoriaTv.cine,
+  'maxcine': CategoriaTv.cine,
+  'maxcine-2': CategoriaTv.cine,
+  'maxcine-family': CategoriaTv.cine,
+  'maxcine-comedy': CategoriaTv.cine,
+  'cinerama': CategoriaTv.cine,
+  'cine-sony': CategoriaTv.cine,
+  'moviesphere': CategoriaTv.cine,
+  'cnc-quilichao': CategoriaTv.entretenimiento,
+  'rcn-mas': CategoriaTv.entretenimiento,
+  'tve-star': CategoriaTv.entretenimiento,
+  'telepacifico': CategoriaTv.entretenimiento,
+  'teleislas': CategoriaTv.entretenimiento,
+  'tve': CategoriaTv.entretenimiento,
+  'rcn-novelas': CategoriaTv.entretenimiento,
+  'red-plus': CategoriaTv.entretenimiento,
+  'azteca-int': CategoriaTv.entretenimiento,
+  'tl-plus': CategoriaTv.entretenimiento,
+  'buzzr': CategoriaTv.entretenimiento,
+  'estrella-tv': CategoriaTv.entretenimiento,
+  'estrella-games': CategoriaTv.entretenimiento,
+  'failarmy': CategoriaTv.entretenimiento,
+  'imagen': CategoriaTv.entretenimiento,
+  'senal-colombia': CategoriaTv.cultura,
+  'institucional': CategoriaTv.cultura,
+  'radionica': CategoriaTv.cultura,
+  'umsa': CategoriaTv.educacion,
+  'tv-ug': CategoriaTv.educacion,
+  'ilce': CategoriaTv.educacion,
+  'platzi': CategoriaTv.educacion,
+  'clan': CategoriaTv.infantil,
+  'mr-bean': CategoriaTv.infantil,
+  'love-nature': CategoriaTv.documentales,
+};
+
+/// La categoría de [id], o entretenimiento si no está en el mapa.
+CategoriaTv categoriaDe(String id) =>
+    _categorias[id] ?? CategoriaTv.entretenimiento;
