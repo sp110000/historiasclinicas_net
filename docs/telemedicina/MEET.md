@@ -3,15 +3,28 @@
 Solución temporal sin servidor. La página vive en este mismo sitio (GitHub Pages) y la cita se acuerda por WhatsApp.
 
 ## Encenderla
-En GitHub → Settings → Secrets and variables → Actions → **Variables**:
+En GitHub → Settings → Secrets and variables → Actions → **Variables**, crea `TELEMEDICINA_PROFESIONALES` con **una línea por profesional** y cinco datos separados por `|`:
 
-| Variable | Valor |
-|---|---|
-| `TELEMEDICINA_WHATSAPP` | Tu número con indicativo: `57` y diez dígitos. **Será público** |
-| `TELEMEDICINA_PRECIO` | Solo números, en pesos: `50000` |
-| `TELEMEDICINA_MEDICO` | Nombre, profesión y registro, como los verá el paciente |
+```
+Nombre completo | Profesión | Registro | WhatsApp | Precio
+Ana Ficticia | Médica general | 000001 | 573000000001 | 50000
+Luis Ficticio | Psicólogo | 000002 | 573000000002 | 80000
+```
 
-Vuelve a ejecutar «Publicar en GitHub Pages». Si falta una o está mal, la página sigue «en preparación». Para dejar de vender, borra una y publica. `TELEMEDICINA_URL` debe quedar vacía.
+- WhatsApp: `57` y diez dígitos. Precio: solo números, en pesos. **Todo será público.**
+- Aparecen en el orden de la lista. Cada botón abre el WhatsApp de esa persona.
+- Una línea con errores no se publica; «Publicar en GitHub Pages» avisa cuál es. El registro de esa publicación es público y muestra la lista completa: no pongas ahí nada que no quieras publicar.
+
+Vuelve a ejecutar «Publicar en GitHub Pages» después de cada cambio. Para retirar a alguien, borra su línea. Sin ninguna válida, la página vuelve a «en preparación». `TELEMEDICINA_URL` debe quedar vacía.
+
+## Antes de agregar a un profesional
+1. Comprueba su título y su registro (en el ReTHUS, si su profesión está ahí).
+2. Pregunta quién presta el servicio: cada prestador necesita su propia habilitación en telemedicina.
+3. Pídele por escrito permiso para publicar su nombre, registro, número y precio.
+4. Acepta esta guía y la política: si la consulta no se pudo hacer, el paciente elige otra hora o recibe su dinero.
+5. Cobra en su propia cuenta y lleva la historia clínica en su propio consultorio. No compartan pacientes, claves ni enlaces de Meet.
+
+La página no reparte pagos ni comisiones, y no ve las citas de nadie.
 
 ## Cada cita
 1. **Acuerda la hora** por WhatsApp y envía los datos de la cuenta.
@@ -28,7 +41,7 @@ Vuelve a ejecutar «Publicar en GitHub Pages». Si falta una o está mal, la pá
 
 **Consentimiento, leído al empezar:** Esta consulta es a distancia y no puedo examinarte con las manos; si hace falta, te pediré ir en persona. La videollamada pasa por Google Meet y yo no la grabo. Puedes detenerla cuando quieras. Si se corta, te llamo al celular. ¿Aceptas la atención? Y aparte, ¿autorizas que guarde tus datos en tu historia clínica?
 
-Son borradores: que los revise tu abogado.
+Son borradores: que los revise un abogado.
 
 ## Lo que esto no resuelve
 - **Habilitación.** Sigue haciendo falta declarar la modalidad de telemedicina, uses la plataforma que uses.
