@@ -67,7 +67,7 @@ const canalesTv = [
   CanalTv('clan', 'Clan Internacional', 'Clan', Color(0xFF8B3A00)),
   CanalTv('tl-plus', 'TL+', 'TL+', Color(0xFF7B1FA2)),
   CanalTv('buzzr', 'Buzzr (inglés)', 'Buzzr', Color(0xFF795548)),
-  CanalTv('bicolor', 'Bicolor+ (Perú)', 'Bicolor+', Color(0xFFD50000)),
+  CanalTv('bicolor', 'Bicolor+ (Perú)', 'Bicolor+', Color(0xFFA80000)),
   CanalTv(
     'showsport',
     'Canal Showsport (Argentina)',

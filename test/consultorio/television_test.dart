@@ -94,9 +94,21 @@ void main() {
       ],
       [for (final c in canalesTv) c.id],
     );
-    // Texto blanco legible sobre cada icono (WCAG AA).
+    // El rótulo (texto del color sobre su tinte claro) es legible (WCAG AA).
+    double contraste(Color a, Color b) {
+      final la = a.computeLuminance();
+      final lb = b.computeLuminance();
+      final alto = la > lb ? la : lb;
+      final bajo = la > lb ? lb : la;
+      return (alto + 0.05) / (bajo + 0.05);
+    }
+
     for (final c in canalesTv) {
-      expect(1.05 / (c.color.computeLuminance() + 0.05), greaterThan(4.5));
+      final tinte = Color.alphaBlend(
+        c.color.withValues(alpha: 0.14),
+        const Color(0xFFFFFFFF),
+      );
+      expect(contraste(c.color, tinte), greaterThan(4.5), reason: c.id);
     }
   });
 }

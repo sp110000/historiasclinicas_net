@@ -349,8 +349,11 @@ class _TarjetaTvState extends State<TarjetaTv> {
                         constraints: const BoxConstraints(minWidth: 52),
                         padding: const EdgeInsets.symmetric(horizontal: 8),
                         decoration: BoxDecoration(
-                          color: c.color,
+                          color: ColoresMarca.sobreBlanco(c.color, 0.14),
                           borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: ColoresMarca.sobreBlanco(c.color, 0.34),
+                          ),
                         ),
                         alignment: Alignment.center,
                         child: FittedBox(
@@ -358,8 +361,8 @@ class _TarjetaTvState extends State<TarjetaTv> {
                           child: Text(
                             c.corto,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: c.color,
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,
                             ),
@@ -441,8 +444,11 @@ class _TarjetaTvState extends State<TarjetaTv> {
                             width: 44,
                             height: 30,
                             decoration: BoxDecoration(
-                              color: c.color,
-                              borderRadius: BorderRadius.circular(7),
+                              color: ColoresMarca.sobreBlanco(c.color, 0.14),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: ColoresMarca.sobreBlanco(c.color, 0.34),
+                              ),
                             ),
                             alignment: Alignment.center,
                             padding: const EdgeInsets.symmetric(horizontal: 3),
@@ -450,8 +456,8 @@ class _TarjetaTvState extends State<TarjetaTv> {
                               fit: BoxFit.scaleDown,
                               child: Text(
                                 c.corto,
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: c.color,
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
                                 ),
