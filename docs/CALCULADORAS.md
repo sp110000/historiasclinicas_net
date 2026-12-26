@@ -84,7 +84,7 @@ Decisiones que conviene recordar:
 
 ### Comparación con una implementación independiente
 
-Se compararon los pesos de las escalas y los coeficientes de las fórmulas con un paquete de R de terceros, solo como contraste y sin copiar su código. En 127 escalas el conjunto de pesos coincide. En 15 fórmulas coinciden los coeficientes. La coincidencia no prueba que cada peso esté en su casilla. Las diferencias revisadas se debían a otra versión, a otras unidades o a errores del paquete (BALL, HACOR, IMPEDE), y no se corrigió ninguna ficha por ellas. FNI, DRAGON, THRIVE, Padua e IMPROVE se cotejaron además con una publicación y coinciden. El resto del catálogo no se ha contrastado con su artículo.
+Se compararon los pesos de las escalas y los coeficientes de las fórmulas con un paquete de R de terceros, solo como contraste y sin copiar su código. En 127 escalas el conjunto de pesos coincide. En 15 fórmulas coinciden los coeficientes. La coincidencia no prueba que cada peso esté en su casilla. Las diferencias revisadas se debían a otra versión, a otras unidades o a errores del paquete (BALL, HACOR, IMPEDE), y no se corrigió ninguna ficha por ellas. FNI, DRAGON, THRIVE, Padua e IMPROVE se cotejaron además con una publicación y coinciden. Otras 45 escalas que el comparador marcó como distintas se releyeron una a una. Las diferencias venían de cómo suma el paquete o de su versión, sin error confirmado. El resto del catálogo no se ha contrastado con su artículo.
 
 ### Estado del inventario de 1017 títulos
 
