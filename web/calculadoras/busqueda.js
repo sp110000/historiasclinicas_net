@@ -1,5 +1,11 @@
 // Sinónimos de búsqueda. No se muestran como nombres de ficha ni modifican resultados.
 const sinonimos={
+  'bap':'EPOC COPD',decaf:'EPOC COPD', 'gold-abe':'EPOC COPD exacerbación',
+  'cam-uci':'delirium UCI', 'cuatro-at':'delirium', 'psi-port':'NAC neumonia comunitaria',
+  'canada-craneo':'TCE trauma craneoencefalico', catch:'TCE trauma craneoencefalico',
+  'simon-broome':'colesterol LDL', 'produccion-reticulocitaria':'anemia RPI',
+  'tokio-vesicula':'Tokyo vesicula', 'tokio-via-biliar':'Tokyo coledoco',
+  'phq-nueve':'depresion', 'gad-siete':'ansiedad', 'asma-modificado':'sibilancias pediatria',
   gestacion:'embarazo gestación semanas FUR última regla pregnancy due date',
   ecografia:'embarazo gestación ecográfico sonografía ultrasonido ultrasound',
   transferencia:'embarazo reproducción asistida IVF fecundación in vitro embrión',
