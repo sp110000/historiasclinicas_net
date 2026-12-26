@@ -11,7 +11,7 @@ const cerca=(x,y)=>assert.ok(Math.abs(x-y)<0.00001,x+' ≠ '+y);
 test('identificadores, títulos y fuentes',()=>{
   assert.equal(fichas.length,new Set(fichas.map(f=>f.id)).size);
   assert.equal(fichas.length,new Set(fichas.map(f=>f.titulo)).size);
-  assert.ok(fichas.length>=53);
+  assert.ok(fichas.length>=126);
   for (const f of fichas) {
     assert.match(f.id,/^[a-z0-9-]+$/);
     assert.ok(f.titulo&&f.uso&&f.limite&&f.metodo&&f.referencias.length>0);
@@ -60,4 +60,12 @@ test('coma decimal, cambios de rama renal y límites lipídicos',()=>{
   assert.throws(()=>evaluar('no-hdl',80,90));
   const sc=evaluar('superficie',80,180);
   [2,1.996421,2.00656,2.009483].forEach((x,i)=>cerca(sc[i],x));
+});
+test('Umbrales de escalas y proporciones',()=>{
+  assert.equal(evaluar('glasgow',0,5,6)[0],'Total no evaluable');
+  assert.throws(()=>evaluar('perc',0,49,99,95,0,0,0,0,0));
+  assert.equal(evaluar('cha-va',75,0,0,0,0,0)[0],2);
+  assert.equal(evaluar('light',3,6,120,200,180)[0],0);
+  assert.equal(evaluar('curb',64,0,29,90,61,7)[0],0);
+  assert.throws(()=>evaluar('neutrofilos',5000,90,20));
 });

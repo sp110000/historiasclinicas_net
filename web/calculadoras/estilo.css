@@ -117,3 +117,4 @@ details{padding:18px 22px}
   .acciones button{font-size:15px;padding-inline:10px}
 }
 @media(max-width:360px){.marca img{display:none}.ancho{width:calc(100% - 26px)}}
+.campos label,.campos select,.movil select{min-width:0;max-width:100%}

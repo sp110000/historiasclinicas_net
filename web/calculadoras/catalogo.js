@@ -1,3 +1,6 @@
+import './laboratorio.js';
+import './escalas.js';
+import './cardio.js';
 import './gestacion.js';
 import './renal.js';
 import './nutricion.js';
