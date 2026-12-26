@@ -13,3 +13,7 @@ import './clasificaciones.js';
 import './evaluacion.js';
 import './cribado.js';
 import './lecturas.js';
+import {fichas as todas} from './motor.js';
+import {reservadas} from './reservadas.js';
+// Lo que ve el público. `fichas` incluye además las reservadas, para seguir probándolas.
+export const publicas=todas.filter(f=>!reservadas.has(f.id));

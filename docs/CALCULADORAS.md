@@ -64,3 +64,7 @@ Contrastado con una fuente externa:
 lecturas.js añade el significado del puntaje a 17 fichas que solo mostraban un número. Los cortes salen del resumen del artículo citado en cada ficha. En FAST-ED, RIPASA y ASDAS el artículo citado es una validación posterior y no el original. No añadir cortes sin su artículo.
 
 Pendiente antes de publicar: contraste de cada ficha por un profesional, licencia de los cuestionarios y pertinencia para Colombia.
+
+### Instrumentos reservados
+
+reservadas.js retira de la vista pública 15 instrumentos con derechos de uso comercial sin confirmar. Siguen en el código y en las pruebas. FLACC se licencia desde la Universidad de Míchigan y Barthel exige permiso para uso comercial. PHQ-9 y GAD-7 quedan públicos porque su titular permite reproducirlos y traducirlos sin permiso. El director autorizó publicar el resto el 26/12/2026.

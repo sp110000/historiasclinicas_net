@@ -329,3 +329,10 @@ test('Cortes corregidos en la revisión de la fase 4',()=>{
  assert.deepEqual(ficha('nccn-ipi').campos[0].etiquetas,['≤40','41 a 60','61 a 75','>75']);
  assert.ok(ficha('kings-college').campos.some(c=>c.nombre.includes('>17,5 mg/dL')));
 });
+test('Los instrumentos con derechos sin confirmar no se publican',async()=>{
+ const {publicas}=await import('../../web/calculadoras/catalogo.js');
+ const {reservadas}=await import('../../web/calculadoras/reservadas.js');
+ for(const id of reservadas.keys())assert.ok(ficha(id),id+' no existe');
+ assert.equal(publicas.length,fichas.length-reservadas.size);
+ assert.ok(publicas.every(f=>!reservadas.has(f.id)));
+});

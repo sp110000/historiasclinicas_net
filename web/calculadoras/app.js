@@ -1,7 +1,7 @@
 import {prepararBusqueda} from './busqueda.js';
 import {calcular, mostrar, iso} from './motor.js';
 import {fuentes} from './fuentes.js';
-import {fichas} from './catalogo.js';
+import {publicas as fichas} from './catalogo.js';
 
 const $ = id => document.getElementById(id);
 const crear = (tag,texto,clase) => {

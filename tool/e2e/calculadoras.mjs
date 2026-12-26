@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { fichas } from '../../web/calculadoras/catalogo.js';
+import { publicas as fichas } from '../../web/calculadoras/catalogo.js';
 import { calcular, campos, mostrar } from '../../web/calculadoras/motor.js';
 
 // Se invoca desde pwa_offline después de cortar la conexión.
@@ -36,6 +36,9 @@ export async function probarCalculadoras(pagina, base, salida) {
   await pagina.goto(base+'calculadoras');
   await pagina.locator('#lista a').first().waitFor();
   await cabe();
+  await pagina.goto(base+'calculadoras/#flacc');
+  await pagina.locator('#lista a').first().waitFor();
+  assert.equal(await pagina.getByText('FLACC').count(),0);
   // Recorrer todos los enlaces directos y formularios con casos ficticios.
   for(const f of fichas){
     await pagina.goto(base+'calculadoras/#'+f.id);
