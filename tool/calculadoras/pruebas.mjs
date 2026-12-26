@@ -336,3 +336,46 @@ test('Los instrumentos con derechos sin confirmar no se publican',async()=>{
  assert.equal(publicas.length,fichas.length-reservadas.size);
  assert.ok(publicas.every(f=>!reservadas.has(f.id)));
 });
+// Esperados calculados a mano desde la tabla publicada de cada escala.
+test('Fase 5 · extremos y cortes de las escalas nuevas',()=>{
+ const z=k=>Array(k).fill(0);
+ const casos=[
+  ['crusade',[4,5,0,3,...z(4)],1,'Riesgo muy bajo'],['crusade',[0,0,6,0,1,1,1,1],96,'Riesgo muy alto'],
+  ['crusade',[4,3,1,3,0,0,0,0],19,'Riesgo muy bajo'],['crusade',[3,3,1,3,0,0,0,0],21,'Riesgo bajo'],['crusade',[4,2,1,3,0,0,0,0],30,'Riesgo bajo'],['crusade',[3,2,1,3,0,0,0,0],32,'Riesgo moderado'],
+  ['tia-canadiense',[0,0,0,0,0,0,1,...z(6)],-3,'Riesgo bajo'],['tia-canadiense',[1,0,0,0,0,1,...z(7)],3,'Riesgo bajo'],['tia-canadiense',[1,1,...z(11)],4,'Riesgo medio'],['tia-canadiense',[1,1,1,0,1,1,...z(7)],8,'Riesgo medio'],['tia-canadiense',[1,1,1,1,...z(9)],9,'Riesgo alto'],
+  ['reach-b',z(5),0],['reach-b',[6,1,2,1,2],17],['reach-b',[0,0,0,0,3],4],
+  ['tash',[5,3,2,0,0,0,0],0],['tash',[0,0,0,1,1,2,1],28],
+  ['cuatro-peps',[0,1,1,...z(9)],-4,/^Muy baja/],['cuatro-peps',[2,...z(11)],0,/^Baja/],['cuatro-peps',[2,0,0,0,0,0,0,0,0,1,1,0],6,/^Moderada/],['cuatro-peps',[2,0,0,1,0,0,0,0,0,1,1,1],12,/^Moderada/],['cuatro-peps',[2,0,0,0,1,0,0,0,0,1,1,1],13,/^Alta/],
+  ['stone-ureter',[1,2,1,2,1],13,/alta/],['stone-ureter',[1,0,1,0,0],5,/baja/],['stone-ureter',[0,0,1,0,1],6,/moderada/],
+  ['hemorragias',Array(11).fill(1),12,/^12,3/],
+  ['impede',[1,1,1,1,1,2,0,1,1,0],24,/^Riesgo alto/],['impede',[0,0,0,0,1,0,0,0,0,0],3,/bajo/],['impede',[1,...z(9)],4,/intermedio/],['impede',[1,0,1,...z(7)],8,/alto/],['impede',[0,0,0,0,0,0,1,0,0,2],-7,/bajo/],
+  ['hacor',[1,3,3,5,4],25,/alto/],['hacor',[0,0,0,4,0],5,/^Por debajo/],['hacor',[1,0,0,4,0],6,/alto/],
+  ['ginebra-hospital',[0,0,1,...z(10)],2,'Riesgo bajo'],['ginebra-hospital',[1,...z(12)],3,'Riesgo alto'],
+  ['lips',[1,1,...z(18)],4,/^Por debajo/],['lips',[1,0,0,1,0,0,1,0,0,1,0,0,0,0,0,1,...z(4)],9,/alto/],['lips',[1,0,1,...z(16),1],2,/^Por debajo/],
+  ['tokuhashi',[2,2,2,2,5,2],15,/12 meses/],['tokuhashi',[2,2,2,2,0,0],8,/menor/],['tokuhashi',[2,2,2,2,1,0],9,/6 meses o más/],
+  ['resp-ecmo',[0,0,0,2,0,0,1,0,0,0,0,0],15],['resp-ecmo',[2,1,2,6,1,1,0,1,1,1,1,1],-22],
+  ['soar',[2,1,2,2],7],
+ ];
+ for(const [id,a,puntos,lectura] of casos){
+  const r=evaluar(id,...a);assert.equal(r[0],puntos,id+' '+a);
+  if(lectura instanceof RegExp)assert.match(r[1],lectura,id+' '+a);else if(lectura)assert.equal(r[1],lectura,id+' '+a);
+ }
+});
+test('Fase 5 · ecuaciones y reglas nuevas',()=>{
+ // SAPS II de 37 puntos: z = −7,7631 + 2,7269 + 0,9971·ln 38 = −1,4092.
+ const s=evaluar('saps-ii',2,2,1,0,1,0,1,1,1,1,2,0,0,0,2);
+ assert.equal(s[0],37);assert.ok(Math.abs(s[1]-19.64)<.01);
+ assert.equal(evaluar('saps-ii',5,0,0,1,3,2,2,0,0,0,0,2,4,3,2)[0],163);
+ assert.deepEqual(evaluar('edacs',45,0,0,0,0,0,0,0,0),[2,'Bajo riesgo según el protocolo']);
+ assert.equal(evaluar('edacs',46,0,0,0,0,0,0,0,0)[0],4);
+ assert.equal(evaluar('edacs',85,0,0,0,0,0,0,0,0)[0],18);
+ assert.equal(evaluar('edacs',86,0,0,0,0,0,0,0,0)[0],20);
+ assert.equal(evaluar('edacs',50,0,1,0,0,0,0,0,0)[0],8);
+ assert.equal(evaluar('edacs',51,0,1,0,0,0,0,0,0)[0],6);
+ assert.deepEqual(evaluar('edacs',66,1,0,0,0,0,0,0,0),[18,'No cumple bajo riesgo']);
+ assert.equal(evaluar('edacs',45,0,0,0,0,0,0,1,0)[1],'No cumple bajo riesgo');
+ assert.equal(evaluar('edacs',45,0,0,0,0,0,0,0,1)[1],'No cumple bajo riesgo');
+ cerca(evaluar('acef-ii',80,40,36,0,0)[0],2);cerca(evaluar('acef-ii',80,40,26,1,1)[0],9);
+ assert.equal(evaluar('astral',69,0,0,0,0,0)[0],13);assert.equal(evaluar('astral',70,20,1,1,1,1)[0],42);
+ assert.equal(evaluar('plan-ictus',109,1,1,1,1,1,1,1,1)[0],25);
+});

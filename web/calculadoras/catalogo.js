@@ -12,6 +12,7 @@ import './ecuaciones.js';
 import './clasificaciones.js';
 import './evaluacion.js';
 import './cribado.js';
+import './ampliacion.js';
 import './lecturas.js';
 import {fichas as todas} from './motor.js';
 import {reservadas} from './reservadas.js';
