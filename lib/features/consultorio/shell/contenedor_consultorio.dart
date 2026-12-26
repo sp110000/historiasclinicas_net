@@ -13,9 +13,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/tema.dart';
-import '../../../core/vierordt/abrir_vierordt.dart';
-import '../../../core/vierordt/logo_vierordt.dart';
-import '../../../core/widgets/logos_menu.dart';
+import '../descargas/catalogo.dart';
+import '../descargas/tienda_page.dart';
 import '../../../core/widgets/marca.dart';
 import '../acceso/acceso_provider.dart';
 import '../acceso/pantalla_acceso.dart';
@@ -37,24 +36,7 @@ import '../../historia/ia/motor_stub.dart'
     if (dart.library.js_interop) '../../historia/ia/motor_web.dart'
     as motor_ia;
 
-const _urlVideoScope = 'https://videoscope.historiasclinicas.net/';
-const _urlVideoScopeFilms = 'https://www.youtube.com/@VideoScopeFilms';
-const _urlAerospace = 'https://aerospace.historiasclinicas.net/';
-const _urlAcademia = 'https://academia.historiasclinicas.net/';
-const _urlVideoScopeStudio = 'https://studio.historiasclinicas.net/';
-
-/// A dónde lleva «Telemedicina»: la plataforma, si la compilación trae
-/// `--dart-define=TELEMEDICINA_URL=https://…`; si no (vacía o sin https), la
-/// página de presentación de este mismo sitio. Así el botón nunca abre una
-/// página caída.
-String urlTelemedicina([
-  String configurada = const String.fromEnvironment('TELEMEDICINA_URL'),
-]) {
-  final u = Uri.tryParse(configurada.trim());
-  return u != null && u.scheme == 'https' && u.host.isNotEmpty
-      ? u.toString()
-      : 'telemedicina.html';
-}
+export '../descargas/catalogo.dart' show urlTelemedicina;
 
 /// Un destino de la navegación del consultorio.
 class DestinoConsultorio {
@@ -181,42 +163,11 @@ const destinosConsultorio = [
     externo: true,
   ),
   DestinoConsultorio(
-    ruta: 'videoscope/',
-    etiqueta: 'VideoScope',
-    icono: Icons.analytics_outlined,
-    iconoActivo: Icons.analytics,
-    requiereDesbloqueo: false,
-    externo: true,
-  ),
-  DestinoConsultorio(
-    ruta: 'videoscopestudio/',
-    etiqueta: 'VideoScope Studio',
-    icono: Icons.ondemand_video_outlined,
-    iconoActivo: Icons.ondemand_video,
-    requiereDesbloqueo: false,
-    externo: true,
-  ),
-  DestinoConsultorio(
-    ruta: 'videoscopefilms/',
-    etiqueta: 'VideoScope Films',
-    icono: Icons.ondemand_video_outlined,
-    iconoActivo: Icons.ondemand_video,
-    requiereDesbloqueo: false,
-    externo: true,
-  ),
-  DestinoConsultorio(
-    ruta: 'aerospace/',
-    etiqueta: 'Toysco Aerospace',
-    icono: Icons.flight_outlined,
-    iconoActivo: Icons.flight,
-    requiereDesbloqueo: false,
-    externo: true,
-  ),
-  DestinoConsultorio(
-    ruta: '/descargas',
-    etiqueta: 'Descargas',
-    icono: Icons.download_outlined,
-    iconoActivo: Icons.download,
+    ruta: '/tienda',
+    etiqueta: 'Tienda',
+    icono: Icons.storefront_outlined,
+    iconoActivo: Icons.storefront,
+    publico: true,
     requiereDesbloqueo: false,
   ),
   DestinoConsultorio(
@@ -239,13 +190,13 @@ final _grupos = <int, String>{
 };
 
 /// Sin token salen difuminados y con candado: las herramientas que no son
-/// públicas y, debajo, Descargas y Ajustes.
+/// públicas y, debajo, Ajustes.
 bool _bloqueadoSinToken(DestinoConsultorio d) =>
-    !d.publico && (d.externo || d.ruta == '/descargas' || d.ruta == '/ajustes');
+    !d.publico && (d.externo || d.ruta == '/ajustes');
 
 /// Rutas que se muestran tal cual aunque el consultorio esté bloqueado.
 // Descargas no tiene datos del consultorio: se ve también bloqueado.
-const _rutasLibres = {'/', '/receta', '/medico', '/descargas'};
+const _rutasLibres = {'/', '/receta', '/medico', '/tienda', '/descargas'};
 
 /// Ancho desde el que la navegación es un riel lateral.
 const anchoRielConsultorio = 1100.0;
@@ -287,6 +238,7 @@ class _ContenedorConsultorioState extends ConsumerState<ContenedorConsultorio> {
   int get _indice {
     for (var i = destinosConsultorio.length - 1; i >= 0; i--) {
       final r = destinosConsultorio[i].ruta;
+      if (r == '/tienda' && ubicacion == '/descargas') return i;
       if (r != '/' && ubicacion.startsWith(r)) return i;
     }
     // La historia (y la receta y los datos del médico, que salen de ella).
@@ -305,6 +257,7 @@ class _ContenedorConsultorioState extends ConsumerState<ContenedorConsultorio> {
     '/procedimientos',
     '/caja',
     '/inventario',
+    '/tienda',
     '/descargas',
     '/ajustes',
   };
@@ -359,6 +312,7 @@ class _ContenedorConsultorioState extends ConsumerState<ContenedorConsultorio> {
       FaseAcceso.verificando => const Center(
         child: CircularProgressIndicator(),
       ),
+      FaseAcceso.sinAcceso when ubicacion == '/tienda' => const TiendaPage(),
       FaseAcceso.sinAcceso => const PantallaAcceso(),
       FaseAcceso.conAcceso when !libre && cerrado => const PantallaDesbloqueo(),
       FaseAcceso.conAcceso => child,
@@ -388,26 +342,13 @@ class _ContenedorConsultorioState extends ConsumerState<ContenedorConsultorio> {
     void ir(int i) {
       final d = destinosConsultorio[i];
       if (sinToken && !d.publico) {
-        if (i != 0) _pedirIngreso();
-      } else if (d.externo) {
-        final abrir = ref.read(abrirEnlaceProvider);
-        if (d.ruta == 'telemedicina/') {
-          abrir(urlTelemedicina());
-        } else if (d.ruta == 'videoscope/') {
-          abrir(_urlVideoScope);
-        } else if (d.ruta == 'videoscopestudio/') {
-          abrir(_urlVideoScopeStudio);
-        } else if (d.ruta == 'videoscopefilms/') {
-          abrir(_urlVideoScopeFilms);
-        } else if (d.ruta == 'aerospace/') {
-          abrir(_urlAerospace);
-        } else if (d.ruta == 'academia/') {
-          abrir(_urlAcademia);
-        } else if (d.ruta == 'calculadoras/') {
-          abrir(d.ruta);
-        } else {
-          abrirVierordt();
+        if (ubicacion == '/tienda') {
+          context.go('/inicio');
+        } else if (i != 0) {
+          _pedirIngreso();
         }
+      } else if (d.externo) {
+        ref.read(abrirEnlaceProvider)(direccionAplicacion(d.ruta));
       } else {
         context.go(d.ruta);
       }
@@ -425,7 +366,7 @@ class _ContenedorConsultorioState extends ConsumerState<ContenedorConsultorio> {
         child: Row(
           children: [
             MenuEscritorio(
-              indice: sinToken ? 0 : _indice,
+              indice: sinToken && ubicacion != '/tienda' ? 0 : _indice,
               alElegir: ir,
               alBuscar: _buscar,
               sinToken: sinToken,
@@ -445,7 +386,7 @@ class _ContenedorConsultorioState extends ConsumerState<ContenedorConsultorio> {
     } else {
       pantalla = Scaffold(
         drawer: _MenuLateral(
-          indice: sinToken ? 0 : _indice,
+          indice: sinToken && ubicacion != '/tienda' ? 0 : _indice,
           alElegir: ir,
           alBuscar: _buscar,
           sinToken: sinToken,
@@ -620,7 +561,7 @@ class MenuEscritorio extends StatelessWidget {
   });
 
   /// Falta el token: solo se abren las públicas;
-  /// las demás herramientas, Descargas y Ajustes salen difuminados y con
+  /// las demás herramientas, Ajustes salen difuminados y con
   /// candado.
   final bool sinToken;
 
@@ -967,7 +908,7 @@ class _MenuLateral extends StatelessWidget {
   });
 
   /// Falta el token: solo se abren las públicas;
-  /// las demás herramientas, Descargas y Ajustes salen difuminados y con
+  /// las demás herramientas, Ajustes salen difuminados y con
   /// candado.
   final bool sinToken;
 
@@ -1053,7 +994,7 @@ Widget _iconoDestino(
   bool activo = false,
   double size = 20,
 }) {
-  if (d.externo) return _logoExterno(d.ruta, size: size);
+  if (d.externo) return logoAplicacion(d.ruta, size: size);
   final color = activo ? ColoresMarca.marca : ColoresMarca.textoSuave;
   if (d.ruta == '/procedimientos') {
     return CustomPaint(
@@ -1107,69 +1048,6 @@ class _PintorEstetoscopio extends CustomPainter {
   @override
   bool shouldRepaint(_PintorEstetoscopio old) => old.color != color;
 }
-
-/// Cámara de video con una cruz médica, de línea: el ícono de Telemedicina.
-class _PintorTelemedicina extends CustomPainter {
-  const _PintorTelemedicina(this.color);
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / 24, size.height / 24);
-    final trazo = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    canvas
-      ..drawRRect(
-        RRect.fromLTRBR(1.5, 5, 16, 19, const Radius.circular(3)),
-        trazo,
-      )
-      ..drawPath(
-        Path()
-          // Lente
-          ..moveTo(16, 10.5)
-          ..lineTo(22.5, 7)
-          ..lineTo(22.5, 17)
-          ..lineTo(16, 13.5)
-          // Cruz
-          ..moveTo(8.75, 9)
-          ..lineTo(8.75, 15)
-          ..moveTo(5.75, 12)
-          ..lineTo(11.75, 12),
-        trazo,
-      );
-  }
-
-  @override
-  bool shouldRepaint(_PintorTelemedicina old) => old.color != color;
-}
-
-Widget _logoExterno(String ruta, {double size = 24}) => switch (ruta) {
-  'telemedicina/' => CustomPaint(
-    key: const ValueKey('icono-telemedicina'),
-    size: Size.square(size),
-    painter: const _PintorTelemedicina(ColoresMarca.marca),
-  ),
-  'aerospace/' => ClipOval(child: LogoMenu.aerospace.icono(size)),
-  'videoscope/' => LogoMenu.videoScope.icono(size),
-  'videoscopestudio/' => LogoMenu.studio.icono(size),
-  'calculadoras/' => Icon(
-    Icons.calculate_outlined,
-    size: size,
-    color: ColoresMarca.marca,
-  ),
-  'academia/' => Icon(
-    Icons.school_outlined,
-    size: size,
-    color: ColoresMarca.marca,
-  ),
-  'videoscopefilms/' => ClipOval(child: LogoMenu.films.icono(size)),
-  _ => LogoVierordt(size: size),
-};
 
 /// «Último respaldo hace N días» cuando se pasa del plazo configurado.
 class _AvisoRespaldo extends ConsumerWidget {

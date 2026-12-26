@@ -87,7 +87,7 @@ bool _difuminado(WidgetTester t, Finder f) => find
 final _conCandado = [
   for (final d in destinosConsultorio)
     if (d.externo && !d.publico) d.etiqueta,
-  'Descargas',
+
   'Ajustes',
 ];
 
@@ -118,7 +118,7 @@ void main() {
         for (final d in destinosConsultorio)
           if (d.publico) d.etiqueta,
       ],
-      ['Telemedicina', 'Academia', 'Calculadoras'],
+      ['Telemedicina', 'Academia', 'Calculadoras', 'Tienda'],
     );
   });
 
@@ -187,7 +187,7 @@ void main() {
           ),
           conToken
               ? (tamano == _celular ? findsNothing : findsOneWidget)
-              : findsNWidgets(7),
+              : findsNWidgets(2),
         );
       });
     }
@@ -209,9 +209,33 @@ void main() {
       expect(abiertas, isEmpty);
     });
 
+    testWidgets('$donde, tienda sin token protege las apps', (t) async {
+      final abiertas = await _montar(t, conToken: false, tamano: tamano);
+      await _elegir(t, 'Tienda', tamano);
+      expect(find.text('Ver descargas'), findsNothing);
+      expect(find.text('Ingresar con token'), findsNWidgets(5));
+      await t.tap(find.byTooltip('Guardar Intelligence en favoritas'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Favoritas'));
+      await t.pumpAndSettle();
+      expect(find.text('VideoScope'), findsNothing);
+      expect(
+        find.byTooltip('Quitar Intelligence de favoritas'),
+        findsOneWidget,
+      );
+      await t.tap(find.byKey(const ValueKey('abrir-vierordt/')));
+      await t.pumpAndSettle();
+      expect(abiertas, isEmpty);
+    });
     testWidgets('$donde, con token: VideoScope abre lo suyo', (t) async {
       final abiertas = await _montar(t, conToken: true, tamano: tamano);
-      await _elegir(t, 'VideoScope', tamano);
+
+      expect(find.text('VideoScope'), findsNothing);
+      await _elegir(t, 'Tienda', tamano);
+      final boton = find.byKey(const ValueKey('abrir-videoscope/'));
+      await t.ensureVisible(boton);
+      await t.tap(boton);
+      await t.pumpAndSettle();
       expect(abiertas, ['https://videoscope.historiasclinicas.net/']);
     });
   }

@@ -90,10 +90,10 @@ try {
   await telemedicina(pagina);
   await calculadoras(pagina);
   await contexto.setOffline(false);
-  await boton(pagina, /^VideoScope, disponible con tu token/).click();
+  await boton(pagina, /^Intelligence, disponible con tu token/).click();
   await pagina.getByText(/Ingresa con tu token/).first().waitFor({ state: 'attached' });
   assert.equal(contexto.pages().length, 1);
-  console.log('✓ Sin token: Telemedicina abre, también sin conexión; VideoScope pide el token');
+  console.log('✓ Sin token: Telemedicina abre, también sin conexión; Intelligence pide el token');
 
   await pagina.getByLabel(/Tu número de WhatsApp/).first().click();
   await pagina.keyboard.type('3001234567');
