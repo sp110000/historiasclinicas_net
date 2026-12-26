@@ -47,7 +47,7 @@ Para dejar de pedir el token, borra la clave de `pages.yml` y la variable, y pub
 
 Desde el 24/12/2026 se le pide a todos los demás, también a quien ya usaba la historia o la receta. Lo que tenía guardado no se borra: vuelve a verse al activar.
 
-- **Telemedicina y Academia** se abren sin token (`publico: true` en `DestinoConsultorio`).
+- **Telemedicina, Academia y Calculadoras** se abren sin token (`publico: true` en `DestinoConsultorio`).
 
 ## Límites
 

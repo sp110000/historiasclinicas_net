@@ -1,0 +1,39 @@
+# Calculadoras clínicas en español
+
+El menú público del consultorio y la página de presentación enlazan a /calculadoras/ después de Academia. Cada ficha tiene un enlace permanente por fragmento, por ejemplo /calculadoras/#gestacion. El sitio estático puede abrirse directamente. No utiliza servicios de cálculo, claves ni datos del consultorio.
+
+## Flujo y privacidad
+
+- index.html y estilo.css proporcionan la vista adaptable. app.js controla búsqueda, especialidades, favoritos, navegación, borrado y copia explícita. No introducir identificadores de pacientes. El portapapeles pertenece al sistema del usuario.
+- catalogo.js importa cada módulo de especialidad. motor.js registra las fichas, normaliza y valida campos y da formato al resultado. Los algoritmos trabajan con valores sin redondear.
+- fuentes.js relaciona cada clave bibliográfica con una etiqueta y un enlace. Los enlaces se abren bajo demanda. Los cálculos se ejecutan en el navegador. Los favoritos guardan identificadores de herramientas.
+- La PWA incorpora los recursos en la compilación. La plantilla de servicio resuelve el directorio con y sin barra. Para usar la versión web sin conexión hay que completar la instalación de la caché previamente.
+
+## Incorporación y verificación
+
+1. Confirmar población, edición, unidades, precisión, exclusiones, derechos de uso y fuente de la ecuación. Separar variantes que exigen entradas diferentes. Un título de inventario sirve para buscar y no demuestra equivalencia.
+2. Registrar la referencia y añadir una ficha con grupo, identificador estable, título en español, sigla opcional, uso, campos, función, método, límites, fuentes y ejemplo sintético reproducible. Importar los módulos nuevos desde catalogo.js.
+3. Ejecutar `node --test tool/calculadoras/pruebas.mjs` con Node 22.18 o superior. Añadir casos independientes en puntos de corte y errores de unidades. La prueba de navegador de tool/e2e/pwa_offline.mjs recorre el catálogo sin red y comprueba la interfaz móvil.
+4. Antes del uso asistencial, documentar revisión clínica independiente, comparación con casos publicados, versión, responsable y fecha. Las pruebas de regresión solo verifican comportamiento de software.
+
+## Alcance de esta rama
+
+Primera fase de 53 fichas de gestación, función renal, equilibrio hidroelectrolítico, antropometría y metabolismo. Segunda fase de 73 fichas de hemodinámica, respiratorio, escalas, hematología y aparato digestivo. El inventario externo mezcla guías, colecciones y herramientas de varias versiones. No hay una correspondencia uno a uno.
+
+Queda conciliar cada título y comprobar variantes, ampliar por especialidad y revisar por separado instrumentos sujetos a licencias y reglas de dosificación. Mantener fuera del directorio público las fichas incompletas.
+
+## Fase 3
+
+La rama reúne 330 herramientas. Las primeras 199 incorporaciones están en formulas.js y pronostico.js. El segundo archivo genera los campos, el desglose del método y el total desde los mismos pesos por alternativa. Los datos no registrados quedan vacíos y bloquean el cálculo. Algunas escalas permiten valores negativos o fracciones. En motor.js el tipo serie admite números separados por punto y coma o salto de línea con validación individual y límite de 500 observaciones.
+
+Las fichas documentan variantes que requieren atención especial al revisar, como el umbral original de edad en AIMS65, la convención de longitud y dilatación en el Bishop modificado y las unidades de dímero D en YEARS. Los cálculos de aporte o déficit usan cantidades proporcionadas por el profesional. No generan órdenes de tratamiento.
+
+Los ensayos sintéticos comprueban resultados, cortes, series, entradas imposibles y opciones de los formularios. Antes de adoptar cada escala, contrastar con una referencia clínica independiente y revisar el protocolo local. La revisión del inventario continúa por título y versión.
+
+El primer lote deja el catálogo en 210 fichas, el segundo en 300 y el tercero en 325. Se incluyen fórmulas, índices, reglas de decisión y clasificaciones clínicas. Las clasificaciones de una sola selección devuelven la categoría que corresponde a una descripción clínica y requieren que el profesional haya evaluado el hallazgo. Las reglas cuyo resultado depende de varios hallazgos deben comprobarse tanto con las combinaciones existentes como con datos en los límites. Los campos tipo serie aceptan coma decimal, por lo que solo se admite punto y coma o salto de línea para separar valores.
+
+La búsqueda en busqueda.js normaliza acentos, subíndices y abreviaturas frecuentes. Los términos de búsqueda amplían la recuperación de fichas sin cambiar la ecuación. El último lote incluye reglas de ecografía anexial, estadificación, escalas funcionales y evaluación de complicaciones. La clasificación cualitativa de una masa anexial no calcula el riesgo numérico del modelo estadístico.
+
+Los análisis clínicos externos y la habilitación para uso asistencial siguen pendientes. Las fuentes enlazadas pueden tener condiciones propias de acceso. El código no las consulta para realizar el cálculo.
+
+El cuarto lote completa 204 incorporaciones de la fase 3. gestacion.js añade dos modelos de parto tras cesárea, estadificación de ovario y trompa, recambio parcial neonatal y fiebre del lactante. Para Grobman 2021 se mantiene la ecuación publicada. Sus estimaciones difieren entre 0,04 y 0,45 puntos porcentuales de los 12 escenarios de la tabla 3. Se conservan ejemplos de contraste sin reajustar el modelo. Verificar estos resultados antes de su uso. La regla para fiebre usa los umbrales originales de 2019 y una población restringida.

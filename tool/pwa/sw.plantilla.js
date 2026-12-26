@@ -30,7 +30,9 @@ const relativa = (url) => {
   if (u.origin !== alcance.origin || !u.pathname.startsWith(alcance.pathname)) {
     return null;
   }
-  return u.pathname.substring(alcance.pathname.length) || 'index.html';
+  const ruta = u.pathname.substring(alcance.pathname.length);
+  if (ruta === 'calculadoras/') return 'calculadoras/index.html';
+  return ruta || 'index.html';
 };
 const huellaDe = (ruta) => ARCHIVOS[ruta] ?? ARCHIVOS_MOTOR[ruta] ?? null;
 const cacheDe = (ruta) => (ruta in ARCHIVOS_MOTOR ? CACHE_MOTOR : CACHE_APP);
@@ -138,6 +140,11 @@ self.addEventListener('fetch', (evento) => {
   const pedido = evento.request;
   if (pedido.method !== 'GET') return;
   const ruta = relativa(pedido.url);
+  // Conservar la barra final para que los recursos relativos funcionen sin red.
+  if (ruta === 'calculadoras' && pedido.mode === 'navigate') {
+    evento.respondWith(Response.redirect(absoluta('calculadoras/'), 302));
+    return;
+  }
   // De otro sitio o que no es de la app (sw.js, …): no se toca.
   if (ruta === null || huellaDe(ruta) === null) return;
   evento.respondWith(responder(pedido, ruta));

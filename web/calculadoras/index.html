@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Calculadoras clínicas en español para médicos. Consulta el método, sus límites y las referencias de cada herramienta. Cálculos locales sin registro.">
+  <link rel="canonical" href="https://www.historiasclinicas.net/calculadoras/">
+  <title>Calculadoras clínicas · historiasclinicas.net</title>
+  <link rel="icon" href="../favicon.ico">
+  <link rel="stylesheet" href="estilo.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header><div class="ancho barra">
+    <a href="../" class="marca"><img src="../icons/logo-hc-96.png" alt="" width="37" height="37"><span>historiasclinicas<em>.net</em></span></a>
+    <a href="../" class="volver">← Consultorio</a>
+  </div></header>
+  <main class="ancho">
+    <div id="inicio">
+      <div class="cabecera">
+        <h1 tabindex="-1">Calculadoras clínicas</h1>
+        <p>Busca por nombre, sigla o motivo de consulta.</p>
+        <div class="buscador">
+          <label class="buscar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+            <input type="search" id="buscar" aria-label="Buscar calculadora" placeholder="Ej. embarazo, creatinina, IMC" autocomplete="off" maxlength="100">
+            <kbd>/</kbd>
+          </label>
+          <button id="favoritas" aria-pressed="false">Favoritas</button>
+        </div>
+      </div>
+      <div class="catalogo">
+        <aside><h2>Especialidades</h2><nav id="areas" aria-label="Especialidades"></nav></aside>
+        <label class="movil">Especialidad<select id="especialidad"></select></label>
+        <section aria-label="Calculadoras disponibles">
+          <div class="fila lista-titulo"><h2 id="cuenta" role="status">Cargando…</h2>
+          <select id="orden" aria-label="Orden de la lista"><option value="relevancia">Destacadas</option><option value="az">Nombre A–Z</option></select></div>
+          <div id="lista"></div>
+          <button id="mas" hidden>Mostrar más</button>
+        </section>
+      </div>
+    </div>
+    <section id="detalle" hidden></section>
+    <noscript>Activa JavaScript en tu navegador para utilizar las calculadoras.</noscript>
+  </main>
+  <footer class="ancho"><span id="red">Cálculo local</span><span>Versión de evaluación · Pendiente de revisión clínica independiente</span></footer>
+</body>
+</html>

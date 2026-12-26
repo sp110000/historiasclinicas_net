@@ -164,6 +164,15 @@ const destinosConsultorio = [
     publico: true,
   ),
   DestinoConsultorio(
+    ruta: 'calculadoras/',
+    etiqueta: 'Calculadoras',
+    icono: Icons.calculate_outlined,
+    iconoActivo: Icons.calculate,
+    requiereDesbloqueo: false,
+    externo: true,
+    publico: true,
+  ),
+  DestinoConsultorio(
     ruta: 'vierordt/',
     etiqueta: 'Anticristo AI',
     icono: Icons.auto_awesome_outlined,
@@ -394,6 +403,8 @@ class _ContenedorConsultorioState extends ConsumerState<ContenedorConsultorio> {
           abrir(_urlAerospace);
         } else if (d.ruta == 'academia/') {
           abrir(_urlAcademia);
+        } else if (d.ruta == 'calculadoras/') {
+          abrir(d.ruta);
         } else {
           abrirVierordt();
         }
@@ -608,7 +619,7 @@ class MenuEscritorio extends StatelessWidget {
     this.sinToken = false,
   });
 
-  /// Falta el token: solo se abren las públicas (Telemedicina y Academia);
+  /// Falta el token: solo se abren las públicas;
   /// las demás herramientas, Descargas y Ajustes salen difuminados y con
   /// candado.
   final bool sinToken;
@@ -955,7 +966,7 @@ class _MenuLateral extends StatelessWidget {
     this.sinToken = false,
   });
 
-  /// Falta el token: solo se abren las públicas (Telemedicina y Academia);
+  /// Falta el token: solo se abren las públicas;
   /// las demás herramientas, Descargas y Ajustes salen difuminados y con
   /// candado.
   final bool sinToken;
@@ -1146,6 +1157,11 @@ Widget _logoExterno(String ruta, {double size = 24}) => switch (ruta) {
   'aerospace/' => ClipOval(child: LogoMenu.aerospace.icono(size)),
   'videoscope/' => LogoMenu.videoScope.icono(size),
   'videoscopestudio/' => LogoMenu.studio.icono(size),
+  'calculadoras/' => Icon(
+    Icons.calculate_outlined,
+    size: size,
+    color: ColoresMarca.marca,
+  ),
   'academia/' => Icon(
     Icons.school_outlined,
     size: size,

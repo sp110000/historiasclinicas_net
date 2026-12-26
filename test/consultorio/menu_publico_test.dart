@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
 // Software propietario: ver el fichero LICENSE en la raíz del repositorio.
 //
-// Telemedicina y Academia en el menú: se abren con y sin token, en escritorio
+// Enlaces públicos del menú: se abren con y sin token, en escritorio
 // y en celular, cada una en su dirección. Lo demás sigue pidiendo el token.
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -103,18 +103,22 @@ void main() {
     );
   });
 
-  test('Telemedicina va justo encima de Academia; solo ellas son públicas', () {
+  test('orden de las tres herramientas públicas', () {
     final etiquetas = [for (final d in destinosConsultorio) d.etiqueta];
     expect(
       etiquetas.indexOf('Telemedicina'),
       etiquetas.indexOf('Academia') - 1,
     );
     expect(
+      etiquetas.indexOf('Calculadoras'),
+      etiquetas.indexOf('Academia') + 1,
+    );
+    expect(
       [
         for (final d in destinosConsultorio)
           if (d.publico) d.etiqueta,
       ],
-      ['Telemedicina', 'Academia'],
+      ['Telemedicina', 'Academia', 'Calculadoras'],
     );
   });
 
@@ -125,12 +129,14 @@ void main() {
     for (final conToken in [true, false]) {
       final caso = '$donde, ${conToken ? 'con' : 'sin'} token';
 
-      testWidgets('$caso: Telemedicina y Academia abren lo suyo', (t) async {
+      testWidgets('$caso: los enlaces públicos abren lo suyo', (t) async {
         final abiertas = await _montar(t, conToken: conToken, tamano: tamano);
         await _elegir(t, 'Telemedicina', tamano);
         expect(abiertas, [urlTelemedicina()]);
         await _elegir(t, 'Academia', tamano);
         expect(abiertas, [urlTelemedicina(), _academia]);
+        await _elegir(t, 'Calculadoras', tamano);
+        expect(abiertas, [urlTelemedicina(), _academia, 'calculadoras/']);
         expect(find.textContaining('Ingresa con tu token'), findsNothing);
       });
 
@@ -146,6 +152,7 @@ void main() {
         expect(y('Inventario'), lessThan(y('Herramientas')));
         expect(y('Herramientas'), lessThan(y('Telemedicina')));
         expect(y('Telemedicina'), lessThan(y('Academia')));
+        expect(y('Academia'), lessThan(y('Calculadoras')));
 
         TextStyle estilo(String s) => t
             .widget<RichText>(
@@ -164,7 +171,7 @@ void main() {
           t.getSize(icono.first),
           Size.square(tamano == _celular ? 24 : 20),
         );
-        for (final s in ['Telemedicina', 'Academia']) {
+        for (final s in ['Telemedicina', 'Academia', 'Calculadoras']) {
           expect(_difuminado(t, find.text(s)), isFalse, reason: s);
         }
         expect(_difuminado(t, icono.first), isFalse);
