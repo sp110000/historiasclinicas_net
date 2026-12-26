@@ -12,7 +12,7 @@ const cerca=(x,y)=>assert.ok(Math.abs(x-y)<0.00001,x+' ≠ '+y);
 test('identificadores, títulos y fuentes',()=>{
   assert.equal(fichas.length,new Set(fichas.map(f=>f.id)).size);
   assert.equal(fichas.length,new Set(fichas.map(f=>f.titulo)).size);
-  assert.ok(fichas.length>=325);
+  assert.ok(fichas.length>=330);
   for (const f of fichas) {
     assert.match(f.id,/^[a-z0-9-]+$/);
     assert.ok(f.titulo&&f.uso&&f.limite&&f.metodo&&f.referencias.length>0);
@@ -163,4 +163,35 @@ test('Diferencia de estadios, grupos de grado y ecografía con hallazgos en conf
   assert.equal(evaluar('gillmore',3001,45)[0],'II');
   assert.equal(evaluar('cid',2,1,1,0)[0],5);
   assert.equal(evaluar('four',4,4,4,4)[0],16);
+});
+
+test('Grobman 2021, contraste con los 12 escenarios de la tabla 3',()=>{
+  const casos=[
+    [30,71,171,0,2,0,95.6],[30,71,156,0,2,0,90.5],[30,71,156,0,1,0,77.7],
+    [30,71,171,0,0,0,77.2],[30,44,156,0,0,0,73.4],[23,71,156,0,0,0,63.3],
+    [30,71,156,0,0,0,59.4],[37,71,156,0,0,0,55.4],[23,71,156,1,0,0,48.7],
+    [30,71,156,1,0,0,44.6],[30,71,156,0,0,1,35.8],[37,71,156,0,0,1,32.1]
+  ];
+  // Margen en puntos porcentuales para la ecuación publicada, sin reajustar pesos.
+  for(const fila of casos)assert.ok(Math.abs(evaluar('parto-prenatal',...fila.slice(0,6))[0]-fila[6])<0.45);
+});
+test('Flamm, límites del borramiento, dilatación y edad',()=>{
+  assert.equal(evaluar('parto-ingreso',40,0,0,24,3.9)[0],0);
+  assert.equal(evaluar('parto-ingreso',40,0,0,25,4)[0],2);
+  assert.equal(evaluar('parto-ingreso',39,3,1,75,4)[0],9);
+  assert.equal(evaluar('parto-ingreso',39,3,1,76,4)[0],10);
+});
+test('Extensión a distancia, cápsula y ganglios en ovario',()=>{
+  assert.equal(evaluar('figo-ovario',3,2,0,0)[0],'IIIA1(ii)');
+  assert.equal(evaluar('figo-ovario',5,2,3,0)[0],'IIIC');
+  assert.equal(evaluar('figo-ovario',5,2,3,1)[0],'IVA');
+  assert.equal(evaluar('figo-ovario',0,0,0,2)[0],'IVB');
+});
+test('Fiebre y hematocrito neonatal, criterios de exclusión y puntos de corte',()=>{
+  assert.throws(()=>evaluar('recambio-neonatal',34,2,65),RangeError);
+  assert.throws(()=>evaluar('fiebre-lactante',30,0,0,2000,0.1),RangeError);
+  assert.match(evaluar('fiebre-lactante',28,1,0,4090,1.71)[1],/neonatal/);
+  assert.match(evaluar('fiebre-lactante',29,1,0,4090,1.71)[0],/^Cumple/);
+  for(const fila of [[1,4090,1.71],[0,4091,1.71],[0,4090,1.72]])
+    assert.match(evaluar('fiebre-lactante',30,1,...fila)[0],/^No cumple/);
 });

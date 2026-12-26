@@ -24,7 +24,7 @@ Queda conciliar cada título y comprobar variantes, ampliar por especialidad y r
 
 ## Fase 3
 
-La rama reúne 325 herramientas. Las 199 incorporaciones están en formulas.js y pronostico.js. El segundo archivo genera los campos, el desglose del método y el total desde los mismos pesos por alternativa. Los datos no registrados quedan vacíos y bloquean el cálculo. Algunas escalas permiten valores negativos o fracciones. En motor.js el tipo serie admite números separados por punto y coma o salto de línea con validación individual y límite de 500 observaciones.
+La rama reúne 330 herramientas. Las primeras 199 incorporaciones están en formulas.js y pronostico.js. El segundo archivo genera los campos, el desglose del método y el total desde los mismos pesos por alternativa. Los datos no registrados quedan vacíos y bloquean el cálculo. Algunas escalas permiten valores negativos o fracciones. En motor.js el tipo serie admite números separados por punto y coma o salto de línea con validación individual y límite de 500 observaciones.
 
 Las fichas documentan variantes que requieren atención especial al revisar, como el umbral original de edad en AIMS65, la convención de longitud y dilatación en el Bishop modificado y las unidades de dímero D en YEARS. Los cálculos de aporte o déficit usan cantidades proporcionadas por el profesional. No generan órdenes de tratamiento.
 
@@ -35,3 +35,5 @@ El primer lote deja el catálogo en 210 fichas, el segundo en 300 y el tercero e
 La búsqueda en busqueda.js normaliza acentos, subíndices y abreviaturas frecuentes. Los términos de búsqueda amplían la recuperación de fichas sin cambiar la ecuación. El último lote incluye reglas de ecografía anexial, estadificación, escalas funcionales y evaluación de complicaciones. La clasificación cualitativa de una masa anexial no calcula el riesgo numérico del modelo estadístico.
 
 Los análisis clínicos externos y la habilitación para uso asistencial siguen pendientes. Las fuentes enlazadas pueden tener condiciones propias de acceso. El código no las consulta para realizar el cálculo.
+
+El cuarto lote completa 204 incorporaciones de la fase 3. gestacion.js añade dos modelos de parto tras cesárea, estadificación de ovario y trompa, recambio parcial neonatal y fiebre del lactante. Para Grobman 2021 se mantiene la ecuación publicada. Sus estimaciones difieren entre 0,04 y 0,45 puntos porcentuales de los 12 escenarios de la tabla 3. Se conservan ejemplos de contraste sin reajustar el modelo. Verificar estos resultados antes de su uso. La regla para fiebre usa los umbrales originales de 2019 y una población restringida.

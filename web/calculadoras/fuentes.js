@@ -384,4 +384,11 @@ export const fuentes = {
   "f838g": ["mdcalc.com · Canadian Syncope Risk Score","https://www.mdcalc.com/calc/3951/canadian-syncope-risk-score"],
   "f838": ["content.tts.org · Canadian Syncope Risk Score","https://content.tts.org/ppt/A-1-_Joza.pdf#page=39"],
   "f890g": ["moh.gov.my · BPS","https://www.moh.gov.my/images/04-penerbitan/penerbitan-klinikal/Program-Bebas-Kesakitan/Guidelines_for_Pain_Assessment_in_The_Critically_ILL_2020.pdf#page=13"],
+  mfmu:['Grobman y cols. · Modelo prenatal, ecuación y tabla 3','https://pmc.ncbi.nlm.nih.gov/articles/PMC8611105/'],
+  flamm:['Flamm y Geiger · Modelo al ingreso','https://pubmed.ncbi.nlm.nih.gov/9397100/'],
+  flammTabla:['American Family Physician · Tabla 2 y ejemplo','https://www.aafp.org/pubs/afp/issues/2007/1015/p1192.html'],
+  figoOvario:['FIGO · Estadificación de ovario y trompa, tabla 1','https://pmc.ncbi.nlm.nih.gov/articles/PMC4397237/'],
+  recambio:['UCSF · Policitemia neonatal y recambio parcial','https://medconnection.ucsfbenioffchildrens.org/polycythemia-guidelines'],
+  fiebrePecarn:['Kuppermann y cols. · PECARN 2019','https://pubmed.ncbi.nlm.nih.gov/30776077/'],
+  fiebreAAP:['Aplicabilidad de la guía de fiebre del lactante','https://pmc.ncbi.nlm.nih.gov/articles/PMC9986852/'],
 };
