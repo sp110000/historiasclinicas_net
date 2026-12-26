@@ -701,4 +701,12 @@ export const fuentes = {
   a371:["RESP, tabla de puntos","https://pmc.ncbi.nlm.nih.gov/articles/PMC4403939/"],
   a371x:["RESP, derivación","https://pubmed.ncbi.nlm.nih.gov/24693864/"],
   a586:["HEMORR₂HAGES, derivación en el registro nacional","https://pubmed.ncbi.nlm.nih.gov/16504638/"],
+  a922:["ATRIA ictus, derivación y validación","https://pmc.ncbi.nlm.nih.gov/articles/PMC3698792/"],
+  a651:["GO-FAR, tabla de puntos","https://pmc.ncbi.nlm.nih.gov/articles/PMC11494778/"],
+  a651x:["Pronóstico tras paro cardiaco, recuadro 1","https://pmc.ncbi.nlm.nih.gov/articles/PMC9741710/"],
+  a812:["CPIS modificado, tabla 2","https://pmc.ncbi.nlm.nih.gov/articles/PMC6830676/"],
+  a251:["Phoenix, tabla de puntos","https://pmc.ncbi.nlm.nih.gov/articles/PMC12750560/"],
+  a251x:["Phoenix, criterios internacionales de 2024","https://pubmed.ncbi.nlm.nih.gov/38245889/"],
+  a857:["BALL, comparación de puntajes en tabla 3","https://pmc.ncbi.nlm.nih.gov/articles/PMC8068228/"],
+  a594:["ICANS, consenso ASTCT","https://pmc.ncbi.nlm.nih.gov/articles/PMC8403007/"],
 };

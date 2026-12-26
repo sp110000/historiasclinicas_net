@@ -379,3 +379,27 @@ test('Fase 5 · ecuaciones y reglas nuevas',()=>{
  assert.equal(evaluar('astral',69,0,0,0,0,0)[0],13);assert.equal(evaluar('astral',70,20,1,1,1,1)[0],42);
  assert.equal(evaluar('plan-ictus',109,1,1,1,1,1,1,1,1)[0],25);
 });
+test('Fase 5 · Phoenix, ICANS y pronóstico',()=>{
+ // Sin alteraciones y presión media en el límite de cada edad.
+ for(const [edad,normal,uno,dos] of [[0,31,30,16],[1,39,38,24],[2,44,43,30],[3,45,44,31],[4,49,48,35],[5,52,51,37]]){
+  const p=pam=>evaluar('phoenix',0,0,0,edad,pam,0,0,0,0,0,0)[0];
+  assert.deepEqual([p(normal),p(uno),p(dos)],[0,1,2],'edad '+edad);
+ }
+ assert.deepEqual(evaluar('phoenix',3,2,2,3,20,1,1,1,1,1,1),[13,6,'Cumple choque séptico']);
+ assert.deepEqual(evaluar('phoenix',2,0,0,3,60,0,0,0,0,0,0),[2,0,'Cumple sepsis']);
+ assert.equal(evaluar('phoenix',0,1,0,3,60,0,0,0,0,0,0)[2],'No alcanza el criterio de sepsis');
+ assert.equal(evaluar('phoenix',0,0,0,3,60,1,1,1,0,1,0)[0],3);
+ for(const [a,r] of [[[0,0,0,0,0],/^Sin/],[[1,0,0,0,0],/1$/],[[3,0,0,0,0],/3$/],[[4,0,0,0,0],/4$/],[[2,0,1,0,0],/3$/],[[0,0,2,0,0],/4$/],[[0,0,0,1,0],/4$/],[[1,0,0,0,1],/3$/]])
+  assert.match(evaluar('icans',...a)[0],r);
+ assert.equal(evaluar('atria-ictus',0,0,0,0,0,0,0,0)[0],0);
+ assert.equal(evaluar('atria-ictus',3,0,1,1,1,1,1,1)[0],12);
+ assert.equal(evaluar('atria-ictus',3,1,1,1,1,1,1,1)[0],15);
+ assert.equal(evaluar('atria-ictus',1,1,0,0,0,0,0,0)[0],7);
+ const g=(...a)=>evaluar('go-far',...a),z=k=>Array(k).fill(0);
+ assert.match(g(1,...z(12))[1],/^Superior/);
+ assert.deepEqual(g(1,0,1,...z(10)),[-5,'Promedio, más de 3 a 15 %']);
+ assert.match(g(0,0,0,0,1,1,...z(7))[1],/^Baja/);
+ assert.match(g(0,0,1,0,1,1,...z(7))[1],/^Muy baja/);
+ assert.match(evaluar('ball-llc',1,0,0,0)[1],/bajo/);assert.match(evaluar('ball-llc',1,1,1,0)[1],/intermedio/);assert.match(evaluar('ball-llc',1,1,1,1)[1],/alto/);
+ assert.equal(evaluar('cpis',2,2,2,1,2,1)[0],12);
+});
