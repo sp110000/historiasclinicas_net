@@ -47,3 +47,20 @@ Se incorporan 170 fichas a las 330 previas. Hay 146 títulos adicionales relacio
 - Los cuestionarios abreviados se destinan a registrar respuestas que un profesional haya obtenido mediante instrumentos validados. No se ha comprobado la equivalencia de estas adaptaciones en español ni la autorización de cada instrumento para redistribución comercial. Comprobar cada licencia y versión antes de liberarlos.
 - Los modelos históricos de función renal, trasplante, trauma y fluidos llevan límites de uso. No usar la versión histórica de Parkland para ordenar líquidos. El resultado de cada regla depende de su población de referencia. No marcar ausencias para sustituir datos desconocidos.
 - Las pruebas cubren casos sintéticos y límites de puntuación. El cálculo esperado en el recorrido del navegador usa el mismo motor, por lo que comprueba integración y presentación. No constituye validación clínica independiente. Antes de publicar revisar con casos externos, confirmar condiciones de uso y dejar registro de la revisión por ficha.
+
+### Revisión del 26/12/2026
+
+Se leyó el código de las 500 fichas y se comparó con las definiciones publicadas según el conocimiento de quien revisó, no artículo por artículo. Es una revisión asistida por IA y no sustituye la validación clínica.
+
+Contrastado con una fuente externa:
+
+| Ficha | Resultado |
+| --- | --- |
+| SMART-COP | Corregida. Saturación ≤93 % y ≤90 %, antes <93 % y <90 %. Se cambió la referencia (MSD Manuals) porque la anterior usaba el otro signo |
+| NCCN-IPI | Corregida. Edad 61 a 75 y >75, antes los 75 años sumaban un punto de más |
+| King’s College | Corregida. Bilirrubina >17,5 mg/dL (300 µmol/L), antes 17,4 |
+| Simon Broome, DELTA-P, Framingham | Sin cambios. Coinciden con la fuente |
+
+lecturas.js añade el significado del puntaje a 17 fichas que solo mostraban un número. Los cortes salen del resumen del artículo citado en cada ficha. En FAST-ED, RIPASA y ASDAS el artículo citado es una validación posterior y no el original. No añadir cortes sin su artículo.
+
+Pendiente antes de publicar: contraste de cada ficha por un profesional, licencia de los cuestionarios y pertinencia para Colombia.

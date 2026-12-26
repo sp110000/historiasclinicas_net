@@ -12,3 +12,4 @@ import './ecuaciones.js';
 import './clasificaciones.js';
 import './evaluacion.js';
 import './cribado.js';
+import './lecturas.js';

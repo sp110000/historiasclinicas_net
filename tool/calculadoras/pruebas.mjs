@@ -299,3 +299,33 @@ test('Fase 4 · catálogo sin identificadores repetidos y búsquedas clínicas n
  for(const [s,id] of [['GAD-7','gad-siete'],['RASS','richmond'],['PHQ-9','phq-nueve'],['GOLD ABE','gold-abe'],['Framingham','framingham-falla']])
    assert.ok(buscar(s)(ficha(id)),s);
 });
+// Revisión independiente: esperados calculados a mano desde la publicación, no con el motor.
+test('Lecturas · cada corte cambia justo donde dice el artículo',()=>{
+ const lectura=(id,...a)=>evaluar(id,...a).at(-1);
+ const casos=[
+  ['race',[2,2,0,0,0],/^Por debajo/],['race',[2,2,1,0,0],/^Alcanza/],
+  ['fast-ed',[1,2,0,0,0],/^Por debajo/],['fast-ed',[1,2,1,0,0],/^Alcanza/],
+  ['cpsss',[0,1,0],/^Por debajo/],['cpsss',[1,0,0],/^Alcanza/],
+  ['egsys',[0,0,0,1,0,0],/^Por debajo/],['egsys',[1,0,0,0,0,0],/^Sugiere/],['egsys',[0,0,0,0,1,1],/^Por debajo/],
+  ['mulbsta',[1,1,0,1,0,0],/^Por debajo/],['mulbsta',[1,1,0,2,0,0],/^Riesgo alto/],
+  ['oakland',[0,0,0,0,0,0,2],/^Bajo riesgo/],['oakland',[1,0,0,0,0,0,2],/^Supera/],
+  ['hscore',[0,0,0,0,0,0,0,0,0],/menor del 1/],['hscore',[1,2,2,2,1,1,1,0,0],/intermedia/],['hscore',[1,2,2,2,2,2,1,1,1],/mayor del 99/],
+  ['piro-neumonia',[1,1,0,0,0,0,0,0],/bajo/],['piro-neumonia',[1,1,1,0,0,0,0,0],/leve/],['piro-neumonia',[1,1,1,1,0,0,0,0],/ alto/],['piro-neumonia',[1,1,1,1,1,0,0,0],/muy alto/],
+  ['delta-p',[1,0,0,0,0,0],/baja/],['delta-p',[1,1,0,0,0,0],/intermedia/],['delta-p',[1,1,1,1,0,0],/muy alta/],
+  ['smart-cop',[1,0,0,0,0,0,0,0],/^Por debajo/],['smart-cop',[1,1,0,0,0,0,0,0],/^Alcanza/],
+  ['coma-mixedematoso',[2,2,0,0,0,...Array(10).fill(0)],/^Por debajo/],['coma-mixedematoso',[2,2,0,1,0,...Array(10).fill(0)],/riesgo/],['coma-mixedematoso',[2,4,0,1,0,...Array(10).fill(0)],/^Potencialmente/],
+  ['mess',[3,0,0,1,51],/^Alcanza/],['mess',[3,0,0,1,40],/^Por debajo/],
+  ['mehran',[1,0,0,0,0,0,1,90],/Intermedio/],['mehran',[0,0,0,0,0,1,200,90],/^Bajo$/],['mehran',[1,1,1,0,0,0,100,90],/^Muy alto$/],
+  ['smith-cuatro',[1,400,10,10],/^Por debajo/],['smith-cuatro',[2,400,10,10],/^Sugiere/],
+  ['asdas-pcr',[0,0,0,0,0],/^Inactiva$/],['asdas-pcr',[5,5,5,5,2],/^Alta$/],['asdas-pcr',[10,10,10,10,20],/^Muy alta$/],
+  ['asdas-vsg',[1,1,1,1,25],/^Baja$/],
+ ];
+ for(const [id,a,re] of casos)assert.match(lectura(id,...a),re,id+' '+a);
+});
+test('SMART-COP incluye 93 y 90 % de saturación',()=>{
+ assert.match(ficha('smart-cop').limite,/≤93 %.*≤90 %/);
+});
+test('Cortes corregidos en la revisión de la fase 4',()=>{
+ assert.deepEqual(ficha('nccn-ipi').campos[0].etiquetas,['≤40','41 a 60','61 a 75','>75']);
+ assert.ok(ficha('kings-college').campos.some(c=>c.nombre.includes('>17,5 mg/dL')));
+});

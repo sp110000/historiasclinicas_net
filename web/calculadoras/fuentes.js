@@ -415,7 +415,7 @@ export const fuentes = {
   a56xx:["onlinelibrary.wiley.com · Tokyo Cholangitis Guidelines", "https://onlinelibrary.wiley.com/doi/10.1002/jhbp.512/full"],
   a58:["ww2.facs.org · SLICS", "https://ww2.facs.org/media/k45gikqv/spine_injury_guidelines.pdf#page=26"],
   a58x:["pmc.ncbi.nlm.nih.gov · SLICS", "https://pmc.ncbi.nlm.nih.gov/articles/PMC7491911/"],
-  a62:["cdn.ymaws.com · SMART-COP Score", "https://cdn.ymaws.com/www.kcnpnm.org/resource/resmgr/2024_conference/handouts/336_gooch_disposition.pdf#page=16"],
+  a62:["msdmanuals.com · SMART-COP", "https://www.msdmanuals.com/medical-calculators/SMARTCOP-en.htm"],
   a75:["sleepcohort.wisc.edu · Stanford Sleepiness Scale", "https://sleepcohort.wisc.edu/wp-content/uploads/sites/1452/2021/02/Stanford-Sleepiness-Scale.pdf#page=1"],
   a78:["cps.ca · Step-by-Step Approach to Fever", "https://cps.ca/uploads/documents/0-28_days-ENG.pdf#page=1"],
   a78x:["aafp.org · Step-by-Step Approach to Fever", "https://www.aafp.org/afp/2020/0615/p721"],
