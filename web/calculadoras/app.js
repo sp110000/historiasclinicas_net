@@ -1,3 +1,4 @@
+import {prepararBusqueda} from './busqueda.js';
 import {calcular, mostrar, iso} from './motor.js';
 import {fuentes} from './fuentes.js';
 import {fichas} from './catalogo.js';
@@ -14,7 +15,7 @@ let guardadas=new Set();
 try { guardadas=new Set(JSON.parse(localStorage.getItem(clave) || '[]')); } catch {}
 let solo=false, area='', cantidad=20, posicion=0;
 const areas=[...new Set(fichas.map(f=>f.area))].sort((a,b)=>a.localeCompare(b,'es'));
-const normalizar=s=>s.normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9β]/g,'');
+const buscar=prepararBusqueda(fichas);
 const destacadas=['gestacion','filtrado','imc','presion-media','glasgow','depuracion','sodio','ecografia','superficie','curb','homa','diuresis'];
 const prioridad=f=>destacadas.includes(f.id)?destacadas.indexOf(f.id):100;
 const icono='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.1 6.4 7 .9-5.1 5 1.3 7-6.3-3.4-6.3 3.4 1.3-7-5.1-5 7-.9z"/></svg>';
@@ -38,9 +39,8 @@ function estrella(f){
   return b;
 }
 function listar(){
-  const trozos=$('buscar').value.split(/\s+/).map(normalizar).filter(Boolean);
-  const base=fichas.filter(f=>(!solo||guardadas.has(f.id))&&trozos.every(t=>
-    [f.titulo,f.sigla,f.uso,f.area].some(x=>normalizar(x).includes(t))));
+  const coincide=buscar($('buscar').value);
+  const base=fichas.filter(f=>(!solo||guardadas.has(f.id))&&coincide(f));
   $('areas').replaceChildren();
   $('especialidad').replaceChildren();
   for (const a of ['',...areas]){

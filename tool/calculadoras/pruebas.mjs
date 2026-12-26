@@ -1,4 +1,5 @@
 // Ejecutar con Node >=22.18 desde la raíz. Datos sintéticos, sin red.
+import {prepararBusqueda} from '../../web/calculadoras/busqueda.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { fichas } from '../../web/calculadoras/catalogo.js';
@@ -11,7 +12,7 @@ const cerca=(x,y)=>assert.ok(Math.abs(x-y)<0.00001,x+' ≠ '+y);
 test('identificadores, títulos y fuentes',()=>{
   assert.equal(fichas.length,new Set(fichas.map(f=>f.id)).size);
   assert.equal(fichas.length,new Set(fichas.map(f=>f.titulo)).size);
-  assert.ok(fichas.length>=300);
+  assert.ok(fichas.length>=325);
   for (const f of fichas) {
     assert.match(f.id,/^[a-z0-9-]+$/);
     assert.ok(f.titulo&&f.uso&&f.limite&&f.metodo&&f.referencias.length>0);
@@ -144,4 +145,22 @@ test('Disfunción orgánica, soporte y diuresis en el límite',()=>{
   assert.throws(()=>evaluar('gold',0.70,66),RangeError);
   assert.throws(()=>evaluar('fisher',0,1),RangeError);
   assert.equal(evaluar('gold',0.69,30)[0],'GOLD 3');
+});
+test('Búsqueda clínica colombiana, acentos y subíndices',()=>{
+  const filtrar=prepararBusqueda(fichas);
+  for(const [q,id] of [['ACV','thrive'],['TCE','pecarn-lactante'],['TFG','filtrado'],['gestacion','gestacion'],['EPOC','gold'],['H2FPEF','hfpef'],['masa libre grasa','masa-magra'],['TEP','wells-embolia']]){
+    assert.ok(filtrar(q)(ficha(id)),q);
+  }
+  assert.equal(fichas.filter(filtrar('')).length,fichas.length);
+});
+test('Diferencia de estadios, grupos de grado y ecografía con hallazgos en conflicto',()=>{
+  assert.equal(evaluar('iota',0,0,0,0,0,0,0,0,1)[0],'Indeterminado');
+  assert.equal(evaluar('iota',1,0,0,0,0,1,0,0,0)[0],'Indeterminado');
+  assert.throws(()=>evaluar('iota',1,1,0,0,0,0,0,0,0),RangeError);
+  assert.deepEqual(evaluar('gleason',3,4),[7,2]);
+  assert.deepEqual(evaluar('gleason',4,3),[7,3]);
+  assert.equal(evaluar('grogan',3000,0.05)[0],'I');
+  assert.equal(evaluar('gillmore',3001,45)[0],'II');
+  assert.equal(evaluar('cid',2,1,1,0)[0],5);
+  assert.equal(evaluar('four',4,4,4,4)[0],16);
 });

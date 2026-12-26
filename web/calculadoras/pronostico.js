@@ -428,3 +428,51 @@ gi('nas','Actividad histológica de enfermedad por hígado graso','NAS','Resume 
    opciones('Focos de inflamación lobulillar por campo de 200 aumentos',['Ninguno','Menos de 2','2 a 4','Más de 4'],[0,1,2,3]),
    opciones('Balonización hepatocelular',['Ausente','Pocas células','Numerosas o prominentes'],[0,1,2])],
   'Requiere interpretación por patología. No incluye estadio de fibrosis ni sustituye el diagnóstico de esteatohepatitis.','f433 f433d',[2,1,1],4);
+ped('cuero-cabelludo','Hematoma aislado del cuero cabelludo en lactantes','Infant Scalp Score','Estratifica lactantes menores de 12 meses con hematoma aislado después de traumatismo craneal menor.',
+  [opciones('Edad en meses completos',['6–11','3–5','0–2'],[1,2,3]),opciones('Tamaño del hematoma',['Pequeño, apenas palpable','Mediano, claramente palpable','Grande, consistencia esponjosa'],[1,2,3]),opciones('Localización',['Frontal','Occipital','Temporal o parietal'],[0,1,2])],
+  'Solo con hematoma presente y sin otros signos de lesión cerebral. No excluye maltrato ni determina por sí solo la indicación de tomografía.','f532e f532g',[1,1,2],6);
+cv('interchest','Origen coronario del dolor en consulta ambulatoria','INTERCHEST','Pondera la posibilidad de enfermedad coronaria en adultos que consultan por dolor torácico en atención primaria.',
+  [si('Antecedente de enfermedad coronaria'),si('Hombre ≥55 años o mujer ≥65 años'),si('Aparece con el esfuerzo'),si('Sensación de presión torácica'),si('El médico sospecha inicialmente una enfermedad seria'),si('La palpación reproduce el dolor',-1)],
+  'No permite descartar un síndrome coronario agudo. Evaluar de inmediato los síntomas de alarma.','f535e f535f',[0,1,1,1,0,1],2);
+escala('Geriatría')('katz','Independencia en actividades básicas de la vida diaria','Katz','Cuantifica autonomía en seis actividades básicas para seguimiento funcional de adultos mayores.',
+  [si('Se baña sin ayuda o solo requiere ayuda para una parte del cuerpo'),si('Se viste sin ayuda salvo para atar el calzado'),si('Usa el inodoro y realiza higiene y ajuste de ropa sin ayuda'),si('Se traslada entre cama y silla sin ayuda personal'),si('Mantiene control de orina y heces'),si('Lleva la comida del plato a la boca sin ayuda')],
+  'Versión numérica. Considerar desempeño real, dependencia de supervisión y ayudas técnicas según el instrumento de referencia.','f557',[1,1,0,1,0,1],4);
+ped('kawasaki','Manifestaciones principales de la enfermedad de Kawasaki','Kawasaki clásica','Revisa criterios principales en niños con fiebre de al menos cinco días sin otra causa explicativa.',
+  [si('Inyección conjuntival bilateral sin exudado'),si('Cambios orales como labios fisurados o lengua aframbuesada'),si('Exantema polimorfo'),si('Eritema, edema o descamación compatible en extremidades'),si('Adenopatía cervical de al menos 1,5 cm')],
+  'No esperar al quinto día para consultar ante sospecha. Puede existir enfermedad incompleta con menos criterios, especialmente en lactantes. Requiere valoración pediátrica urgente.','f558 f558e',[1,1,1,0,1],4,
+  s=>s>=4?'Reúne al menos cuatro manifestaciones principales':'Menos de cuatro, valorar formas incompletas');
+hem('cid','Coagulación intravascular diseminada manifiesta','ISTH clásica','Valora adultos con un trastorno predisponente conocido y sospecha de coagulopatía de consumo.',
+  [opciones('Plaquetas en ×10⁹/L',['100 o más','50 a menos de 100','Menos de 50'],[0,1,2]),opciones('Aumento de marcadores de fibrina según laboratorio',['Ninguno','Moderado','Marcado'],[0,2,3]),opciones('Prolongación del tiempo de protrombina frente al límite superior en segundos',['Menos de 3','3 a menos de 6','6 o más'],[0,1,2]),si('Fibrinógeno <1 g/L')],
+  'Versión clásica, distinta de las revisiones posteriores. No equivale a la escala específica de sepsis. La variación temporal y los umbrales locales son importantes.','f573 f573f',[2,2,1,0],6,
+  s=>s>=5?'Compatible con la forma manifiesta en el contexto adecuado':'No alcanza el umbral clásico de cinco');
+res('gap','Pronóstico en fibrosis pulmonar idiopática','GAP','Estratifica la fibrosis pulmonar idiopática confirmada mediante datos demográficos y pruebas funcionales.',
+  [si('Sexo masculino'),opciones('Edad en años',['Hasta 60','61–65','Más de 65'],[0,1,2]),opciones('Capacidad vital forzada, porcentaje previsto',['Más de 75','50–75','Menos de 50'],[0,1,2]),opciones('Difusión de monóxido de carbono, porcentaje previsto',['Más de 55','Mayor de 35 hasta 55','Hasta 35','Imposible por deterioro respiratorio'],[0,1,2,3])],
+  'No puntuar como imposible una prueba no solicitada. Modelo previo al uso extendido de antifibróticos.','f632 f632e',[1,1,1,2],5,
+  s=>s<=3?'Estadio I':s<=5?'Estadio II':'Estadio III');
+hem('ice','Evaluación de encefalopatía tras terapia con células inmunitarias','ICE','Registra desempeño neurológico de adultos tratados con células efectoras inmunitarias.',
+  [opciones('Aciertos de orientación entre año, mes, ciudad y hospital',['0','1','2','3','4'],[0,1,2,3,4]),opciones('Objetos nombrados correctamente de tres',['0','1','2','3'],[0,1,2,3]),si('Cumple una orden sencilla'),si('Escribe una frase estándar'),si('Cuenta hacia atrás desde cien de diez en diez')],
+  'Valorar lenguaje y capacidad basal. No establece por sí sola el grado de neurotoxicidad. Integrar conciencia, convulsiones, función motora y edema cerebral.','f670f',[3,2,1,1,0],7);
+onc('imdc','Pronóstico del carcinoma renal metastásico','IMDC','Clasifica riesgo basal antes del primer tratamiento sistémico de enfermedad renal metastásica.',
+  [si('Estado funcional de Karnofsky <80 %'),si('Menos de un año desde diagnóstico al tratamiento sistémico'),si('Hemoglobina inferior al límite normal'),si('Calcio corregido superior al límite normal'),si('Neutrófilos superiores al límite normal'),si('Plaquetas superiores al límite normal')],
+  'Usar límites del laboratorio local. No sustituye evaluación de histología y opciones terapéuticas.','f675 f675e',[1,0,0,0,1,0],2,
+  s=>s===0?'Favorable':s<3?'Intermedio':'Desfavorable');
+neuro('four','Evaluación neurológica del coma por cuatro dominios','FOUR','Gradúa respuestas oculares, motoras, de tronco encefálico y respiratorias sin componente verbal.',
+  [opciones('Ojos',['No abre al dolor','Abre al dolor','Abre a voz fuerte','Abiertos sin seguimiento','Seguimiento o parpadeo a la orden'],[0,1,2,3,4]),
+   opciones('Respuesta motora',['Ninguna o estado mioclónico generalizado','Extensión','Flexión','Localiza el dolor','Realiza gesto manual solicitado'],[0,1,2,3,4]),
+   opciones('Tronco encefálico',['Sin reflejos pupilar, corneal ni tusígeno','Sin reflejos pupilar y corneal, conserva tos','Ausencia de reflejo pupilar o corneal','Una pupila dilatada fija','Pupilares y corneales conservados'],[0,1,2,3,4]),
+   opciones('Respiración',['Apnea o solo al ritmo del ventilador','Respira por encima del ventilador','Irregular sin intubación','Cheyne-Stokes sin intubación','Regular sin intubación'],[0,1,2,3,4])],
+  'Requiere exploración entrenada y revisión de sedación, bloqueo y factores de confusión. No diagnostica muerte encefálica.','f676 f676f',[4,3,4,1],12);
+neuro('func','Independencia funcional tras hemorragia intracerebral','FUNC','Estratifica la posibilidad de recuperar independencia a 90 días tras hemorragia intracerebral primaria.',
+  [opciones('Volumen en cm³',['Más de 60','30–60','Menos de 30'],[0,2,4]),opciones('Edad en años',['80 o más','70–79','Menos de 70'],[0,1,2]),opciones('Localización',['Infratentorial','Profunda','Lobar'],[0,1,2]),si('Glasgow inicial ≥9',2),si('Sin deterioro cognitivo previo')],
+  'No extrapolar a trauma, transformación hemorrágica o anticoagulación supraterapéutica. No utilizar para limitar cuidados.','f683f f683g',[1,1,2,1,1],8);
+onc('fong','Recurrencia tras resección de metástasis hepáticas colorrectales','Fong','Evalúa criterios pronósticos antes de cirugía hepática por metástasis de cáncer colorrectal.',
+  [si('Tumor primario con ganglios positivos'),si('Intervalo al diagnóstico de metástasis hepáticas menor de doce meses'),si('Más de una metástasis hepática'),si('Mayor lesión de más de 5 cm'),si('Antígeno carcinoembrionario preoperatorio >200 ng/mL')],
+  'Modelo histórico. El puntaje aislado no define resecabilidad ni elegibilidad para cirugía.','f698e f698g',[1,0,1,0,0],2);
+urg('sincope-canada','Eventos graves a treinta días tras síncope','Canadian Syncope Risk Score','Estima riesgo tras evaluar un síncope en urgencias desde los 16 años dentro de las primeras 24 horas.',
+  [si('Predisposición vasovagal por calor, bipedestación prolongada, miedo, emoción o dolor',-1),si('Cardiopatía conocida'),si('Alguna sistólica <90 o >180 mmHg',2),si('Troponina superior al percentil 99',2),si('Eje del QRS menor de −30° o mayor de 100°'),si('Duración del QRS >130 ms'),si('QT corregido >480 ms',2),opciones('Impresión diagnóstica en urgencias',['Vasovagal','Otra o incierta','Cardiaca'],[-2,0,2])],
+  'Excluir pérdida de conciencia de más de cinco minutos, alteración mental persistente, convulsión, trauma mayor e intoxicación. No utilizar cuando ya se identificó una causa grave.','f838g f838',[1,0,0,0,0,0,0,0],-3);
+escala('Cuidados intensivos')('dolor-ventilado','Dolor conductual en pacientes con ventilación mecánica','BPS','Cuantifica señales conductuales de dolor en adultos ventilados que no pueden comunicarlo.',
+  [opciones('Expresión facial',['Relajada','Tensión parcial','Tensión completa','Mueca intensa'],[1,2,3,4]),
+   opciones('Miembros superiores',['Sin movimiento','Flexión parcial','Flexión completa con dedos flexionados','Retracción persistente'],[1,2,3,4]),
+   opciones('Adaptación al ventilador',['Tolera movilización','Tose, tolera la mayor parte del tiempo','Lucha con el ventilador','No es posible controlar la ventilación'],[1,2,3,4])],
+  'No aplicar durante bloqueo neuromuscular. Priorizar el autorreporte cuando sea posible y valorar otras causas de asincronía.','f890g',[1,0,1],5);

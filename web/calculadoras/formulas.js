@@ -387,3 +387,62 @@ grupo('Neurología')('fisher','Sangrado subaracnoideo y extensión ventricular',
   d=>{exigir(d.s||!d.v,'La hemorragia intraventricular aislada requiere clasificación especializada.','s');return v(d.s?2*d.s-1+d.v:0,'',0,'Grado')},
   'Cero sin sangre visible. La capa fina corresponde a 1 y la gruesa a 3. La extensión ventricular añade un grado.',
   'No es la escala original de Fisher. No descarta hemorragia si la tomografía inicial es negativa.','f470b',[2,1],4);
+gi('lille','Respuesta a corticoides en hepatitis asociada al alcohol','Lille al día 7','Cuantifica respuesta tras siete días de tratamiento en hepatitis grave asociada al alcohol.',
+  [edad,n('a','Albúmina basal antes de infusiones','g/L',1,80),n('b0','Bilirrubina inicial','µmol/L',0.1,3000),
+   n('b7','Bilirrubina al día 7','µmol/L',0.1,3000),{...cr,nombre:'Creatinina basal'},n('tp','Tiempo de protrombina inicial, no INR','s',1,200)],
+  d=>{const r=3.19-.101*d.edad+.147*d.a+.0165*(d.b0-d.b7)-.206*(d.cr>=1.3)-.0065*d.b0-.0096*d.tp;return v(1/(1+Math.exp(r)),'',4)},
+  '1 / (1 + exp(R)). R = 3,19 − 0,101 × edad + 0,147 × albúmina + 0,0165 × (bilirrubina inicial − final) − 0,206 si creatinina ≥1,3 − 0,0065 × bilirrubina inicial − 0,0096 × tiempo de protrombina.',
+  'Confirmar unidades internacionales y día de extracción. No intercambiar con versiones de cuatro días ni modificar el tratamiento por el índice aislado.','f523e',[55,30,300,250,1,20],.325633767);
+gi('harvey','Actividad clínica de la enfermedad de Crohn','Harvey–Bradshaw','Permite seguir síntomas del día anterior y hallazgos clínicos en enfermedad de Crohn conocida.',
+  [opcion('salud','Estado general',['Muy bueno','Algo inferior al habitual','Malo','Muy malo','Pésimo']),opcion('dolor','Dolor abdominal',['Ninguno','Leve','Moderado','Intenso']),n('liq','Evacuaciones líquidas del día anterior','',0,100,true),
+   opcion('masa','Masa abdominal',['Ausente','Dudosa','Definida','Definida y dolorosa']),
+   ...['Artralgia','Uveítis','Eritema nudoso','Aftas orales','Pioderma gangrenoso','Fisura anal','Fístula nueva','Absceso'].map((x,i)=>b('com'+i,x))],
+  d=>v(Object.values(d).reduce((s,x)=>s+x,0),'puntos',0),
+  'Estado general de 0 a 4, dolor y masa de 0 a 3 según orden, más una unidad por deposición líquida y por complicación presente.',
+  'La actividad clínica puede diferir de la inflamación objetiva. Descartar causas intercurrentes de diarrea.','f619f f619g',[1,2,4,0,1,0,0,0,0,0,0,0],8);
+onc('galad','Modelo de biomarcadores para carcinoma hepatocelular','GALAD','Calcula el índice de detección en adultos con enfermedad hepática crónica cuando están disponibles los tres biomarcadores.',
+  [edad,sexo,n('afp','Alfafetoproteína total','ng/mL',.001,1e7),n('l','Fracción L3','%',0,100),n('p','Des-gamma-carboxiprotrombina','ng/mL',.001,1e7)],
+  d=>v(-10.08+.09*d.edad+1.67*(d.sexo===0)+2.34*Math.log10(d.afp)+.04*d.l+1.33*Math.log10(d.p),'',3),
+  '−10,08 + 0,09 × edad + 1,67 si masculino + 2,34 × log₁₀(AFP) + 0,04 × AFP-L3 porcentual + 1,33 × log₁₀(DCP).',
+  'Índice sin transformar, no porcentaje ni diagnóstico. Solo con resultados cuantificables en las unidades indicadas. No introducir DCP en mAU/mL.','f630 f630g',[60,0,10,5,10],.86);
+grupo('Ginecología y obstetricia')('iota','Características ecográficas de masas anexiales','Reglas simples IOTA','Integra rasgos de benignidad y malignidad en una masa anexial evaluada por ecografía experta.',
+  [b('uni','Lesión unilocular sin componente sólido'),b('min','Componente sólido presente menor de 7 mm en su mayor diámetro'),b('sombra','Sombras acústicas'),b('regular','Lesión multilocular lisa menor de 100 mm sin componente sólido'),
+   b('sol','Tumor sólido irregular'),b('asc','Ascitis'),b('pap','Al menos cuatro proyecciones papilares'),b('irr','Lesión multilocular sólida irregular ≥100 mm'),opcion('color','Puntuación Doppler',['1 · Sin flujo','2 o 3 · Flujo intermedio','4 · Flujo muy intenso'])],
+  d=>{
+    exigir(d.uni+d.regular+d.sol+d.irr<=1,'Selecciona una sola morfología predominante.','uni');
+    exigir(!(d.uni||d.regular)||!(d.min||d.pap),'La morfología sin componente sólido contradice los hallazgos.','min');
+    const benigno=d.uni||d.min||d.sombra||d.regular||d.color===0;
+    const maligno=d.sol||d.asc||d.pap||d.irr||d.color===2;
+    return v(benigno&&!maligno?'Patrón benigno':maligno&&!benigno?'Patrón maligno':'Indeterminado');
+  },'Los primeros cuatro rasgos y ausencia de flujo son indicadores B. Los siguientes cuatro y flujo muy intenso son M. Ambas familias o ninguna dan resultado indeterminado.',
+  'Son reglas cualitativas, no histología ni probabilidad numérica del modelo de riesgo. Las lesiones indeterminadas requieren caracterización adicional.','f565f f565g',[1,0,0,0,0,0,0,0,0],'Patrón benigno');
+const nt=n('nt','Fracción aminoterminal del propéptido natriurético tipo B','pg/mL',0,500000);
+const cardiaca=grupo('Cardiología');
+cardiaca('gillmore','Estadio de amiloidosis cardiaca por función renal y péptido natriurético','Gillmore','Estratifica la amiloidosis cardiaca por transtiretina confirmada.',
+  [nt,n('fil','Filtrado glomerular estimado','mL/min/1,73 m²',0,250)],d=>etapa(1+Number(d.nt>3000)+Number(d.fil<45)),
+  'Estadios I, II y III con cero, uno o dos hallazgos. Péptido >3000 y filtrado <45.',
+  'No utilizar para diagnosticar amiloidosis ni para estadificar la variedad por cadenas ligeras.','f650 f655g',[3000,44],'II');
+cardiaca('grogan','Estadio de amiloidosis cardiaca por troponina y péptido natriurético','Grogan','Estratifica la cardiomiopatía por transtiretina de tipo silvestre.',
+  [nt,n('tn','Troponina T','ng/mL',0,1000)],d=>etapa(1+Number(d.nt>3000)+Number(d.tn>.05)),
+  'Estadios I, II y III con cero, uno o dos marcadores altos. Cortes estrictos de >3000 pg/mL y >0,05 ng/mL.',
+  'Comprobar ensayo y unidades de troponina T. No sustituir por troponina I.','f655 f655g',[3001,.051],'III');
+grupo('Urología')('gleason','Grupo de grado del adenocarcinoma de próstata','Gleason · ISUP','Convierte los dos patrones comunicados por anatomía patológica al grupo de grado correspondiente.',
+  [n('p','Patrón primario','',3,5,true),n('s','Segundo patrón comunicado','',3,5,true)],
+  d=>{const x=d.p+d.s;return [v(x,'',0,'Suma de Gleason'),v(x===6?1:x===7?(d.p===3?2:3):x===8?4:5,'',0,'Grupo de grado')]},
+  'Suma 6 equivale a grupo 1. Los patrones 3 + 4 y 4 + 3 son grupos 2 y 3. Suma 8 equivale a 4 y sumas 9–10 a 5.',
+  'Introducir patrones ya asignados por patología. No decide qué componente elegir si hay patrones terciarios.','f665 f665a',[4,3],7);
+clase('Oncología','karnofsky','Capacidad funcional en pacientes con cáncer','Karnofsky','Registra el grado de autonomía y necesidades de asistencia en adultos con cáncer.',
+  'Funcionamiento observado',['Fallecimiento','Situación agónica','Muy enfermo, necesita soporte activo e ingreso','Discapacidad grave que requiere hospitalización','Requiere cuidados y asistencia especiales','Necesita ayuda considerable y atención médica frecuente','Requiere ayuda ocasional y realiza la mayoría de cuidados propios','Se cuida, sin capacidad para actividad habitual o trabajo activo','Actividad normal con esfuerzo y algunos síntomas','Actividad normal con manifestaciones menores','Actividad normal sin síntomas ni signos de enfermedad'],
+  Array.from({length:11},(_,i)=>10*i+' %'),'Usar valoración funcional integral. No convertir automáticamente a otras escalas de desempeño.','f556e',6,'60 %');
+clase('Neurología','hunt-hess','Gravedad clínica de la hemorragia subaracnoidea aneurismática','Hunt y Hess','Clasifica la presentación neurológica en una hemorragia aneurismática confirmada.',
+  'Perfil clínico',['Sin síntomas o cefalea leve con rigidez mínima','Cefalea moderada o intensa y rigidez sin déficit salvo pares craneales','Somnolencia, confusión o déficit focal leve','Estupor o hemiparesia moderada a grave','Coma profundo con rigidez de descerebración o situación agónica'],
+  ['Grado I','Grado II','Grado III','Grado IV','Grado V'],'Graduación clínica sin corrección por comorbilidad. Sedación y otros factores pueden impedir asignar grado.','f589e',2,'Grado III');
+clase('Neurología','fisher-original','Extensión tomográfica de la hemorragia subaracnoidea','Fisher original','Describe la distribución de sangre en la tomografía inicial en hemorragia subaracnoidea.',
+  'Patrón en tomografía',['Sin sangre visible','Sangre difusa o capas verticales menores de 1 mm','Coágulo localizado o capa de al menos 1 mm','Coágulo intraventricular o intracerebral con sangre subaracnoidea difusa o ausente'],
+  ['Grado 1','Grado 2','Grado 3','Grado 4'],'Clasificación original. Para patrones superpuestos confirmar con neurorradiología. No confundir con Fisher modificado.','f692',2,'Grado 3');
+clase('Gastroenterología','forrest','Estigmas de hemorragia en la úlcera péptica','Forrest','Clasifica signos endoscópicos de sangrado actual o reciente en una úlcera péptica.',
+  'Hallazgo endoscópico',['Hemorragia arterial en chorro','Sangrado activo rezumante','Vaso visible sin sangrado','Coágulo adherido','Mancha plana pigmentada','Base limpia'],
+  ['Ia','Ib','IIa','IIb','IIc','III'],'No utilizar para hemorragia varicosa. Requiere descripción endoscópica adecuada.','f700e',2,'IIa');
+clase('Gastroenterología','bristol','Consistencia de las heces','Bristol','Registra la forma predominante de las deposiciones durante el seguimiento intestinal.',
+  'Aspecto predominante',['Bolas duras separadas','Cilindro grumoso','Cilindro con grietas superficiales','Cilindro liso y blando','Fragmentos blandos bien delimitados','Fragmentos pastosos de bordes irregulares','Líquida sin fragmentos sólidos'],
+  Array.from({length:7},(_,i)=>'Tipo '+(i+1)),'Describe consistencia. No determina causa, gravedad ni necesidad de estudios.','f869',3,'Tipo 4');
