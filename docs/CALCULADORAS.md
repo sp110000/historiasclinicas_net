@@ -37,3 +37,13 @@ La búsqueda en busqueda.js normaliza acentos, subíndices y abreviaturas frecue
 Los análisis clínicos externos y la habilitación para uso asistencial siguen pendientes. Las fuentes enlazadas pueden tener condiciones propias de acceso. El código no las consulta para realizar el cálculo.
 
 El cuarto lote completa 204 incorporaciones de la fase 3. gestacion.js añade dos modelos de parto tras cesárea, estadificación de ovario y trompa, recambio parcial neonatal y fiebre del lactante. Para Grobman 2021 se mantiene la ecuación publicada. Sus estimaciones difieren entre 0,04 y 0,45 puntos porcentuales de los 12 escenarios de la tabla 3. Se conservan ejemplos de contraste sin reajustar el modelo. Verificar estos resultados antes de su uso. La regla para fiebre usa los umbrales originales de 2019 y una población restringida.
+
+## Fase 4 · 500 fichas en evaluación
+
+Se incorporan 170 fichas a las 330 previas. Hay 146 títulos adicionales relacionados y 4 ampliaciones de títulos previos (índice de producción de reticulocitos, clasificación clínica GOLD de 2026, actividad de colitis y variante de trauma torácico para lesiones mayores). Los títulos del inventario incluyen también guías y colecciones. No equiparar los recuentos de títulos, fichas y modelos validados.
+
+- modelos.js define constructores para sumas ponderadas, clasificaciones y funciones. En las referencias de este lote, el entero tras la letra a corresponde a la posición del título de origen contando desde cero. Los sufijos x añaden referencias de esa misma fila.
+- puntuaciones.js, ecuaciones.js, clasificaciones.js, evaluacion.js y cribado.js contienen registros locales independientes de la interfaz. No hay claves, peticiones de cálculo ni almacenamiento de respuestas.
+- Los cuestionarios abreviados se destinan a registrar respuestas que un profesional haya obtenido mediante instrumentos validados. No se ha comprobado la equivalencia de estas adaptaciones en español ni la autorización de cada instrumento para redistribución comercial. Comprobar cada licencia y versión antes de liberarlos.
+- Los modelos históricos de función renal, trasplante, trauma y fluidos llevan límites de uso. No usar la versión histórica de Parkland para ordenar líquidos. El resultado de cada regla depende de su población de referencia. No marcar ausencias para sustituir datos desconocidos.
+- Las pruebas cubren casos sintéticos y límites de puntuación. El cálculo esperado en el recorrido del navegador usa el mismo motor, por lo que comprueba integración y presentación. No constituye validación clínica independiente. Antes de publicar revisar con casos externos, confirmar condiciones de uso y dejar registro de la revisión por ficha.

@@ -7,3 +7,8 @@ import './nutricion.js';
 export {fichas} from './motor.js';
 import './formulas.js';
 import './pronostico.js';
+import './puntuaciones.js';
+import './ecuaciones.js';
+import './clasificaciones.js';
+import './evaluacion.js';
+import './cribado.js';

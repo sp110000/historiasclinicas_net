@@ -12,7 +12,7 @@ const cerca=(x,y)=>assert.ok(Math.abs(x-y)<0.00001,x+' ≠ '+y);
 test('identificadores, títulos y fuentes',()=>{
   assert.equal(fichas.length,new Set(fichas.map(f=>f.id)).size);
   assert.equal(fichas.length,new Set(fichas.map(f=>f.titulo)).size);
-  assert.ok(fichas.length>=330);
+  assert.ok(fichas.length>=500);
   for (const f of fichas) {
     assert.match(f.id,/^[a-z0-9-]+$/);
     assert.ok(f.titulo&&f.uso&&f.limite&&f.metodo&&f.referencias.length>0);
@@ -194,4 +194,108 @@ test('Fiebre y hematocrito neonatal, criterios de exclusión y puntos de corte',
   assert.match(evaluar('fiebre-lactante',29,1,0,4090,1.71)[0],/^Cumple/);
   for(const fila of [[1,4090,1.71],[0,4091,1.71],[0,4090,1.72]])
     assert.match(evaluar('fiebre-lactante',30,1,...fila)[0],/^No cumple/);
+});
+
+test('Fase 4 · todos los selectores y todas las alternativas tienen rótulo',()=>{
+ for (const f of fichas) {
+  assert.equal(new Set(f.campos.map(c=>c.id)).size,f.campos.length,f.id);
+  for(const c of f.campos.filter(c=>c.tipo==='opcion')){
+   assert.ok(c.etiquetas.length>=2 && c.etiquetas.every(t=>typeof t==='string'&&t.trim()),f.id);
+  }
+ }
+});
+test('Fase 4 · renal, puntos en que difieren AKIN y RIFLE',()=>{
+ for(const [actual,akin,rifle] of [[1.3,'Estadio 1','Sin criterio documentado'],[2,'Estadio 1','Lesión (I)'],[3,'Estadio 2','Falla (F)']]){
+  assert.equal(evaluar('akin',1,actual,0,0)[0],akin);
+  assert.equal(evaluar('rifle',1,actual,0,0,0)[0],rifle);
+ }
+ assert.equal(evaluar('akin',3.5,4,0,0)[0],'Estadio 3');
+ assert.equal(evaluar('akin',1,1,0,1)[0],'Estadio 3');
+ assert.equal(evaluar('rifle',1,1,0,3,0)[0],'Falla (F)');
+});
+test('Fase 4 · patrones neurológicos y protección de respuestas indeterminadas',()=>{
+ assert.throws(()=>evaluar('cam-uci',0,1,1,1),RangeError);
+ assert.match(evaluar('hints',2,0,0)[0],/Indeterminado/);
+ assert.match(evaluar('hints',1,2,0)[0],/central/);
+ assert.equal(evaluar('aspectos',...Array(10).fill(1))[0],0);
+ assert.equal(evaluar('aspectos',...Array(10).fill(0))[0],10);
+ assert.match(evaluar('canada-cervical',0,1,0)[0],/incompleta/);
+ assert.match(evaluar('canada-cervical',0,0,2)[0],/indica imagen/);
+});
+test('Fase 4 · neumología y trauma, fronteras inclusivas',()=>{
+ assert.equal(evaluar('dimero-edad',50)[0],500);
+ assert.equal(evaluar('dimero-edad',51)[0],510);
+ assert.deepEqual([[0,0],[0,1],[1,0],[1,1]].map(x=>evaluar('gold-abe',...x)[0]),['A','B','E','E']);
+ for(const [po,esperado] of [[50,'Grave'],[100,'Moderado'],[150,'Leve']])
+   assert.equal(evaluar('berlin',1,1,1,0,5,po,50)[1],esperado);
+ assert.match(evaluar('berlin',1,1,1,1,5,50,50)[1],/No graduable/);
+ assert.deepEqual([100,95,94,90,89,70].map(s=>evaluar('stumbl',40,1,0,0,s)[0]),[7,7,9,9,11,17]);
+ assert.throws(()=>evaluar('mess',0,0,1,0,30),RangeError);
+});
+test('Fase 4 · superficie por regiones en niños y adultos',()=>{
+ const x=Array(20).fill(0); x[0]=6;x[1]=3;
+ cerca(evaluar('easi',1,...x)[0],3.6);
+ cerca(evaluar('easi',0,...x)[0],1.8);
+ assert.throws(()=>evaluar('easi',1,0,...x.slice(1)),RangeError);
+ const max=Array(4).fill([6,4,4,4]).flat();
+ cerca(evaluar('pasi',...max)[0],72);
+});
+test('Fase 4 · modelos hepáticos y límites de sodio',()=>{
+ assert.equal(evaluar('meld-clasico',.5,.6,.9,0)[0],6);
+ assert.equal(evaluar('meld-clasico',1,1,1,1)[0],20);
+ assert.equal(evaluar('meld-sodio-opt',1,1,1,1,124)[0],28);
+ assert.equal(evaluar('meld-sodio-opt',1,1,1,1,140)[0],20);
+ assert.equal(evaluar('meld-sodio-opt',1,1,1,0,125)[0],6);
+ assert.equal(evaluar('meld-biggins',1,1,1,0,150)[0],6);
+});
+test('Fase 4 · errores de unidades y datos contradictorios',()=>{
+ assert.throws(()=>evaluar('praga',35,40,33),RangeError);
+ assert.throws(()=>evaluar('simon-broome',0,180,190,0,0,0,0),RangeError);
+ assert.throws(()=>evaluar('deficit-bicarbonato',60,20,18),RangeError);
+ assert.equal(evaluar('balance-pediatrico',10,6,30,120,10)[0],-100);
+ assert.equal(evaluar('dipss',40,0,0,0,0,0).length,2);
+ assert.deepEqual(evaluar('dipss',40,0,0,0,0,4),[0,'Bajo',3,'Intermedio 2']);
+});
+test('Fase 4 · criterios biliares de Tokio, sospecha, confirmación y prioridad de disfunción',()=>{
+ const tokio=(tipo,n,...c)=>evaluar(tipo,...c.concat(Array(n-c.length).fill(0)));
+ assert.deepEqual(tokio('tokio-vesicula',13,1,1,0),['Sospecha según criterios','I']);
+ assert.deepEqual(tokio('tokio-vesicula',13,1,1,1,1),['Criterios de diagnóstico definitivo','II']);
+ assert.equal(tokio('tokio-vesicula',13,1,1,1,1,0,0,0,1)[1],'III');
+ assert.equal(tokio('tokio-via-biliar',14,1,1,1,0,1)[1],'I');
+ assert.equal(tokio('tokio-via-biliar',14,1,1,1,0,1,1)[1],'II');
+ assert.equal(tokio('tokio-via-biliar',14,1,1,1,0,1,1,0,0,1)[1],'III');
+ assert.throws(()=>tokio('tokio-via-biliar',14,0,1,1,1),RangeError);
+});
+test('Fase 4 · citocinas, sedación y fiebre en lactantes',()=>{
+ assert.equal(evaluar('liberacion-citocinas',1,2,1)[0],3);
+ assert.equal(evaluar('liberacion-citocinas',1,0,3)[0],4);
+ assert.throws(()=>evaluar('liberacion-citocinas',0,0,1),RangeError);
+ assert.equal(evaluar('paso-fiebre',21,0,0,.49,20,10000)[0],'Alto');
+ assert.equal(evaluar('paso-fiebre',22,0,0,.49,20,10000)[0],'Bajo según la regla');
+ assert.equal(evaluar('paso-fiebre',22,0,0,.5,20,10000)[0],'Alto');
+});
+test('Fase 4 · bordes de maduración y de mieloma',()=>{
+ for (const [x,y] of [[15,2.5],[16,2],[25,2],[26,1.5],[35,1.5],[36,1]])
+  assert.equal(evaluar('produccion-reticulocitaria',6,x)[1],y);
+ assert.match(evaluar('mieloma-activo',9,1,0,0,0,1,0,0)[0],/^No/);
+ assert.match(evaluar('mieloma-activo',9,1,0,0,0,2,0,0)[0],/^Reúne/);
+ assert.match(evaluar('mieloma-activo',60,0,0,0,0,0,0,0)[0],/^Reúne/);
+});
+test('Fase 4 · la alerta del último ítem de depresión no depende del total',()=>{
+ const x=evaluar('phq-nueve',0,0,0,0,0,0,0,0,1);
+ assert.equal(x[0],1);
+ assert.match(x[1],/Evaluar ahora/);
+ assert.equal(evaluar('gad-siete',...Array(7).fill(3))[0],21);
+});
+test('Fase 4 · ramas de Ranson y neumonía',()=>{
+ assert.equal(evaluar('ranson',0,55,16000,200,350,250,10,5,8,0,4,6)[0],0);
+ assert.equal(evaluar('ranson',1,71,18001,221,401,251,11,3,7,2,6,5)[0],10);
+ assert.throws(()=>evaluar('ranson',1,71,18001,221,401,251,11,3,7,0,6,5),RangeError);
+ for(const [a,clase] of [[50,'I'],[51,'II'],[70,'II'],[71,'III'],[90,'III'],[91,'IV']])
+   assert.equal(evaluar('psi-port',a,0,...Array(18).fill(0))[0],clase);
+});
+test('Fase 4 · catálogo sin identificadores repetidos y búsquedas clínicas nuevas',()=>{
+ const buscar=prepararBusqueda(fichas);
+ for(const [s,id] of [['GAD-7','gad-siete'],['RASS','richmond'],['PHQ-9','phq-nueve'],['GOLD ABE','gold-abe'],['Framingham','framingham-falla']])
+   assert.ok(buscar(s)(ficha(id)),s);
 });
