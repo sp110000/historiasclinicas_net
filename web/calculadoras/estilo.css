@@ -118,3 +118,7 @@ details{padding:18px 22px}
 }
 @media(max-width:360px){.marca img{display:none}.ancho{width:calc(100% - 26px)}}
 .campos label,.campos select,.movil select{min-width:0;max-width:100%}
+.campos textarea{font:inherit;font-size:16px;resize:vertical;display:block;padding:12px;border:1px solid #cdd1d5;border-radius:10px;width:100%}
+.campos{grid-template-columns:minmax(0,1fr)}
+.paneles>*{min-width:0}
+#detalle,.linea{overflow-wrap:anywhere}

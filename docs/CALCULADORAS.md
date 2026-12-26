@@ -21,3 +21,11 @@ El menú público del consultorio y la página de presentación enlazan a /calcu
 Primera fase de 53 fichas de gestación, función renal, equilibrio hidroelectrolítico, antropometría y metabolismo. Segunda fase de 73 fichas de hemodinámica, respiratorio, escalas, hematología y aparato digestivo. El inventario externo mezcla guías, colecciones y herramientas de varias versiones. No hay una correspondencia uno a uno.
 
 Queda conciliar cada título y comprobar variantes, ampliar por especialidad y revisar por separado instrumentos sujetos a licencias y reglas de dosificación. Mantener fuera del directorio público las fichas incompletas.
+
+## Fase 3
+
+La rama reúne 210 herramientas. Las 84 incorporaciones están en formulas.js y pronostico.js. El segundo archivo genera los campos, el desglose del método y el total desde los mismos pesos por alternativa. Los datos no registrados quedan vacíos y bloquean el cálculo. Algunas escalas permiten valores negativos o fracciones. En motor.js el tipo serie admite números separados por punto y coma o salto de línea con validación individual y límite de 500 observaciones.
+
+Las fichas documentan variantes que requieren atención especial al revisar, como el umbral original de edad en AIMS65, la convención de longitud y dilatación en el Bishop modificado y las unidades de dímero D en YEARS. Los cálculos de aporte o déficit usan cantidades proporcionadas por el profesional. No generan órdenes de tratamiento.
+
+Los ensayos sintéticos comprueban resultados, cortes, series, entradas imposibles y opciones de los formularios. Antes de adoptar cada escala, contrastar con una referencia clínica independiente y revisar el protocolo local. La revisión del inventario continúa por título y versión.

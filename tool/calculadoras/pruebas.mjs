@@ -11,7 +11,7 @@ const cerca=(x,y)=>assert.ok(Math.abs(x-y)<0.00001,x+' ≠ '+y);
 test('identificadores, títulos y fuentes',()=>{
   assert.equal(fichas.length,new Set(fichas.map(f=>f.id)).size);
   assert.equal(fichas.length,new Set(fichas.map(f=>f.titulo)).size);
-  assert.ok(fichas.length>=126);
+  assert.ok(fichas.length>=210);
   for (const f of fichas) {
     assert.match(f.id,/^[a-z0-9-]+$/);
     assert.ok(f.titulo&&f.uso&&f.limite&&f.metodo&&f.referencias.length>0);
@@ -68,4 +68,39 @@ test('Umbrales de escalas y proporciones',()=>{
   assert.equal(evaluar('light',3,6,120,200,180)[0],0);
   assert.equal(evaluar('curb',64,0,29,90,61,7)[0],0);
   assert.throws(()=>evaluar('neutrofilos',5000,90,20));
+});
+test('Ediciones, cortes, valores negativos y decimales de la tercera fase',()=>{
+  assert.deepEqual(evaluar('years',0,0,0,1000),[1000,0,'No permite excluir embolia pulmonar']);
+  assert.deepEqual(evaluar('years',1,0,0,499),[500,1,'Por debajo del umbral']);
+  assert.equal(evaluar('rosier',1,1,0,0,0,0,0)[0],-2);
+  assert.equal(evaluar('iss-mieloma',3.5,4)[0],'II');
+  assert.equal(evaluar('r-iss',5.5,3,0,0)[0],'II');
+  assert.equal(evaluar('travis',8,45)[0],'No cumple criterios de alto riesgo');
+  assert.equal(evaluar('trauma',0,6,0,0,0,0)[0],75);
+  assert.equal(evaluar('puqe',4,4,4)[1],'Grave');
+  assert.equal(evaluar('puqe',0,0,0)[0],3);
+  const f=ficha('vte-bleed');
+  assert.equal(mostrar(calcular(f,campos(f.campos,[0,0,0,0,1,0]))[0]),'1,5');
+  evaluar('radiobiologia',30,2,3).forEach((x,i)=>cerca(x,[100,60][i]));
+  for(const [k,r] of [[10,1000],[20,1500],[21,1520]])assert.equal(evaluar('mantenimiento',k)[0],r);
+  assert.throws(()=>evaluar('ttkg',50,4,200,300,75),RangeError);
+  assert.throws(()=>evaluar('ktv',60,1,4,2,80),RangeError);
+  assert.throws(()=>evaluar('perdida',5000,20,30),RangeError);
+});
+test('Series numéricas, unidades y orden temporal',()=>{
+  assert.deepEqual(evaluar('estadistica','1,5; 2,5\n3,5').slice(0,5),[2.5,3,2.5,1,1]);
+  for(const x of ['1;','1;;2','0;1e9','2;NaN',Array(502).fill(1).join(';')])assert.throws(()=>evaluar('estadistica',x),RangeError);
+  assert.throws(()=>evaluar('duplicacion-psa','0;30;120','1;2;3;4'),RangeError);
+  assert.throws(()=>evaluar('duplicacion-psa','0;10;120','1;2;3'),RangeError);
+  assert.equal(evaluar('duplicacion-psa','0;45;120','3;2;1')[0],'Sin tendencia de duplicación positiva');
+});
+test('Todos los extremos de las escalas por criterios son finitos',()=>{
+  for(const f of fichas.filter(x=>x.campos.every(c=>c.id.startsWith('item')))){
+    const fila=f.campos.map(()=>0);
+    for(let i=0;i<fila.length;i++)for(let j=0;j<f.campos[i].etiquetas.length;j++){
+      const datos=fila.with(i,j);
+      const [r]=calcular(f,campos(f.campos,datos));
+      assert.ok(Number.isFinite(r.dato)&&r.dato<=Number(r.unidad.slice(3)),f.id);
+    }
+  }
 });

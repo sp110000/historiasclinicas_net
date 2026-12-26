@@ -4,6 +4,8 @@ export const numero = (id, nombre, unidad, min, max, entero = false) =>
 export const opcion = (id, nombre, etiquetas) =>
   ({ id, nombre, etiquetas, tipo: 'opcion' });
 export const binario = (id, nombre) => opcion(id, nombre, ['No', 'Sí']);
+export const serie = (id, nombre, unidad, min, max, cantidad = 2) =>
+  ({id, nombre, unidad, min, max, cantidad, tipo:'serie'});
 export const fecha = (id, nombre, hoy = false) => ({ id, nombre, hoy, tipo: 'fecha' });
 export const valor = (dato, unidad = '', decimales = 2, nombre = 'Resultado') =>
   ({ dato, unidad, decimales, nombre });
@@ -16,6 +18,12 @@ export const iso = ms => new Date(ms).toISOString().slice(0, 10);
 export function leer(c, entrada) {
   const texto = String(entrada ?? '').trim();
   exigir(texto !== '', 'Completa este dato.', c.id);
+  if(c.tipo==='serie'){
+    const lista=texto.split(/;|\r?\n/);
+    exigir(texto.length<=12000&&lista.length>=c.cantidad&&lista.length<=500,
+      'Introduce entre '+c.cantidad+' y 500 números separados por punto y coma o salto de línea.',c.id);
+    return lista.map(x=>leer({...c,tipo:'numero'},x));
+  }
   if (c.tipo === 'fecha') {
     const t = Date.parse(texto + 'T00:00:00Z');
     exigir(/^\d{4}-\d{2}-\d{2}$/.test(texto) && Number.isFinite(t) &&

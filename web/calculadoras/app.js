@@ -91,7 +91,7 @@ document.addEventListener('keydown',e=>{
 });
 function campo(c){
   const label=crear('label');
-  const control=crear(c.tipo==='opcion'?'select':'input');
+  const control=crear(c.tipo==='opcion'?'select':c.tipo==='serie'?'textarea':'input');
   label.append(crear('span',c.nombre+(c.unidad?' ('+c.unidad+')':'')));
   control.id='c-'+c.id;
   control.autocomplete='off';
@@ -99,6 +99,10 @@ function campo(c){
   if(c.tipo==='opcion'){
     control.add(new Option('Selecciona…','',true,true));
     c.etiquetas.forEach((t,i)=>control.add(new Option(t,i)));
+  }else if(c.tipo==='serie'){
+    control.rows=3;
+    control.spellcheck=false;
+    control.placeholder='Separa los valores con punto y coma o salto de línea';
   }else if(c.tipo==='fecha'){
     control.type='date';
     control.min='1900-01-01';control.max='2100-12-31';
