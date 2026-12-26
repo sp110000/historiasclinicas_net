@@ -5,6 +5,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 
 import '../../../app/tema.dart';
@@ -186,6 +187,11 @@ class _DescargasPageState extends State<DescargasPage> {
     final dosColumnas = ancho >= 1100;
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          tooltip: 'Volver a la tienda',
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => context.go('/tienda'),
+        ),
         title: const Text(
           'Descargas',
           style: TextStyle(fontWeight: FontWeight.w600),
