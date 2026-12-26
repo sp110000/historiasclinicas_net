@@ -92,7 +92,7 @@ void main() {
       expect(t.widget<MenuEscritorio>(find.byType(MenuEscritorio)).indice, 0);
       // Inicio (rediseño R2), Agenda, Pacientes, Historia, Procedimientos,
       // Caja, Inventario, Telemedicina, Academia, Calculadoras,
-      // Anticristo AI, VideoScope,
+      // Intelligence, VideoScope,
       // VideoScope Studio, VideoScope Films, Toysco Aerospace, Descargas y
       // Ajustes (pregunta 51; Procedimientos, desde el 25/11/2026).
       expect(t.widget<MenuEscritorio>(find.byType(MenuEscritorio)).etiquetas, [
@@ -107,7 +107,7 @@ void main() {
         'Telemedicina',
         'Academia',
         'Calculadoras',
-        'Anticristo AI',
+        'Intelligence',
         'VideoScope',
         'VideoScope Studio',
         'VideoScope Films',

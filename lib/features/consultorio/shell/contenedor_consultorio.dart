@@ -174,7 +174,7 @@ const destinosConsultorio = [
   ),
   DestinoConsultorio(
     ruta: 'vierordt/',
-    etiqueta: 'Anticristo AI',
+    etiqueta: 'Intelligence',
     icono: Icons.auto_awesome_outlined,
     iconoActivo: Icons.auto_awesome,
     requiereDesbloqueo: false,
