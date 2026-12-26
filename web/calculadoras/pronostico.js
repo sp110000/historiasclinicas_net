@@ -9,7 +9,7 @@ const escala=area=>(id,titulo,sigla,uso,criterios,limite,refs,ejemplo,esperado,e
     if(etiquetas.length!==pesos.length)throw Error(id);
     return opcion('item'+i,nombre,etiquetas);
   });
-  const max=criterios.reduce((s,c)=>s+Math.max(...c[2]),0);
+  const max=String(criterios.reduce((s,c)=>s+Math.max(...c[2]),0)).replace('.',',');
   const metodo=criterios.map(([nombre,etiquetas,pesos])=>
     nombre+' ('+etiquetas.map((e,i)=>e+' = '+pesos[i]).join(', ')+')').join('. ');
   grupo(area)(id,titulo,sigla,uso,campos,d=>{
@@ -144,7 +144,7 @@ urg('heart','Dolor torácico con troponina inicial','HEART','Estratifica el ries
   pecho,'f581a f583',[2,1,2,1,0],6);
 cv('hfpef','Insuficiencia cardiaca con fracción de eyección preservada','H₂FPEF','Explora la probabilidad de insuficiencia cardiaca ante disnea de esfuerzo inexplicada con fracción preservada.',
   [si('Índice de masa corporal >30 kg/m²',2),si('Dos o más antihipertensivos'),si('Fibrilación auricular paroxística o persistente',3),si('Presión sistólica pulmonar estimada >35 mmHg'),mayor60,si('Relación ecocardiográfica E/e′ >9')],
-  'Necesita datos ecocardiográficos válidos. No extrapolar a disnea aguda ni fracción de eyección reducida.','f637a f637',[1,1,0,1,1,1],6);
+  'Necesita datos ecocardiográficos válidos. No extrapolar a disnea aguda ni fracción de eyección reducida.','f637a',[1,1,0,1,1,1],6);
 urg('aorta','Sospecha de síndrome aórtico agudo','ADD-RS','Identifica categorías de alto riesgo de disección aórtica durante la evaluación inicial.',
   [si('Marfan u otra conectivopatía, antecedente familiar aórtico, valvulopatía aórtica, manipulación aórtica reciente o aneurisma torácico conocido'),
    si('Dolor torácico, dorsal o abdominal de inicio brusco, intenso o desgarrador'),
@@ -197,3 +197,234 @@ alta('lace','Reingreso no programado o muerte después del alta','LACE','Estima 
   [opciones('Días de estancia',['Menos de un día','1','2','3','4–6','7–13','14 o más'],[0,1,2,3,4,5,7]),si('Ingreso urgente por urgencias',3),
    opciones('Comorbilidad según Charlson de la herramienta LACE, sin ajuste etario',['0','1','2','3','4 o más'],[0,1,2,3,5]),opciones('Visitas a urgencias en los seis meses previos, sin contar la actual',['0','1','2','3','4 o más'],[0,1,2,3,4])],
   'Requiere el índice de comorbilidad especificado en la fuente. No sustituirlo por el de Charlson ajustado por edad.','f498 f498c f498a',[4,1,4,2],14);
+const res=escala('Neumología');
+res('rapid','Pronóstico de la infección pleural','RAPID','Estratifica riesgo de mortalidad a tres meses al diagnóstico de infección pleural en adultos.',
+  [opciones('Urea en mmol/L',['Menos de 5','5–8','Más de 8'],[0,1,2]),opciones('Edad en años',['18–49','50–70','Más de 70'],[0,1,2]),si('Líquido pleural no purulento'),si('Infección adquirida en el hospital'),si('Albúmina sérica <27 g/L')],
+  'Usa urea y no nitrógeno ureico. La escala no decide indicaciones de drenaje.','f231 f231d',[1,1,1,0,1],4,
+  s=>s<3?'Riesgo bajo':s<5?'Riesgo intermedio':'Riesgo alto');
+res('cuatro-c','Mortalidad hospitalaria por enfermedad por coronavirus','4C Mortality Score','Estratifica a adultos ingresados por COVID-19 con los datos iniciales.',
+  [opciones('Edad en años',['18–49','50–59','60–69','70–79','80 o más'],[0,2,4,6,7]),si('Sexo masculino al nacer'),opciones('Comorbilidades según protocolo 4C de ISARIC',['Ninguna','Una','Dos o más'],[0,1,2]),opciones('Frecuencia respiratoria por minuto',['Menos de 20','20–29','30 o más'],[0,1,2]),si('Saturación de oxígeno al aire ambiente <92 %',2),si('Escala de coma de Glasgow <15',2),opciones('Urea en mmol/L',['Menos de 7','7–14','Más de 14'],[0,1,3]),opciones('Proteína C reactiva en mg/L',['Menos de 50','50 a menos de 100','100 o más'],[0,1,2])],
+  'Modelo británico de 2020. La vacunación, nuevas variantes y cambios terapéuticos limitan su calibración actual. No retirar oxígeno para obtener la saturación.','f979b f979c',[2,1,2,1,1,0,1,1],12);
+gi('glasgow-hepatico','Pronóstico de la hepatitis asociada al alcohol','GAHS','Estima pronóstico en adultos con hepatitis asociada al alcohol mediante cinco parámetros.',
+  [opciones('Edad en años',['18–49','50 o más'],[1,2]),opciones('Leucocitos en ×10⁹/L',['Menos de 15','15 o más'],[1,2]),opciones('Urea en mmol/L',['Menos de 5','5 o más'],[1,2]),opciones('Razón del tiempo de protrombina o INR',['Menos de 1,5','1,5 a 2','Más de 2'],[1,2,3]),opciones('Bilirrubina total en µmol/L',['Menos de 125','125–250','Más de 250'],[1,2,3])],
+  'Usa las unidades SI indicadas. No diagnostica la causa ni establece indicación de corticoides.','f661',[1,0,1,1,2],10);
+cv('tisdale','Riesgo de prolongación del intervalo QT corregido','Tisdale','Valora riesgo de prolongación adquirida del QT en adultos ingresados en unidades cardiacas.',
+  [si('Edad ≥68 años'),si('Sexo femenino'),si('Uso de diurético de asa'),si('Potasio ≤3,5 mEq/L próximo al electrocardiograma',2),si('QT corregido al ingreso ≥450 ms',2),si('Ingreso por infarto agudo de miocardio',2),si('Ingreso por sepsis',3),si('Ingreso por insuficiencia cardiaca',3),opciones('Medicamentos administrados que prolongan QT',['Ninguno','Uno','Dos o más'],[0,3,6])],
+  'La categoría de dos o más medicamentos acumula ambos componentes. No predice directamente arritmia ni reemplaza el electrocardiograma.','f53',[1,1,0,1,1,0,0,0,2],12);
+cv('sgarbossa','Isquemia aguda con bloqueo de rama izquierda','Sgarbossa original','Identifica patrones electrocardiográficos de infarto ante síntomas compatibles y bloqueo de rama izquierda.',
+  [si('Elevación del ST ≥1 mm concordante con QRS positivo',5),si('Descenso del ST ≥1 mm en V1, V2 o V3',3),si('Elevación discordante del ST ≥5 mm con QRS negativo',2)],
+  'Escala original, sin ajuste proporcional. Un resultado bajo no excluye oclusión coronaria aguda.','f120b f120d',[0,1,1],5);
+neuro('sedan','Hemorragia sintomática después de trombólisis por ictus','SEDAN','Estima riesgo de hemorragia intracraneal sintomática en ictus isquémico tratado con alteplasa intravenosa.',
+  [opciones('Glucemia inicial en mg/dL',['Menos de 145','145–216','Más de 216'],[0,1,2]),si('Signos tempranos de infarto en tomografía inicial'),si('Signo de arteria cerebral hiperdensa'),si('Edad >75 años'),si('Puntuación neurológica NIHSS ≥10')],
+  'No se utiliza como contraindicación para reperfusión ni para retrasar el tratamiento.','f126c',[1,1,0,1,1],4);
+urg('motor','Respuesta motora simplificada en trauma','SMS','Registra la mejor respuesta motora observada en la evaluación inicial del trauma.',
+  [opciones('Mejor respuesta',['Retira ante el dolor o respuesta inferior','Localiza el dolor','Obedece órdenes'],[0,1,2])],
+  'La sedación, parálisis y barreras de comunicación pueden impedir la evaluación. No equivale al Glasgow completo.','f109',[1],1);
+ped('lyme','Indicadores de meningitis por enfermedad de Lyme','Regla de los siete','Valora riesgo en niños de 2 a 18 años con pleocitosis del líquido cefalorraquídeo en zonas endémicas de Lyme.',
+  [si('Cefalea de siete días o más'),si('Células mononucleares ≥70 % en líquido cefalorraquídeo'),si('Parálisis facial u otra neuropatía craneal')],
+  'No descarta meningitis bacteriana. No extrapolar sin exposición epidemiológica compatible ni retrasar la atención urgente.','f158',[0,1,0],1);
+cir('tlics','Gravedad del traumatismo toracolumbar','TLICS','Integra anatomía, ligamentos y estado neurológico en una lesión toracolumbar traumática.',
+  [opciones('Morfología predominante',['Sin lesión morfológica','Compresión simple','Estallido','Traslación o rotación','Distracción'],[0,1,2,3,4]),opciones('Complejo ligamentario posterior',['Íntegro','Lesión dudosa','Lesión confirmada'],[0,2,3]),opciones('Estado neurológico',['Íntegro','Afectación radicular','Lesión medular completa','Lesión medular incompleta','Cauda equina'],[0,2,2,3,3])],
+  'Requiere examen e imágenes interpretables. Valorar cada nivel por separado con el equipo de columna.','f54c f54b',[2,1,0],4);
+cir('apgar-quirurgico','Evolución posoperatoria según constantes intraoperatorias','Apgar quirúrgico','Estima riesgo posoperatorio al terminar una intervención general o vascular.',
+  [opciones('Pérdida sanguínea estimada en mL',['Más de 1000','601–1000','101–600','Hasta 100'],[0,1,2,3]),
+   opciones('Presión arterial media mínima en mmHg',['Menos de 40','40–54','55–69','70 o más'],[0,1,2,3]),
+   opciones('Frecuencia cardiaca mínima en lat/min',['Más de 85 o bradiarritmia patológica','76–85','66–75','56–65','Hasta 55 sin bradiarritmia patológica'],[0,1,2,3,4])],
+  'Usa mínimos del registro anestésico. Ante paro sinusal, disociación auriculoventricular o ritmo de escape patológico asignar cero al componente cardiaco.','f82c',[2,2,3],7);
+cir('lee','Riesgo cardiaco revisado para cirugía no cardiaca','RCRI · Lee','Pondera riesgo de complicaciones cardiacas en cirugía mayor no cardiaca programada.',
+  [si('Cirugía intraperitoneal, intratorácica o vascular suprainguinal'),si('Cardiopatía isquémica conocida'),si('Antecedente de insuficiencia cardiaca'),si('Antecedente de enfermedad cerebrovascular'),si('Diabetes tratada con insulina'),si('Creatinina preoperatoria >2 mg/dL')],
+  'Modelo original para cirugía no cardiaca. No representa una autorización quirúrgica.','f375 f375b',[1,0,0,1,1,0],3);
+urg('wisconsin','Signos de posible fractura facial','Wisconsin','Identifica signos asociados con fracturas faciales después de traumatismo.',
+  [si('Escalón óseo o inestabilidad facial'),si('Edema o contusión periorbitaria'),si('Glasgow evaluable <14'),si('Maloclusión'),si('Ausencia dental tras el trauma')],
+  'Sensibilidad variable en validaciones externas. No excluye fracturas ni reemplaza exploración, valoración de vía aérea o imágenes indicadas.','f20c',[0,1,0,0,0],1,
+  s=>s?'Al menos un criterio presente':'Sin criterios identificados');
+neuro('phases','Riesgo de ruptura de aneurisma intracraneal a cinco años','PHASES','Estratifica aneurismas intracraneales saculares no rotos mediante factores clínicos y anatómicos.',
+  [opciones('Población de derivación',['Norteamérica o Europa excepto Finlandia','Japón','Finlandia'],[0,3,5]),hta,si('Edad ≥70 años'),
+   opciones('Diámetro máximo en mm',['Menos de 7','7 a menos de 10','10 a menos de 20','20 o más'],[0,3,6,10]),
+   si('Hemorragia subaracnoidea anterior por otro aneurisma'),
+   opciones('Localización',['Carótida interna salvo comunicante posterior','Cerebral media','Cerebral anterior, comunicante anterior o posterior, o circulación posterior'],[0,2,4])],
+  'No hay coeficiente específico para Colombia. No seleccionar una población equivalente por defecto. Puntuar cada aneurisma por separado y discutir con neurocirugía.','f249c',[0,1,0,1,0,2],8);
+onc('capra','Riesgo preoperatorio del cáncer de próstata','CAPRA · UCSF','Evalúa factores pronósticos del cáncer de próstata localizado antes de tratamiento.',
+  [si('Edad ≥50 años'),opciones('Antígeno prostático en ng/mL',['Hasta 6','Mayor de 6 hasta 10','Mayor de 10 hasta 20','Mayor de 20 hasta 30','Más de 30'],[0,1,2,3,4]),opciones('Patrón de Gleason en biopsia',['Sin patrón 4 ni 5','Solo patrón secundario 4 o 5','Patrón primario 4 o 5'],[0,1,3]),opciones('Estadio clínico',['T1 o T2','T3a'],[0,1]),si('Cilindros positivos ≥34 %')],
+  'No confundir con la versión posterior a prostatectomía. No aplicar en T3b, T4 o enfermedad metastásica.','f37c',[1,1,1,0,0],3);
+const rockall=[opciones('Edad en años',['18–59','60–79','80 o más'],[0,1,2]),
+  opciones('Estado hemodinámico',['Sistólica ≥100 mmHg y pulso <100','Sistólica ≥100 mmHg y pulso ≥100','Sistólica <100 mmHg'],[0,1,2]),
+  opciones('Comorbilidad más grave',['Sin comorbilidad mayor','Cardiopatía isquémica, insuficiencia cardiaca u otra comorbilidad mayor','Insuficiencia renal, hepática o cáncer diseminado'],[0,2,3])];
+gi('rockall-previo','Pronóstico del sangrado digestivo antes de endoscopia','Rockall clínico','Resume el riesgo inicial en hemorragia digestiva alta antes de disponer de hallazgos endoscópicos.',
+  rockall,'Prioriza estabilización. La escala completa requiere el informe endoscópico.','f185c f185d',[1,1,2],5);
+gi('rockall','Pronóstico del sangrado digestivo después de endoscopia','Rockall completo','Estima riesgo de resangrado y mortalidad después de endoscopia por hemorragia digestiva alta.',
+  [...rockall,opciones('Diagnóstico endoscópico',['Desgarro de Mallory-Weiss o sin lesión ni estigmas recientes','Otro diagnóstico','Neoplasia digestiva alta'],[0,1,2]),
+   si('Sangre en tracto superior, coágulo adherido, vaso visible o sangrado activo',2)],
+  'La mancha plana oscura aislada no suma puntos de estigmas. No sustituye tratamiento endoscópico.','f185c f185d',[1,1,0,1,1],5);
+hem('improve-sangrado','Hemorragia durante el ingreso por enfermedad médica','IMPROVE Bleeding','Estima riesgo hemorrágico durante los primeros catorce días de hospitalización médica.',
+  [opciones('Edad en años',['18–39','40–84','85 o más'],[0,1.5,3.5]),si('Sexo masculino'),
+   opciones('Filtrado glomerular en mL/min/1,73 m²',['60 o más','30 a menos de 60','Menos de 30'],[0,1,2.5]),
+   si('Cáncer activo en los seis meses previos',2),si('Enfermedad reumática',2),si('Catéter venoso central',2),si('Ingreso en cuidados intensivos o coronarios',2.5),
+   si('Insuficiencia hepática con INR >1,5',2.5),si('Plaquetas <50 ×10⁹/L',4),si('Hemorragia en los tres meses previos al ingreso',4),si('Úlcera gastroduodenal activa',4.5)],
+  'Valorar junto al riesgo trombótico. No sumar categorías de edad o función renal entre sí.','f552 f552c',[1,1,1,0,0,1,0,0,0,0,1],10);
+hem('cuatro-t','Sospecha de trombocitopenia inducida por heparina','4T','Estima probabilidad clínica antes de pruebas específicas cuando disminuyen las plaquetas con exposición a heparina.',
+  [opciones('Descenso relativo y nadir plaquetario en ×10⁹/L',['Descenso <30 % o nadir <10','Descenso 30–50 % o nadir 10–19 sin criterio de cero','Descenso >50 % con nadir ≥20'],[0,1,2]),
+   opciones('Inicio de la caída',['Hasta día 4 sin exposición reciente','Compatible pero incierto, después del día 14 o en un día con exposición hace 31–100 días','Días 5–14 o en un día con exposición en los 30 días previos'],[0,1,2]),
+   opciones('Complicaciones',['Ninguna','Trombosis recurrente, progresiva o sospechada, o lesión cutánea no necrótica','Nueva trombosis confirmada, necrosis cutánea, reacción sistémica a bolo intravenoso o hemorragia suprarrenal'],[0,1,2]),
+   opciones('Otra explicación de la trombocitopenia',['Definida','Posible','Ninguna evidente'],[0,1,2])],
+  'Versión con ventana de 5–14 días de la referencia. Ante datos inciertos revisar la historia y reevaluar. No confirma el diagnóstico.','f981b',[2,2,0,1],5,
+  s=>s<=3?'Probabilidad baja':s<=5?'Probabilidad intermedia':'Probabilidad alta');
+res('bode','Pronóstico multidimensional de la enfermedad pulmonar obstructiva crónica','BODE','Valora síntomas, estado nutricional, obstrucción y capacidad funcional en enfermedad estable.',
+  [si('Índice de masa corporal ≤21 kg/m²'),opciones('Volumen espiratorio forzado en un segundo tras broncodilatador, porcentaje previsto',['65 o más','50–64','36–49','35 o menos'],[0,1,2,3]),
+   opciones('Disnea según escala modificada del Medical Research Council',['Grado 0 o 1','Grado 2','Grado 3','Grado 4'],[0,1,2,3]),
+   opciones('Metros recorridos en seis minutos',['350 o más','250–349','150–249','Menos de 150'],[0,1,2,3])],
+  'Requiere espirometría y prueba de caminata válidas. No aplicar durante exacerbaciones agudas.','f880b f880d',[1,2,1,1],5);
+res('qcsi','Riesgo respiratorio temprano en pacientes con coronavirus','qCSI','Estima deterioro respiratorio durante las primeras 24 horas en adultos ingresados con COVID-19.',
+  [opciones('Frecuencia respiratoria por minuto',['Hasta 22','23–28','Más de 28'],[0,1,2]),
+   opciones('Saturación mínima en las primeras cuatro horas',['Más de 92 %','89–92 %','Hasta 88 %'],[0,2,5]),
+   opciones('Oxígeno de bajo flujo en L/min',['0–2','3–4','5–6'],[0,4,5])],
+  'No extrapolar a flujos mayores de 6 L/min o pacientes ya críticos. Modelo de la primera etapa de la pandemia.','f222 f222d',[1,1,1],7);
+ped('trauma-infantil','Gravedad inicial del trauma infantil','PTS','Resume compromiso fisiológico y lesiones en menores de 18 años con trauma.',
+  [opciones('Peso en kg',['Menos de 10','10–20','Más de 20'],[-1,1,2]),
+   opciones('Vía aérea',['No se logra mantener','Se logra mantener con ayuda','Normal'],[-1,1,2]),
+   opciones('Presión sistólica en mmHg',['Menos de 50','50–90','Más de 90'],[-1,1,2]),
+   opciones('Conciencia',['Coma o descerebración','Obnubilación o pérdida de conciencia','Despierto'],[-1,1,2]),
+   opciones('Lesiones óseas',['Fractura abierta o fracturas múltiples','Fractura cerrada única','Ninguna'],[-1,1,2]),
+   opciones('Heridas cutáneas',['Mayores o penetrantes','Menores','Ausentes'],[-1,1,2])],
+  'Valores negativos son posibles. No descarta lesión oculta ni sustituye la evaluación primaria de trauma.','f258c',[1,2,1,2,1,2],9);
+urg('shapiro','Probabilidad de bacteriemia en urgencias','Shapiro','Organiza criterios clínicos para considerar hemocultivos ante sospecha de infección en adultos.',
+  [si('Edad >65 años'),opciones('Temperatura en °C',['Menos de 38,3','38,3 a menos de 39,4','39,4 o más'],[0,1,3]),si('Sospecha de endocarditis',3),si('Catéter vascular permanente',2),si('Escalofríos'),si('Vómitos'),si('Presión sistólica <90 mmHg'),si('Leucocitos >18 000/µL'),si('Bandas >5 %'),si('Plaquetas <150 000/µL'),si('Creatinina >2 mg/dL')],
+  'No usar para omitir cultivos clínicamente indicados ni retrasar antibióticos en sepsis.','f110c f110b',[0,1,0,0,1,0,0,0,0,0,0],2,
+  s=>s>=2?'Cumple un criterio mayor o dos menores':'No alcanza el umbral de la regla');
+const puntuarFrecuencia=nombre=>opciones(nombre,['Nunca','Menos de una vez al mes','Al menos mensual pero menos de semanal','Al menos semanal pero menos de diaria','Diaria o más'],[0,1,2,3,4]);
+gi('wexner','Gravedad de la incontinencia fecal','Wexner','Describe la frecuencia de escapes y el impacto funcional para seguimiento en adultos.',
+  ['Pérdida de heces sólidas','Pérdida de heces líquidas','Escape de gases','Uso de protección absorbente','Alteraciones del estilo de vida'].map(puntuarFrecuencia),
+  'Cuantifica síntomas. No identifica el mecanismo ni reemplaza la valoración anorrectal.','f6 f6e',[0,1,2,3,1],7);
+gi('uceis','Gravedad endoscópica de la colitis ulcerosa','UCEIS','Gradúa el segmento de mayor actividad visible durante la endoscopia de colitis ulcerosa.',
+  [opciones('Patrón vascular',['Conservado','Pérdida en parches','Pérdida completa'],[0,1,2]),
+   opciones('Sangrado',['Ausente','Mucoso','Luminal leve','Luminal moderado o intenso'],[0,1,2,3]),
+   opciones('Erosiones y úlceras',['Ausentes','Erosiones','Úlceras superficiales','Úlceras profundas'],[0,1,2,3])],
+  'Variante de 0 a 8. No sumar segmentos distintos. Requiere interpretación endoscópica entrenada.','f36c f36e',[1,2,2],5);
+cir('sins','Estabilidad de la columna con lesión neoplásica','SINS','Valora posible inestabilidad mecánica de un nivel vertebral afectado por tumor.',
+  [opciones('Localización',['S2–S5','T3–T10','C3–C6 o L2–L4','Occipucio–C2, C7–T2, T11–L1 o L5–S1'],[0,1,2,3]),
+   opciones('Dolor',['Ausente','Ocasional no mecánico','Mecánico con carga o movimiento, mejora en decúbito'],[0,1,3]),
+   opciones('Lesión',['Blástica','Mixta','Lítica'],[0,1,2]),
+   opciones('Alineación',['Normal','Nueva cifosis o escoliosis','Subluxación o traslación'],[0,2,4]),
+   opciones('Cuerpo vertebral',['Sin colapso y afectación ≤50 %','Sin colapso y afectación >50 %','Colapso menor del 50 %','Colapso mayor del 50 %'],[0,1,2,3]),
+   opciones('Afectación de elementos posterolaterales',['Ninguna','Unilateral','Bilateral'],[0,1,3])],
+  'Un cálculo por nivel. Si el colapso se informa justo como 50 %, confirmar la categoría con radiología. El déficit neurológico exige evaluación inmediata.','f99 f99d',[2,2,2,0,1,1],9);
+
+gi('autoinmune','Criterios simplificados de hepatitis autoinmune','IAIHG','Integra serología, inmunoglobulina G, biopsia y causas virales en adultos con sospecha de hepatitis autoinmune.',
+  [opciones('Autoanticuerpos por metodología convencional, elegir mayor categoría',['Sin títulos significativos','ANA o músculo liso ≥1:40 y por debajo de 1:80','ANA o músculo liso ≥1:80, anti-LKM1 ≥1:40 o anti-SLA positivo'],[0,1,2]),
+   opciones('Inmunoglobulina G respecto al límite superior normal',['Normal o inferior','Mayor del límite hasta 1,1 veces','Mayor de 1,1 veces'],[0,1,2]),
+   opciones('Histología hepática disponible',['No compatible','Compatible','Típica'],[0,1,2]),si('Hepatitis viral descartada',2)],
+  'No sustituye la revisión hepatológica. Los títulos no son intercambiables entre metodologías. No introducir biopsia ausente como negativa.','f108e f108d',[2,1,1,1],6,
+  s=>s>=7?'Categoría definida según criterios':s===6?'Categoría probable':'Por debajo del umbral de probable');
+res('lent','Pronóstico del derrame pleural maligno','LENT','Estratifica el pronóstico al confirmar un derrame pleural maligno.',
+  [si('Lactato deshidrogenasa pleural ≥1500 U/L'),opciones('Estado funcional ECOG',['0','1','2','3 o 4'],[0,1,2,3]),
+   si('Relación neutrófilos/linfocitos en sangre ≥9'),opciones('Tipo de tumor',['Mesotelioma o hematológico','Mama, ginecológico o carcinoma renal','Pulmón u otros'],[0,1,2])],
+  'Usa la primera toracocentesis y el hemograma más próximo. Para valores exactamente en el límite se aplica la variante de MDCalc.','f518e f518d',[0,2,1,1],4,
+  s=>s<=1?'Riesgo bajo':s<=4?'Riesgo intermedio':'Riesgo alto');
+ped('pecarn-abdomen','Trauma abdominal cerrado en niños','PECARN abdominal','Busca los siete hallazgos de la regla de lesión intraabdominal con intervención aguda.',
+  [si('Lesión de pared abdominal o marca de cinturón'),si('Glasgow <14'),si('Dolor a la palpación abdominal'),si('Traumatismo de pared torácica'),si('Dolor abdominal referido'),si('Ruidos respiratorios disminuidos o ausentes'),si('Vómito')],
+  'Usar tras estabilización en niños evaluables. Un criterio no indica automáticamente tomografía. No descarta todas las lesiones ni aplica a trauma penetrante.','f237c f832b',[0,0,1,0,0,0,0],1,
+  s=>s?'No reúne la categoría de muy bajo riesgo':'Sin criterios de la regla para intervención aguda');
+const trauma='Solo en trauma cerrado reciente con examen fiable. Verifica exclusiones y protocolo local. Una regla positiva no confirma lesión.';
+const regla=s=>s?'Al menos un criterio presente':'No se detectan criterios en esta regla';
+const distractor=si('Otra lesión dolorosa que distrae del examen'),intoxicacion=si('Datos de intoxicación'),toracico=si('Dolor a la palpación de pared torácica');
+const rapido=si('Caída de más de 6,1 m o colisión de automóvil a más de 64,4 km/h con desaceleración brusca');
+urg('nexus-cervical','Criterios de bajo riesgo de lesión cervical','NEXUS cervical','Identifica factores que impiden clasificar como bajo riesgo un trauma cervical cerrado en adultos.',
+  [si('Dolor en línea media cervical posterior'),intoxicacion,si('Estado de alerta anormal'),si('Déficit neurológico focal'),distractor],
+  'Precaución especial en mayores y pacientes con patología vertebral. No aplicar en trauma penetrante.','f319',[0,0,1,0,0],1,regla);
+urg('nexus-torax','Criterios de radiografía de tórax tras trauma','NEXUS Chest','Busca indicadores de lesión torácica en pacientes estables y evaluables desde los 15 años.',
+  [si('Edad >60 años'),rapido,si('Dolor torácico'),intoxicacion,si('Alerta alterada'),distractor,toracico],
+  trauma,'f320 f321',[0,1,0,0,0,0,1],2,regla);
+urg('nexus-tc','Criterios de tomografía torácica tras trauma','NEXUS Chest CT','Distingue los criterios para lesiones mayores y para el conjunto de lesiones en pacientes estables desde los 15 años.',
+  [si('Radiografía torácica anormal'),distractor,toracico,si('Dolor esternal a la palpación'),si('Dolor a la palpación de columna torácica'),si('Dolor escapular a la palpación'),rapido],
+  'La variante para lesiones mayores usa los seis primeros hallazgos. La variante completa incorpora la desaceleración. Solo para pacientes despiertos sin intubación. '+trauma,
+  'f320',[0,0,1,0,0,0,1],2,regla);
+urg('nexus-craneo','Criterios de tomografía craneal tras traumatismo','NEXUS Head CT','Valora adultos con traumatismo craneal cerrado en las últimas 24 horas en quienes se plantea tomografía.',
+  [si('Edad ≥65 años'),si('Signos de fractura craneal significativa'),si('Hematoma del cuero cabelludo'),si('Déficit neurológico'),si('Nivel de alerta anormal'),si('Conducta anormal'),si('Coagulopatía, incluida farmacológica'),si('Vómitos repetidos y enérgicos tras la lesión')],
+  trauma,'f322',[0,0,0,0,0,0,1,0],1,regla);
+urg('orleans','Hallazgos de alerta tras traumatismo craneal leve','Nueva Orleans','Evalúa a adultos con pérdida de conciencia traumática, exploración neurológica normal y Glasgow de 15.',
+  [si('Cefalea'),si('Vómito'),si('Edad >60 años'),intoxicacion,si('Amnesia anterógrada persistente'),si('Trauma visible por encima de clavículas'),si('Convulsión tras el trauma')],
+  'No usar para excluir lesiones en anticoagulados ni ante deterioro neurológico. '+trauma,'f425',[0,0,1,0,0,1,0],2,regla);
+urg('ottawa-cefalea','Sospecha de hemorragia subaracnoidea en cefalea súbita','Ottawa','Valora personas alertas desde los 16 años con cefalea nueva no traumática intensa que llega al máximo en una hora.',
+  [si('Edad ≥40 años'),si('Dolor o rigidez cervical'),si('Pérdida de conciencia presenciada'),si('Inicio con esfuerzo'),si('Máxima intensidad instantánea'),si('Flexión cervical limitada al examen')],
+  'Excluir déficit neurológico nuevo, aneurisma, hemorragia subaracnoidea previa, tumor cerebral o tres cefaleas similares en al menos seis meses. No retrasar atención urgente.','f401 f401b',[0,1,0,0,1,0],2,regla);
+const pasos=si('No puede dar cuatro pasos ni inmediatamente después de lesionarse ni durante la evaluación');
+urg('ottawa-rodilla','Criterios de radiografía tras lesión de rodilla','Ottawa','Valora la necesidad de estudiar fractura en adultos con lesión aguda de rodilla.',
+  [si('Edad ≥55 años'),si('Dolor óseo aislado en rótula'),si('Dolor en cabeza del peroné'),si('No alcanza 90° de flexión'),pasos],
+  trauma,'f400',[0,0,1,0,0],1,regla);
+urg('ottawa-tobillo','Criterios de radiografía del tobillo','Ottawa · región maleolar','Evalúa adultos con dolor en zona maleolar después de torsión o trauma agudo.',
+  [si('Dolor óseo en punta o borde posterior de los últimos 6 cm del maléolo lateral'),si('Dolor óseo en punta o borde posterior de los últimos 6 cm del maléolo medial'),pasos],
+  'No aplicar en neuropatía sensitiva o exploración no fiable. Evaluar el mediopié por separado.','f398',[0,1,0],1,regla);
+urg('ottawa-pie','Criterios de radiografía del mediopié','Ottawa · pie','Evalúa adultos con dolor agudo en el mediopié después de un traumatismo.',
+  [si('Dolor óseo en base del quinto metatarsiano'),si('Dolor óseo sobre navicular'),pasos],
+  'No aplicar en neuropatía sensitiva. No excluye lesiones ligamentarias ni lesiones fuera del mediopié.','f398',[1,0,0],1,regla);
+urg('pittsburgh','Riesgo de fractura de rodilla por golpe o caída','Pittsburgh','Aplica la regla tras caída o impacto directo de rodilla con examen fiable.',
+  [si('Edad menor de 12 o mayor de 50 años'),si('Incapacidad para dar cuatro pasos con apoyo durante la valoración')],
+  'No aplicar en torsión aislada sin caída ni en personas que ya no caminaban antes del trauma.','f338a',[0,1],1,regla);
+urg('costillas','Riesgo respiratorio por patrón de fracturas costales','RibScore','Describe lesiones costales en tomografía para estratificar complicaciones pulmonares en trauma.',
+  [si('Seis o más costillas fracturadas'),si('Fracturas bilaterales'),si('Tórax inestable radiológico'),si('Tres o más fracturas con desplazamiento bicortical grave'),si('Primera costilla fracturada'),si('Fracturas en las tres regiones, anterior, lateral y posterior')],
+  'No sustituye valoración de mecánica ventilatoria ni dolor. Requiere lectura tomográfica.','f405',[1,1,0,1,0,0],3);
+ped('kocher','Sospecha de artritis séptica de cadera infantil','Kocher','Diferencia artritis séptica y sinovitis transitoria en niños con dolor atraumático de cadera.',
+  [si('Fiebre superior a 38,5 °C'),si('Rechazo del apoyo'),si('Velocidad de sedimentación globular >40 mm/h'),si('Leucocitos >12 000/µL')],
+  'Variante de cuatro factores con sedimentación >40 mm/h. Rendimiento variable según edad y patógeno. No descarta infección articular ni sustituye la evaluación urgente.','f494 f494b',[0,1,1,1],3);
+ped('pram','Gravedad de la exacerbación asmática pediátrica','PRAM','Evalúa la obstrucción durante una crisis asmática entre los 2 y los 17 años.',
+  [opciones('Saturación al aire ambiente',['95 % o más','92–94 %','Menos de 92 %'],[0,1,2]),si('Retracción supraesternal',2),si('Contracción de escalenos',2),
+   opciones('Entrada de aire',['Normal','Disminuida en bases','Disminuida en todos los campos','Mínima o ausente'],[0,1,2,3]),
+   opciones('Sibilancias',['Ausentes con entrada conservada','Solo espiratorias','Inspiratorias y espiratorias','Audibles sin fonendoscopio o tórax silente con entrada mínima'],[0,1,2,3])],
+  'En asimetría usar el campo más afectado. No retirar oxígeno para medir ni interpretar silencio respiratorio con entrada mínima como mejoría.','f256 f256a',[1,1,0,1,2],6);
+ped('glasgow-infantil','Estado de conciencia en lactantes y niños pequeños','Glasgow pediátrico','Valora respuestas adaptadas a niños de hasta dos años cuando todos los componentes son evaluables.',
+  [opciones('Apertura ocular',['Ninguna','Al dolor','A la voz','Espontánea'],[1,2,3,4]),
+   opciones('Respuesta vocal',['Ninguna','Gemido al dolor','Llora al dolor','Llanto irritable','Balbucea o vocaliza normalmente'],[1,2,3,4,5]),
+   opciones('Mejor respuesta motora',['Ninguna','Extensión al dolor','Flexión anormal','Retira al dolor','Retira al contacto','Movimiento espontáneo'],[1,2,3,4,5,6])],
+  'No sumar si existe un componente no evaluable por intubación, sedación o parálisis. Documentar las tres respuestas.','f254a',[3,4,5],15);
+cir('macocha','Predicción de intubación difícil en cuidados intensivos','MACOCHA','Valora factores del paciente, enfermedad y operador antes de intubar a un adulto en cuidados intensivos.',
+  [si('Mallampati III o IV',5),si('Apnea obstructiva del sueño',2),si('Movilidad cervical limitada'),si('Apertura bucal <3 cm'),si('Coma'),si('Saturación de oxígeno <80 %'),si('Operador no anestesiólogo')],
+  'No retrasar control urgente de la vía aérea. Un Mallampati no evaluable no equivale a normal.','f509a f509b',[1,0,1,0,0,0,1],7);
+cir('obesidad-quirurgica','Riesgo de mortalidad en cirugía bariátrica','OS-MRS','Estima riesgo perioperatorio en candidatos a cirugía bariátrica con el modelo histórico.',
+  [si('Sexo masculino'),si('Edad ≥45 años'),si('Índice de masa corporal >50 kg/m²'),hta,si('Riesgo tromboembólico por antecedente, filtro de vena cava, hipoventilación o hipertensión pulmonar')],
+  'La calibración varía por técnica y centro. Usar con evaluación anestésica.','f395a',[1,1,0,0,1],3,s=>s<=1?'Clase A':s<=3?'Clase B':'Clase C');
+cir('nutricion-preoperatoria','Cribado nutricional antes de cirugía','PONS','Busca factores de riesgo de desnutrición perioperatoria en adultos.',
+  [si('Índice de masa corporal <18,5 kg/m² o <20 si es mayor de 65 años'),si('Pérdida involuntaria >10 % del peso en seis meses'),si('Ingesta <50 % de la habitual durante la última semana'),si('Albúmina <3 g/dL')],
+  'Una señal positiva orienta a una valoración nutricional completa. La albúmina varía con inflamación e hidratación.','f377',[0,1,0,1],2,regla);
+const nut=escala('Nutrición y antropometría');
+nut('orai','Selección para densitometría ósea en mujeres','ORAI','Estima la conveniencia de estudiar baja densidad mineral ósea en mujeres desde los 45 años.',
+  [opciones('Edad en años',['45–54','55–64','65–74','75 o más'],[0,5,9,15]),opciones('Peso en kg',['70 o más','60 a menos de 70','Menos de 60'],[0,3,9]),si('No utiliza estrógenos actualmente',2)],
+  'Regla de cribado, no estima fracturas ni diagnostica osteoporosis. Valorar indicaciones clínicas independientes.','f296',[1,1,1],10);
+nut('must','Riesgo de desnutrición en adultos','MUST','Organiza información antropométrica, pérdida de peso y enfermedad aguda durante el cribado nutricional.',
+  [opciones('Índice de masa corporal en kg/m²',['Mayor de 20','18,5–20','Menor de 18,5'],[0,1,2]),
+   opciones('Pérdida involuntaria de peso en tres a seis meses',['Menos del 5 %','5–10 %','Más del 10 %'],[0,1,2]),
+   si('Enfermedad aguda con ausencia de ingesta nutricional actual o prevista por más de cinco días',2)],
+  'Basado en el instrumento de BAPEN. Cautela ante retención de líquidos o peso no fiable. No aplicar en gestación o pediatría.','f501d f501e',[1,1,0],2,
+  s=>s===0?'Riesgo bajo':s===1?'Riesgo medio':'Riesgo alto');
+cv('orbit','Riesgo de hemorragia mayor con anticoagulación oral','ORBIT','Valora sangrado en pacientes con fibrilación auricular que reciben o iniciarán anticoagulación.',
+  [si('Edad ≥75 años'),si('Anemia previa, hemoglobina <13 g/dL en hombres o <12 en mujeres, o hematocrito <40 % en hombres o <36 % en mujeres',2),si('Antecedente de hemorragia',2),si('Filtrado glomerular <60 mL/min/1,73 m²'),si('Tratamiento antiagregante')],
+  'No excluir de anticoagulación por este resultado. Revisar motivos de sangrado y tratamientos concomitantes.','f299d f299e',[1,0,1,0,1],4);
+hem('riete','Riesgo de hemorragia mayor al iniciar anticoagulación por tromboembolia','RIETE','Estratifica el riesgo durante los tres primeros meses de tratamiento por tromboembolia venosa.',
+  [si('Hemorragia mayor reciente',2),si('Creatinina >1,2 mg/dL',1.5),si('Hemoglobina <13 g/dL en hombres o <12 en mujeres',1.5),si('Cáncer'),si('Embolia pulmonar sintomática, no incidental'),si('Edad >75 años')],
+  'No confundir con la escala de sangrado durante anticoagulación estable. Revisar tratamiento y factores modificables.','f407a',[0,1,0,1,1,0],3.5);
+hem('malt','Pronóstico del linfoma de tejido linfoide asociado a mucosas','MALT-IPI','Pondera el riesgo al diagnóstico de linfoma extranodal de zona marginal de tipo MALT.',
+  [si('Edad ≥70 años'),avanzado,ldh],onco,'f502',[1,0,1],2);
+hem('plasmic','Probabilidad de deficiencia grave de la proteasa ADAMTS13','PLASMIC','Valora sospecha de púrpura trombótica trombocitopénica en adultos con microangiopatía trombótica.',
+  [si('Plaquetas <30 ×10⁹/L'),si('Reticulocitos >2,5 %, haptoglobina indetectable o bilirrubina indirecta >2 mg/dL'),si('Sin cáncer activo durante el último año'),si('Sin trasplante de órgano sólido ni de progenitores hematopoyéticos'),si('Volumen corpuscular medio <90 fL'),si('Razón internacional normalizada <1,5'),si('Creatinina <2 mg/dL')],
+  'No sustituye la medición de ADAMTS13 ni la valoración hematológica urgente. El desempeño cambia en poblaciones con comorbilidad importante.','f341a f341d',[1,1,1,1,0,1,1],6);
+onc('mascc','Complicaciones de la neutropenia febril en adultos','MASCC','Estima el riesgo de complicaciones en pacientes oncológicos con neutropenia febril.',
+  [opciones('Carga clínica de síntomas',['Grave','Moderada','Ausente o leve'],[0,3,5]),si('Presión sistólica >90 mmHg',5),si('Sin enfermedad pulmonar obstructiva crónica',4),si('Tumor sólido o neoplasia hematológica sin antecedente de infección fúngica',4),si('Sin deshidratación que requiera líquidos parenterales',3),si('Inicio de la fiebre fuera del hospital',3),si('Edad <60 años',2)],
+  'Una puntuación ≥21 identifica menor riesgo según el modelo. No autoriza manejo ambulatorio por sí sola ni justifica demorar tratamiento urgente.','f486d',[1,1,1,1,1,0,1],21);
+onc('mirels','Riesgo de fractura patológica en huesos largos','Mirels','Valora lesiones metastásicas de huesos largos antes de una posible fractura.',
+  [opciones('Localización',['Extremidad superior','Extremidad inferior no peritrocantérica','Región peritrocantérica'],[1,2,3]),
+   opciones('Dolor',['Leve','Moderado','Limita la función'],[1,2,3]),opciones('Lesión',['Blástica','Mixta','Lítica'],[1,2,3]),
+   opciones('Tamaño relativo al diámetro óseo',['Menos de un tercio','Entre uno y dos tercios','Más de dos tercios'],[1,2,3])],
+  'No usar en columna. El puntaje no determina por sí solo la necesidad de fijación.','f463',[1,1,2,1],9);
+cv('marburgo','Origen coronario del dolor torácico en atención primaria','Marburgo','Orienta la sospecha de cardiopatía coronaria en adultos con dolor torácico en consulta ambulatoria.',
+  [si('Hombre ≥55 años o mujer ≥65 años'),si('Enfermedad vascular conocida, coronaria, cerebral o periférica'),si('El dolor aumenta con ejercicio'),si('El dolor no se reproduce por palpación'),si('El paciente sospecha una causa cardiaca')],
+  'No excluye síndrome coronario agudo. Ante síntomas de alarma aplicar ruta de urgencias.','f483 f483d',[1,0,1,0,0],2);
+cv('sgarbossa-modificado','Isquemia con bloqueo de rama izquierda y discordancia proporcional','Sgarbossa modificado por Smith','Evalúa patrones del segmento ST en un electrocardiograma con bloqueo de rama izquierda y sospecha de isquemia aguda.',
+  [si('Elevación concordante del ST ≥1 mm'),si('Descenso concordante del ST ≥1 mm en V1, V2 o V3'),si('Elevación discordante del ST ≥1 mm y al menos el 25 % de la profundidad de la onda S en la misma derivación')],
+  'El recuento indica condiciones presentes, no el puntaje original. Una regla negativa no excluye oclusión coronaria.','f475a f120d',[0,0,1],1,regla);
+neuro('rcvs','Sospecha de vasoconstricción cerebral reversible','RCVS₂','Orienta el diagnóstico diferencial entre arteriopatías en pacientes de 18 a 55 años con primera angiografía intracraneal anormal.',
+  [si('Uno o más episodios de cefalea en trueno',5),si('Compromiso de la carótida intracraneal',-2),si('Desencadenante vasoconstrictor identificado',3),si('Sexo femenino'),si('Hemorragia subaracnoidea de convexidad')],
+  'No usar para descartar hemorragia subaracnoidea aneurismática. La cefalea en trueno requiere evaluación urgente.','f345a f345d',[1,1,0,1,0],4);
+gi('nas','Actividad histológica de enfermedad por hígado graso','NAS','Resume lesiones de actividad en biopsia hepática con esteatosis metabólica.',
+  [opciones('Esteatosis',['Menos del 5 %','5–33 %','Más de 33 hasta 66 %','Más de 66 %'],[0,1,2,3]),
+   opciones('Focos de inflamación lobulillar por campo de 200 aumentos',['Ninguno','Menos de 2','2 a 4','Más de 4'],[0,1,2,3]),
+   opciones('Balonización hepatocelular',['Ausente','Pocas células','Numerosas o prominentes'],[0,1,2])],
+  'Requiere interpretación por patología. No incluye estadio de fibrosis ni sustituye el diagnóstico de esteatohepatitis.','f433 f433d',[2,1,1],4);

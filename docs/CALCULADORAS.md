@@ -24,8 +24,10 @@ Queda conciliar cada título y comprobar variantes, ampliar por especialidad y r
 
 ## Fase 3
 
-La rama reúne 210 herramientas. Las 84 incorporaciones están en formulas.js y pronostico.js. El segundo archivo genera los campos, el desglose del método y el total desde los mismos pesos por alternativa. Los datos no registrados quedan vacíos y bloquean el cálculo. Algunas escalas permiten valores negativos o fracciones. En motor.js el tipo serie admite números separados por punto y coma o salto de línea con validación individual y límite de 500 observaciones.
+La rama reúne 300 herramientas. Las 174 incorporaciones están en formulas.js y pronostico.js. El segundo archivo genera los campos, el desglose del método y el total desde los mismos pesos por alternativa. Los datos no registrados quedan vacíos y bloquean el cálculo. Algunas escalas permiten valores negativos o fracciones. En motor.js el tipo serie admite números separados por punto y coma o salto de línea con validación individual y límite de 500 observaciones.
 
 Las fichas documentan variantes que requieren atención especial al revisar, como el umbral original de edad en AIMS65, la convención de longitud y dilatación en el Bishop modificado y las unidades de dímero D en YEARS. Los cálculos de aporte o déficit usan cantidades proporcionadas por el profesional. No generan órdenes de tratamiento.
 
 Los ensayos sintéticos comprueban resultados, cortes, series, entradas imposibles y opciones de los formularios. Antes de adoptar cada escala, contrastar con una referencia clínica independiente y revisar el protocolo local. La revisión del inventario continúa por título y versión.
+
+El primer lote deja el catálogo en 210 fichas y el segundo en 300. Se incluyen fórmulas, índices, reglas de decisión y clasificaciones clínicas. Las clasificaciones de una sola selección devuelven la categoría que corresponde a una descripción clínica y requieren que el profesional haya evaluado el hallazgo. Las reglas cuyo resultado depende de varios hallazgos deben comprobarse tanto con las combinaciones existentes como con datos en los límites. Los campos tipo serie aceptan coma decimal, por lo que solo se admite punto y coma o salto de línea para separar valores.

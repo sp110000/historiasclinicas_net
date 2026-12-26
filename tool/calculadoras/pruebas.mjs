@@ -11,7 +11,7 @@ const cerca=(x,y)=>assert.ok(Math.abs(x-y)<0.00001,x+' ≠ '+y);
 test('identificadores, títulos y fuentes',()=>{
   assert.equal(fichas.length,new Set(fichas.map(f=>f.id)).size);
   assert.equal(fichas.length,new Set(fichas.map(f=>f.titulo)).size);
-  assert.ok(fichas.length>=210);
+  assert.ok(fichas.length>=300);
   for (const f of fichas) {
     assert.match(f.id,/^[a-z0-9-]+$/);
     assert.ok(f.titulo&&f.uso&&f.limite&&f.metodo&&f.referencias.length>0);
@@ -100,7 +100,48 @@ test('Todos los extremos de las escalas por criterios son finitos',()=>{
     for(let i=0;i<fila.length;i++)for(let j=0;j<f.campos[i].etiquetas.length;j++){
       const datos=fila.with(i,j);
       const [r]=calcular(f,campos(f.campos,datos));
-      assert.ok(Number.isFinite(r.dato)&&r.dato<=Number(r.unidad.slice(3)),f.id);
+      assert.ok(Number.isFinite(r.dato)&&r.dato<=Number(r.unidad.slice(3).replace(',','.')),f.id);
     }
   }
+});
+test('Compatibilidad eritrocitaria habitual en las 64 parejas ABO y RhD',()=>{
+  // Donantes aceptados por receptor en el orden O−, O+, A−, A+, B−, B+, AB−, AB+.
+  const tabla=[[0],[0,1],[0,2],[0,1,2,3],[0,4],[0,1,4,5],[0,2,4,6],[0,1,2,3,4,5,6,7]];
+  for(let r=0;r<8;r++)for(let d=0;d<8;d++)
+    assert.equal(evaluar('eritrocitos',r,d)[0].startsWith('Sin incompatibilidad'),tabla[r].includes(d));
+});
+test('Cortes pediátricos, trauma e indicadores hematológicos',()=>{
+  assert.equal(evaluar('choque-pediatrico',6,122,100)[2],'No supera el umbral');
+  assert.equal(evaluar('choque-pediatrico',7,122,100)[2],'Superior al umbral');
+  for(const id of ['pecarn-lactante','pecarn-escolar']){
+    assert.match(evaluar(id,0,0,0,1,1,1,1)[0],/alto/);
+    assert.match(evaluar(id,1,0,0,0,0,0,0)[0],/muy bajo/);
+    assert.match(evaluar(id,1,0,0,0,1,0,0)[0],/intermedio/);
+  }
+  assert.equal(evaluar('quemaduras',...Array(8).fill(100))[0],100);
+  assert.equal(evaluar('trauma-infantil',0,0,0,0,0,0)[0],-6);
+  assert.equal(evaluar('rai',0,1,1,1)[0],'IV');
+  assert.equal(evaluar('sic',1.4,100,4)[1],'No cumple ambos criterios de puntuación');
+  assert.equal(evaluar('sic',1.41,100,4)[1],'Cumple ambos criterios de puntuación');
+});
+test('Fuentes sin enlaces repetidos dentro de la misma ficha',()=>{
+  for(const f of fichas)assert.equal(new Set(f.referencias.map(k=>fuentes[k][1])).size,f.referencias.length,f.id);
+});
+test('Oxígeno y saturación en NEWS2 y diferencias frente a NEWS',()=>{
+  const x=(s,o=0,e=1)=>evaluar('news2',14,s,o,115,75,37,0,e)[0];
+  assert.equal(x(93,0,0),2);
+  assert.equal(x(93,0),0);
+  assert.deepEqual([83,84,86,88,92,93,95,97].map(s=>x(s,1)),[5,4,3,2,2,3,4,5]);
+  assert.equal(evaluar('news',8,91,1,90,40,35,1)[0],20);
+  assert.equal(evaluar('news2',8,91,1,90,40,35,1,0)[0],20);
+});
+test('Disfunción orgánica, soporte y diuresis en el límite',()=>{
+  assert.equal(evaluar('sofa',400,0,150,1,0,15,1,500)[0],0);
+  assert.equal(evaluar('sofa',99,1,19,12,4,5,5,199)[0],24);
+  assert.equal(evaluar('sofa',99,0,150,1,0,15,1,200)[0],5);
+  assert.equal(evaluar('sofa',200,1,150,1,0,15,1,500)[0],2);
+  assert.equal(evaluar('sofa',100,1,150,1,0,15,1,500)[0],3);
+  assert.throws(()=>evaluar('gold',0.70,66),RangeError);
+  assert.throws(()=>evaluar('fisher',0,1),RangeError);
+  assert.equal(evaluar('gold',0.69,30)[0],'GOLD 3');
 });

@@ -1,4 +1,4 @@
-import {grupo, numero as n, sexo, talla, na, serie, binario as b, edad, fc, pas, cr, alb, glu, plaq, peso, valor as v, exigir, puntos} from './motor.js';
+import {grupo, numero as n, sexo, talla, na, serie, opcion, binario as b, edad, fc, pas, cr, alb, glu, plaq, peso, valor as v, exigir, puntos} from './motor.js';
 
 const hem=grupo('Hematología'),onc=grupo('Oncología'),renal=grupo('Nefrología'),gi=grupo('Gastroenterología');
 const endo=grupo('Endocrinología'),liq=grupo('Electrolitos y gases');
@@ -14,12 +14,12 @@ const etapa=x=>v(['','I','II','III'][x],'',0,'Estadio');
 hem('iss-mieloma','Estadio internacional del mieloma múltiple','ISS','Estadifica el mieloma múltiple sintomático recién diagnosticado.',
   [mg,alb],d=>etapa(estadio(d)),
   'I si beta-2 microglobulina <3,5 y albúmina ≥3,5. III si beta-2 microglobulina ≥5,5. II en los demás casos.',
-  'No sirve para diagnosticar mieloma. La función renal influye en la beta-2 microglobulina.','f283 f177',[3,3.5],'I');
+  'No sirve para diagnosticar mieloma. La función renal influye en la beta-2 microglobulina.','f283',[3,3.5],'I');
 hem('r-iss','Estadio internacional revisado del mieloma múltiple','R-ISS','Combina el estadio basal con citogenética y lactato deshidrogenasa al diagnóstico.',
   [mg,alb,b('riesgo','Citogenética de alto riesgo por FISH con del(17p), t(4,14) o t(14,16)'),b('ldh','Lactato deshidrogenasa por encima del límite normal')],
   d=>etapa(estadio(d)===1&&!d.riesgo&&!d.ldh?1:estadio(d)===3&&(d.riesgo||d.ldh)?3:2),
   'I si ISS I, sin anomalías de alto riesgo y con enzima normal. III si ISS III y citogenética adversa o enzima elevada. II en el resto.',
-  'Requiere ambos resultados. Una prueba citogenética ausente no equivale a riesgo estándar.','f283 f177',[5.5,3,0,1],'III');
+  'Requiere ambos resultados. Una prueba citogenética ausente no equivale a riesgo estándar.','f283',[5.5,3,0,1],'III');
 hem('sokal','Pronóstico clásico de leucemia mieloide crónica','Sokal',pre,
   [edad,bazo,plaq,n('bl','Blastos en sangre periférica','%',0,100)],
   d=>v(Math.exp(.0116*(d.edad-43.4)+.0345*(d.bazo-7.51)+.188*((d.plaq/700)**2-.563)+.0887*(d.bl-2.1)),'',3),
@@ -158,7 +158,7 @@ grupo('Neumología')('caminata','Distancia prevista en la caminata de seis minut
     exigir(x>0,'Resultado fuera del dominio del modelo. Revisa medidas.');
     return [v(x,'m',1,'Distancia esperada'),v(100*d.m/x,'%',1,'Porcentaje de la esperada')];
   },'Hombres, 7,57 × talla − 5,02 × edad − 1,76 × peso − 309. Mujeres, 2,11 × talla − 2,29 × peso − 5,78 × edad + 667. Talla en centímetros.',
-  'Ecuaciones de referencia en adultos sanos. No extrapolar a otras edades ni usar como única medida funcional.','f982 f982a',[0,60,170,70,500],553.5);
+  'Ecuaciones de referencia en adultos sanos. No extrapolar a otras edades ni usar como única medida funcional.','f982',[0,60,170,70,500],553.5);
 renal('ttkg','Gradiente transtubular de potasio','TTKG','Reproduce el índice histórico de manejo distal de potasio para revisar estudios previos.',
   [n('ku','Potasio urinario','mmol/L',0,400),n('kp','Potasio plasmático','mmol/L',0.5,15),n('ou','Osmolalidad urinaria','mOsm/kg',1,2000),n('op','Osmolalidad plasmática','mOsm/kg',100,600),n('nu','Sodio urinario','mmol/L',0,500)],
   d=>{exigir(d.nu>25&&d.ou>=d.op,'El modelo presupone sodio urinario >25 y orina al menos tan concentrada como el plasma.');return v(d.ku*d.op/(d.kp*d.ou))},
@@ -175,7 +175,7 @@ liq('cambio-sodio','Cambio previsto de sodio con un litro de solución','Adrogu�
   [na,{...agua,min:10},n('s','Sodio de la solución','mmol/L',0,1200),n('k','Potasio de la solución','mmol/L',0,300)],
   d=>v((d.s+d.k-d.na)/(d.agua+1),'mmol/L',2,'Cambio teórico por un litro'),
   '(Sodio de la solución + potasio de la solución − sodio sérico) / (agua corporal total + 1).',
-  'No extrapolar linealmente a otros volúmenes ni interpretar como velocidad horaria. '+aviso,'f67 f67a',[130,39,154,0],0.6);
+  'No extrapolar linealmente a otros volúmenes ni interpretar como velocidad horaria. '+aviso,'f67a',[130,39,154,0],0.6);
 const media=xs=>xs.reduce((s,x)=>s+x,0)/xs.length;
 grupo('Investigación')('estadistica','Estadística descriptiva de una muestra','','Resume entre 2 y 500 observaciones numéricas sin identificadores. Usa la misma unidad para todas.',
   [serie('x','Valores separados por punto y coma o salto de línea','',-1e12,1e12)],({x})=>{
@@ -198,3 +198,192 @@ grupo('Urología')('duplicacion-psa','Tiempo de duplicación del antígeno prost
     return pendiente>0?v(Math.log(2)/pendiente/(365.25/12),'meses',2):v('Sin tendencia de duplicación positiva');
   },'Regresión lineal del logaritmo natural del antígeno frente a días. Tiempo = ln(2) / pendiente. Se usan meses medios de 30,4375 días y 91 días como mínimo operativo de tres meses.',
   'Usa al menos tres mediciones comparables ≥0,20 ng/mL, sin cambios de tratamiento. Una pendiente cercana a cero produce estimaciones muy inestables.','f213a',['0;100;200','1;2;4'],3.2854209446);
+const reuma=grupo('Reumatología');
+const recuento=[n('a','Articulaciones dolorosas de 28','',0,28,true),n('b','Articulaciones tumefactas de 28','',0,28,true)];
+const globales=[...recuento,n('p','Actividad global según paciente','cm',0,10),n('m','Actividad global según médico','cm',0,10)];
+const general=n('g','Salud global según paciente','mm',0,100);
+const base=d=>.56*Math.sqrt(d.a)+.28*Math.sqrt(d.b)+.014*d.g;
+const artritis='Utiliza el examen de 28 articulaciones en artritis reumatoide. Pies y tobillos no están incluidos. Comprueba la unidad de la escala visual.';
+reuma('cdai','Actividad clínica de artritis reumatoide','CDAI','Mide actividad sin esperar reactantes de fase aguda.',globales,
+  d=>v(d.a+d.b+d.p+d.m,'puntos'),'Suma de articulaciones dolorosas y tumefactas y de ambas valoraciones globales sobre diez.',artritis,'f830',[4,3,5,4],16);
+reuma('sdai','Actividad simplificada de artritis reumatoide','SDAI','Integra la proteína C reactiva con el examen y las valoraciones del paciente y el médico.',
+  [...globales,n('crp','Proteína C reactiva','mg/dL',0,150)],d=>v(d.a+d.b+d.p+d.m+d.crp,'puntos'),
+  'Suma de ambos recuentos y ambas valoraciones de 0 a 10 más proteína C reactiva en mg/dL.',artritis,'f123',[4,3,5,4,1.5],17.5);
+reuma('das-pcr','Actividad articular con proteína C reactiva','DAS28-PCR','Cuantifica la actividad de artritis reumatoide con cuatro variables y proteína C reactiva en mg/L.',
+  [...recuento,general,pcr],d=>v(base(d)+.36*Math.log1p(d.pcr)+.96,'puntos'),
+  '0,56 × √dolorosas + 0,28 × √tumefactas + 0,014 × salud global en mm + 0,36 × ln(PCR + 1) + 0,96.',artritis,'f728b',[4,1,50,9],3.88893063);
+reuma('das-vsg','Actividad articular con sedimentación globular','DAS28-VSG','Cuantifica la actividad de artritis reumatoide con cuatro variables y velocidad de sedimentación globular.',
+  [...recuento,general,n('vsg','Velocidad de sedimentación globular','mm/h',1,250)],d=>v(base(d)+.70*Math.log(d.vsg),'puntos'),
+  '0,56 × √dolorosas + 0,28 × √tumefactas + 0,014 × salud global en mm + 0,70 × ln(VSG).',artritis,'f729',[4,1,50,20],4.19701259);
+const riesgo='Usar en el contexto oncológico estudiado. Infección y otras causas de inflamación o hipoalbuminemia alteran el resultado.';
+onc('gps','Pronóstico inflamatorio de Glasgow en cáncer','GPS','Resume la respuesta inflamatoria sistémica en pacientes con cáncer.',
+  [pcr,alb],d=>puntos(Number(d.pcr>10)+Number(d.alb<3.5),2),
+  'Un punto por proteína C reactiva >10 mg/L y otro por albúmina <3,5 g/dL.',riesgo,'f455b',[5,3],1);
+onc('mgps','Pronóstico inflamatorio modificado de Glasgow en cáncer','mGPS','Evalúa el componente inflamatorio del pronóstico oncológico condicionando la albúmina a la proteína C reactiva.',
+  [pcr,alb],d=>puntos(d.pcr>10?1+Number(d.alb<3.5):0,2),
+  'Cero si la proteína C reactiva es ≤10 mg/L. Por encima de 10 suma un punto y otro si la albúmina es <3,5 g/dL.',riesgo,'f455',[5,3],0);
+grupo('Ginecología y obstetricia')('masa-anexial','Riesgo de malignidad de una masa anexial','RMI I','Combina hallazgos ecográficos, menopausia y marcador tumoral para evaluación preoperatoria.',
+  [n('ca','Antígeno CA-125','UI/mL',0,100000),b('meno','Posmenopausia según el protocolo'),b('mult','Multilocularidad'),b('sol','Componentes sólidos'),b('asc','Ascitis'),b('bil','Lesiones bilaterales'),b('met','Metástasis en ecografía')],
+  d=>{const z=d.mult+d.sol+d.asc+d.bil+d.met;return v(d.ca*(d.meno?3:1)*(z===0?0:z===1?1:3),'puntos')},
+  'CA-125 × factor menopáusico (1 antes, 3 después) × factor ecográfico (0 sin signos, 1 con uno y 3 con dos o más).',
+  'No es un porcentaje ni una prueba de cribado. Un valor de cero no excluye malignidad. Aplicar definición de menopausia de la fuente.','f207',[80,1,1,0,1,0,0],720);
+ped('choque-pediatrico','Índice de choque pediátrico según edad','SIPA','Compara el índice de choque en trauma pediátrico con los umbrales del estudio de 4 a 16 años.',
+  [n('a','Edad cumplida','años',4,16,true),fc,pas],
+  d=>{const t=d.a<=6?1.22:d.a<=12?1:.9;return [v(d.fc/d.pas,'',3,'Índice'),v(t,'',2,'Umbral'),v(d.fc/d.pas>t?'Superior al umbral':'No supera el umbral')]},
+  'Pulso / presión sistólica. Umbral >1,22 de 4 a 6 años, >1 de 7 a 12 y >0,9 de 13 a 16.',
+  'Se calcula antes del redondeo. Un índice normal no excluye hemorragia. No aplicar los umbrales de adultos.','f112',[5,122,100],1.22);
+grupo('Urgencias')('trauma-revisado','Gravedad fisiológica del trauma','RTS','Combina estado neurológico, presión y respiración al ingreso en trauma.',
+  [n('g','Escala de coma de Glasgow evaluable','puntos',3,15,true),n('p','Presión sistólica','mmHg',0,350,true),n('r','Frecuencia respiratoria','resp/min',0,120,true)],
+  d=>{const g=d.g>=13?4:d.g>=9?3:d.g>=6?2:d.g>=4?1:0;
+    const p=d.p>=90?4:d.p>=76?3:d.p>=50?2:d.p>0?1:0;
+    const r=d.r>29?3:d.r>=10?4:d.r>=6?2:d.r>0?1:0;
+    return [v(.9368*g+.7326*p+.2908*r,'',4,'Índice ponderado'),v(g+p+r,'de 12',0,'Suma de triaje')]},
+  'Glasgow 3, 4–5, 6–8, 9–12, 13–15 y sistólica 0, 1–49, 50–75, 76–89, ≥90 se codifican 0 a 4. Respiraciones 0, 1–5, 6–9, >29, 10–29 se codifican 0 a 4 en ese orden. Pesos respectivos 0,9368, 0,7326 y 0,2908.',
+  'No asumir Glasgow normal en pacientes sedados, intubados o no evaluables. No estima por sí solo una probabilidad de supervivencia.','f182b',[15,110,16],7.8408);
+grupo('Urgencias')('quemaduras','Superficie corporal quemada en adultos','Regla de los nueves','Estima extensión de quemaduras de espesor parcial o total en adultos.',
+  ['Cabeza y cuello','Brazo derecho','Brazo izquierdo','Tronco anterior','Tronco posterior','Pierna derecha','Pierna izquierda','Periné'].map((nombre,i)=>n('z'+i,nombre+' · fracción afectada de esa región','%',0,100)),
+  d=>v([9,9,9,18,18,18,18,1].reduce((s,x,i)=>s+x*d['z'+i],0)/100,'% corporal'),
+  'Para cada región introducir de 0 a 100 % de esa región. Cada brazo y cabeza con cuello valen 9 %, tronco anterior y posterior y cada pierna 18 % cada uno, periné 1 %.',
+  'No incluir eritema superficial. En niños y proporciones corporales atípicas usar un método adaptado. No calcula reanimación.','f159b',[0,100,0,50,0,0,0,0],18);
+const estado=grupo('Gastroenterología');
+estado('west-haven','Grado clínico de encefalopatía hepática','West Haven','Clasifica el deterioro neurológico observable en pacientes con hepatopatía después de considerar otras causas.',
+  [opcion('nivel','Patrón clínico predominante',['Sin cambios manifiestos','Atención reducida o alteración del sueño, sin desorientación','Letargo, desorientación en el tiempo o cambios conductuales evidentes','Somnolencia intensa o estupor con respuesta a estímulos y desorientación marcada','Coma sin respuesta a estímulos'])],
+  d=>v(['Sin encefalopatía manifiesta en la exploración','Grado I','Grado II','Grado III','Grado IV'][d.nivel]),
+  'La clasificación progresa de manifestaciones sutiles a desorientación, estupor y coma.',
+  'No detecta encefalopatía mínima ni confirma etiología. El compromiso de conciencia exige valoración inmediata.','f4c f4d',[2],'Grado II');
+hem('rai','Estadio de leucemia linfocítica crónica','Rai','Estadifica enfermedad confirmada con linfocitosis clonal mediante exploración y hemograma.',
+  [b('n','Adenopatías'),b('o','Esplenomegalia o hepatomegalia'),b('a','Hemoglobina <11 g/dL atribuible a la enfermedad'),b('p','Plaquetas <100 ×10⁹/L atribuibles a la enfermedad')],
+  d=>v(d.p?'IV':d.a?'III':d.o?'II':d.n?'I':'0','',0,'Estadio'),
+  'Desde el estadio 0 por linfocitosis aislada se aplica el estadio mayor entre adenopatías I, visceromegalia II, anemia III y trombocitopenia IV.',
+  'No utilizar para diagnosticar la enfermedad. Comprobar causas alternativas de citopenia.','f228b',[1,1,1,0],'III');
+const tipos=['O negativo','O positivo','A negativo','A positivo','B negativo','B positivo','AB negativo','AB positivo'];
+hem('eritrocitos','Compatibilidad básica de concentrados de glóbulos rojos','ABO y RhD','Contrasta el grupo de un concentrado de eritrocitos con el del receptor en transfusión habitual.',
+  [opcion('r','Receptor',tipos),opcion('d','Unidad de eritrocitos',tipos)],
+  d=>v((d.d & ~d.r)===0?'Sin incompatibilidad ABO/RhD habitual detectada':'Incompatibilidad ABO o RhD en el esquema habitual'),
+  'El receptor debe presentar los antígenos A, B y D presentes en los eritrocitos del donante. Se compara exclusivamente el patrón habitual de estos tres antígenos.',
+  'No autoriza transfusión ni reemplaza banco de sangre, identificación, búsqueda de anticuerpos o prueba cruzada. No usar para plasma, plaquetas ni protocolos excepcionales.','f232 f232c',[2,4],'Incompatibilidad ABO o RhD en el esquema habitual');
+hem('sic','Coagulopatía inducida por sepsis','SIC','Valora plaquetas, coagulación y disfunción orgánica en pacientes con sepsis.',
+  [n('inr','Razón internacional normalizada','',0.1,30),{...plaq,min:0},n('sofa','Suma SOFA solo respiratoria, cardiovascular, hepática y renal','puntos',0,16,true)],
+  d=>{const q=(d.inr>1.4?2:d.inr>1.2?1:0)+(d.plaq<100?2:d.plaq<150?1:0);
+    const t=q+Math.min(d.sofa,2);
+    return [puntos(t,6),v(t>=4&&q>2?'Cumple ambos criterios de puntuación':'No cumple ambos criterios de puntuación')]},
+  'INR >1,2 y >1,4 suma 1 y 2 respectivamente. Plaquetas <150 y <100 suman 1 y 2. El subtotal de cuatro órganos aporta hasta 2. Se requieren total ≥4 y subtotal de plaquetas e INR >2.',
+  'Usar el subtotal indicado de SOFA clásico, no el total de seis sistemas. Considera anticoagulantes y hepatopatía.','f128d f128c',[1.5,125,1],4);
+const signos=['Dolor','Calambres','Pesadez','Parestesias','Prurito','Edema pretibial','Induración cutánea','Eritema','Hiperpigmentación','Ectasia venosa','Dolor a la compresión de la pantorrilla'];
+grupo('Medicina interna')('villalta','Síndrome postrombótico de la pierna','Villalta','Cuantifica síntomas y signos persistentes tras una trombosis venosa profunda de miembro inferior.',
+  [...signos.map((s,i)=>opcion('s'+i,s,['Ausente','Leve','Moderado','Grave'])),b('ulcera','Úlcera venosa presente')],
+  d=>{const s=signos.reduce((a,_,i)=>a+d['s'+i],0),t=d.ulcera?Math.max(15,s):s;
+    return [puntos(t,33),v(t>=15?'Grave':t>=10?'Moderado':t>=5?'Leve':'Por debajo del umbral')]},
+  'Cada manifestación suma de cero a tres. Con úlcera venosa se asigna como mínimo 15 según la convención de la ISTH. Cortes de gravedad en 5, 10 y 15.',
+  'Evaluar cada extremidad por separado después de la fase aguda. No descarta trombosis nueva.','f8b f8e f8c',[0,1,1,1,0,0,1,0,0,0,0,1],15);
+for(const bebe of [true,false]){
+  const mecanismo='Accidente con expulsión, vuelco o muerte de otro ocupante, peatón o ciclista sin casco atropellado por vehículo motorizado, objeto de gran impacto o caída de más de '+(bebe?'0,9':'1,5')+' m';
+  ped(bebe?'pecarn-lactante':'pecarn-escolar',bebe?'Trauma craneal en menores de dos años':'Trauma craneal desde los dos hasta los diecisiete años','PECARN craneal',
+    'Evalúa el riesgo de lesión cerebral clínicamente importante tras trauma cerrado en las últimas 24 horas con Glasgow 14 o 15.',
+    [opcion('glas','Glasgow',['14','15']),b('mental','Agitación, somnolencia, preguntas repetidas o respuesta verbal lenta'),
+      b('fract',bebe?'Fractura craneal palpable':'Signos de fractura de base de cráneo'),
+      b('mec',mecanismo),b('loc',bebe?'Pérdida de conciencia de cinco segundos o más':'Cualquier pérdida de conciencia'),
+      b('a',bebe?'Hematoma temporal, parietal u occipital':'Vómitos'),
+      b('b',bebe?'Conducta anormal según cuidadores':'Cefalea intensa')],
+    d=>v(!d.glas||d.mental||d.fract?'Riesgo alto':d.mec||d.loc||d.a||d.b?'Riesgo intermedio':'Riesgo muy bajo según la regla'),
+    'Glasgow 14, estado mental alterado o signos de fractura propios de la edad tienen prioridad. En su ausencia se comprueban mecanismo y los otros tres predictores.',
+    'No aplicar a trauma penetrante, sospecha de maltrato, coagulopatía o examen neurológico no fiable. Precaución adicional antes de tres meses. La regla no sustituye observación ni decide por sí sola la imagen.','f238d f237c',[1,0,0,0,0,1,0],'Riesgo intermedio');
+}
+const urgencias=grupo('Urgencias');
+const elegir=opcion;
+const alertaVital=[n('rr','Frecuencia respiratoria','resp/min',0,120,true),n('sat','Saturación de oxígeno','%',0,100,true),
+  b('o2','Oxígeno suplementario'),{...pas,entero:true},{...fc,entero:true},n('t','Temperatura','°C',20,45)];
+for(const actual of [false,true]){
+  const escala2=elegir('esc','Escala de saturación indicada',['Escala 1 · habitual','Escala 2 · indicada por un clínico, hipercapnia confirmada y objetivo 88–92 %']);
+  urgencias(actual?'news2':'news',actual?'Alerta temprana por deterioro clínico en adultos':'Alerta temprana en adultos, versión original',actual?'NEWS2':'NEWS',
+    actual?'Detecta deterioro fisiológico en hospitalización o urgencias mediante valoración seriada.':'Reproduce el puntaje original para comparar registros que utilizan la versión de 2012.',
+    [...alertaVital,b('noalerta',actual?'Nueva confusión o responde solo a voz, dolor o no responde':'Responde solo a voz, dolor o no responde'),...(actual?[escala2]:[])],
+    d=>{
+      const s=d.sat;
+      const sat=d.esc?(s<=83?3:s<=85?2:s<=87?1:s<=92||!d.o2?0:s<=94?1:s<=96?2:3):(s<=91?3:s<=93?2:s<=95?1:0);
+      const partes=[d.rr<=8||d.rr>=25?3:d.rr<12?1:d.rr>=21?2:0,sat,2*d.o2,
+        d.pas<=90||d.pas>=220?3:d.pas<=100?2:d.pas<=110?1:0,
+        d.fc<=40||d.fc>=131?3:d.fc>=111?2:d.fc<=50||d.fc>=91?1:0,
+        d.t<=35?3:d.t<=36?1:d.t<=38?0:d.t<=39?1:2,3*d.noalerta];
+      return [puntos(partes.reduce((a,c)=>a+c,0),20),v(partes.includes(3)?'Sí':'No','',0,'Algún componente de tres puntos'),
+        v(partes.join(' + '),'',0,'Respiración, saturación, oxígeno, presión, pulso, temperatura y conciencia')];
+    },'Suma de seis variables fisiológicas con dos puntos adicionales si recibe oxígeno. Temperatura a una décima. '+(actual?'La escala 2 puntúa también saturación excesiva bajo oxígeno.':'La versión original no incorpora la nueva confusión como criterio independiente.'),
+    'Desde los 16 años. No usar durante el embarazo ni para excluir deterioro. '+(actual?'Reservar escala 2 para insuficiencia respiratoria hipercápnica confirmada con indicación documentada. No basta el antecedente de EPOC.':'Preferir la versión vigente para valoración actual.'),
+    actual?'f427a f426a':'f426 f426b',actual?[21,97,1,120,88,37,0,1]:[21,97,1,120,88,37,0],actual?7:4);
+}
+urgencias('sofa','Disfunción orgánica secuencial en cuidados intensivos','SOFA original','Cuantifica el compromiso de seis sistemas en adultos, usando el peor valor de cada componente en 24 horas.',
+  [n('pf','Presión arterial de oxígeno / fracción inspirada de oxígeno','mmHg',0,1500),b('vent','Soporte respiratorio al medir la relación'),{...plaq,min:0},
+   n('bil','Bilirrubina total','mg/dL',0,150),elegir('cv','Categoría circulatoria más grave, fármacos en µg/kg/min por al menos una hora',['Sin fármacos y presión media ≥70 mmHg','Sin fármacos y presión media <70 mmHg','Dopamina hasta 5 o cualquier dosis de dobutamina','Dopamina >5 hasta 15 o adrenalina o noradrenalina hasta 0,1','Dopamina >15 o adrenalina o noradrenalina >0,1']),
+   n('glas','Glasgow evaluable','puntos',3,15,true),cr,n('ml','Diuresis de 24 horas','mL',0,50000)],
+  d=>{
+    const a=[d.vent&&d.pf<100?4:d.vent&&d.pf<200?3:d.pf<300?2:d.pf<400?1:0,
+      d.plaq<20?4:d.plaq<50?3:d.plaq<100?2:d.plaq<150?1:0,
+      d.bil>=12?4:d.bil>=6?3:d.bil>=2?2:d.bil>=1.2?1:0,d.cv,
+      d.glas<6?4:d.glas<10?3:d.glas<13?2:d.glas<15?1:0,
+      d.ml<200||d.cr>=5?4:d.ml<500||d.cr>=3.5?3:d.cr>=2?2:d.cr>=1.2?1:0];
+    return [puntos(a.reduce((s,x)=>s+x,0),24),v(a.join(' + '),'',0,'Respiración, coagulación, hígado, circulación, conciencia y riñón'),
+      v(a[0]+a[2]+a[3]+a[5],'de 16',0,'Subtotal para coagulopatía por sepsis')];
+  },'Cada sistema aporta de cero a cuatro según la tabla original. Los grados respiratorios 3 y 4 requieren soporte. Para riñón se toma el mayor grado por creatinina o diuresis.',
+  'No es SOFA-2. No usar Glasgow no evaluable por sedación. Un puntaje aislado no establece sepsis ni sustituye la comparación con la función basal.','f69b f69e',[150,1,95,1,0,15,1,800],5);
+grupo('Neumología')('murray','Gravedad de lesión pulmonar aguda','Murray','Resume imagen, oxigenación y mecánica pulmonar con los cuatro componentes disponibles en ventilación mecánica.',
+  [n('q','Cuadrantes con consolidación en radiografía','',0,4,true),n('pf','Relación entre presión arterial de oxígeno y fracción inspirada','mmHg',0,1200),n('peep','Presión positiva al final de la espiración','cmH₂O',0,80,true),n('c','Distensibilidad del sistema respiratorio','mL/cmH₂O',0.1,400)],
+  d=>v((d.q+(d.pf>=300?0:d.pf>=225?1:d.pf>=175?2:d.pf>=100?3:4)+(d.peep<=5?0:d.peep<=8?1:d.peep<=11?2:d.peep<=14?3:4)+(d.c>=80?0:d.c>=60?1:d.c>=40?2:d.c>=20?3:4))/4,'de 4'),
+  'Media de la puntuación radiográfica, hipoxemia, presión positiva al final de la espiración y distensibilidad, de cero a cuatro cada una.',
+  'Versión con datos completos. No establece por sí sola diagnóstico de síndrome de dificultad respiratoria aguda ni indicación de soporte extracorpóreo.','f286a f286e',[3,180,10,35],2.5);
+grupo('Nutrición y antropometría')('nri','Índice de riesgo nutricional quirúrgico','NRI','Valora riesgo nutricional perioperatorio en adultos con peso habitual conocido.',
+  [n('al','Albúmina sérica','g/L',1,80),peso,n('usual','Peso habitual','kg',10,500)],
+  d=>v(1.519*d.al+41.7*d.peso/d.usual,'puntos'),
+  '1,519 × albúmina en g/L + 41,7 × peso actual / peso habitual.',
+  'No sustituir peso habitual por peso ideal. Edema e inflamación distorsionan ambos componentes.','f269d',[40,70,70],102.46);
+grupo('Cardiología')('muerte-subita','Muerte súbita a cinco años en miocardiopatía hipertrófica','HCM Risk-SCD','Estima el riesgo en prevención primaria en personas con miocardiopatía hipertrófica de 16 a 80 años.',
+  [n('edad','Edad','años',16,80,true),n('g','Espesor máximo de pared ventricular izquierda','mm',5,34.99),n('ai','Diámetro auricular izquierdo','mm',10,100),n('grad','Gradiente máximo de salida ventricular izquierda en reposo o Valsalva','mmHg',0,154),b('fam','Muerte súbita familiar en primer grado antes de 40 años o asociada a miocardiopatía hipertrófica'),b('tv','Taquicardia ventricular no sostenida documentada'),b('sin','Síncope inexplicado')],
+  d=>{const x=.15939858*d.g-.00294271*d.g**2+.0259082*d.ai+.00446131*d.grad+.4583082*d.fam+.82639195*d.tv+.71650361*d.sin-.01799934*d.edad;
+    return v(100*(1-.998**Math.exp(x)),'% a cinco años')},
+  '100 × (1 − 0,998 elevado a exp(índice)). El índice combina el espesor con su término cuadrático, diámetro auricular, gradiente, tres antecedentes y edad según la ecuación enlazada.',
+  'No usar en atletas de élite, fenocopias, prevención secundaria ni tras reducción septal. Se excluye espesor ≥35 mm por incertidumbre del modelo. No decide implante de desfibrilador.','f624d f624e',[50,20,40,30,0,0,0],1.940352575);
+onc('milan','Criterios de trasplante por carcinoma hepatocelular','Milán','Compara carga tumoral con los criterios clásicos de selección para trasplante hepático.',
+  [n('n','Cantidad de nódulos','',1,200,true),n('cm','Diámetro mayor del nódulo más grande','cm',0.01,60),b('inv','Invasión vascular macroscópica'),b('ext','Extensión extrahepática')],
+  d=>v(!d.inv&&!d.ext&&d.n<=3&&d.cm<=(d.n===1?5:3)?'Dentro de criterios clásicos':'Fuera de criterios clásicos'),
+  'Una lesión de hasta 5 cm o dos a tres de hasta 3 cm cada una, sin invasión vascular macroscópica ni extensión extrahepática.',
+  'No confirma elegibilidad, inscripción ni prioridad de trasplante. Verificar protocolo del centro y contexto de tratamientos previos.','f459',[3,3,0,0],'Dentro de criterios clásicos');
+grupo('Neumología')('gold','Grado espirométrico de obstrucción al flujo aéreo','GOLD','Gradúa la obstrucción en pacientes con enfermedad pulmonar obstructiva crónica confirmada.',
+  [n('r','Volumen espiratorio del primer segundo / capacidad vital forzada posbroncodilatador','razón de 0 a 1',0,1),n('f','Volumen espiratorio del primer segundo posbroncodilatador','% del previsto',1,200)],
+  d=>{exigir(d.r<.7,'La razón no es inferior a 0,70. No asignar este grado.','r');return v(d.f>=80?'GOLD 1':d.f>=50?'GOLD 2':d.f>=30?'GOLD 3':'GOLD 4')},
+  'Con razón <0,70, los cortes del porcentaje previsto son 80, 50 y 30.',
+  'Solo clasifica obstrucción espirométrica. No asigna grupos clínicos de síntomas y exacerbaciones.','f652b',[.6,50],'GOLD 2');
+const clase=(area,id,titulo,sigla,uso,campo,categorias,nombres,nota,refs,i,ejemplo)=>{
+  grupo(area)(id,titulo,sigla,uso,[opcion('perfil',campo,categorias)],d=>v(nombres[d.perfil]),
+    'Selecciona el perfil clínico observado. '+categorias.map((c,j)=>nombres[j]+' — '+c.toLowerCase()).join('. ')+'.',
+    nota,refs,[i],ejemplo);
+};
+const romanos=['Clase I','Clase II','Clase III','Clase IV'];
+clase('Cardiología','nyha','Limitación funcional por insuficiencia cardiaca','NYHA','Registra tolerancia al esfuerzo en insuficiencia cardiaca sintomática actual o previa.',
+  'Síntomas atribuibles a insuficiencia cardiaca',['Actividad habitual sin limitación','Síntomas con actividad habitual, reposo cómodo','Síntomas con esfuerzos menores que los habituales, reposo cómodo','Síntomas en reposo con intolerancia a toda actividad'],romanos,
+  'Distinguir limitaciones pulmonares o musculoesqueléticas. La clase funcional puede cambiar con el tiempo.','f270',2,'Clase III');
+clase('Cardiología','etapa-cardiaca','Estadio evolutivo de insuficiencia cardiaca','ACC/AHA','Clasifica desde la presencia de factores de riesgo hasta enfermedad avanzada.',
+  'Estadio más avanzado documentado',['Riesgo sin síntomas, cardiopatía estructural ni marcadores anormales','Sin síntomas con cambios estructurales, presiones de llenado altas o biomarcadores cardiacos anormales sin otra causa','Cardiopatía con síntomas actuales o previos de insuficiencia cardiaca','Síntomas marcados que interfieren con la vida diaria y hospitalizaciones repetidas pese al tratamiento optimizado'],
+  ['A · En riesgo','B · Preinsuficiencia','C · Sintomática actual o previa','D · Avanzada'],
+  'La desaparición de síntomas no devuelve al estadio B a quien ya presentó insuficiencia sintomática. Confirmar antecedentes y pruebas objetivas.','f973',2,'C · Sintomática actual o previa');
+clase('Cardiología','killip','Insuficiencia cardiaca durante el infarto agudo','Killip','Describe el grado de compromiso hemodinámico durante la presentación de un infarto.',
+  'Hallazgo más grave',['Sin signos de congestión','Tercer ruido o estertores basales sin edema pulmonar franco','Edema agudo de pulmón','Choque cardiogénico'],romanos,
+  'Reevaluar si cambia la situación clínica. No retrasar reperfusión ni tratamiento del choque.','f561e',2,'Clase III');
+clase('Neumología','disnea','Limitación por disnea durante actividades cotidianas','mMRC','Clasifica el impacto funcional de la disnea crónica en un paciente estable.',
+  'Situación que mejor describe la disnea',['Solo al realizar ejercicio intenso','Al caminar deprisa o subir una pendiente ligera','Camina más despacio que sus pares o se detiene al caminar a su paso','Necesita parar tras unos cien metros o pocos minutos en terreno llano','No puede salir de casa o siente disnea al vestirse'],
+  ['Grado 0','Grado 1','Grado 2','Grado 3','Grado 4'],
+  'No evalúa la gravedad de la disnea aguda. Considera otras causas de limitación de la marcha.','f465',3,'Grado 3');
+clase('Cirugía y anestesia','mallampati','Visibilidad de la orofaringe antes de intubación','Mallampati modificado','Documenta la exploración orofaríngea en un paciente colaborador sentado, con boca abierta y lengua extendida sin fonar.',
+  'Estructuras visibles',['Paladar blando, fauces, úvula y pilares','Paladar blando, fauces y úvula sin pilares completos','Paladar blando y base de la úvula','Solo paladar duro'],romanos,
+  'Aporta un componente del examen de vía aérea. Una clase baja no excluye dificultad de intubación.','f472d',1,'Clase II');
+clase('Neurología','rankin','Discapacidad funcional después de un ictus','Rankin modificada','Registra dependencia funcional en un momento de seguimiento definido.',
+  'Estado funcional',['Sin síntomas','Síntomas sin pérdida de actividades habituales','Perdió actividades previas pero mantiene autonomía personal','Necesita ayuda, camina sin asistencia','Necesita ayuda para caminar y para cuidados personales','Encamado, incontinente y requiere cuidados constantes','Fallecimiento'],
+  ['Grado 0','Grado 1','Grado 2','Grado 3','Grado 4','Grado 5','Grado 6'],
+  'Registrar la fecha de evaluación y distinguir la situación previa al ictus del estado actual.','f474',3,'Grado 3');
+clase('Gastroenterología','esofagitis','Grado endoscópico de esofagitis erosiva','Los Ángeles','Clasifica las roturas mucosas por extensión y continuidad entre pliegues durante endoscopia.',
+  'Hallazgo endoscópico de mayor grado',['Lesiones de hasta 5 mm sin unir las crestas de dos pliegues','Alguna lesión mayor de 5 mm sin unir las crestas','Lesiones que unen crestas y afectan menos del 75 % de la circunferencia','Lesiones que afectan al menos el 75 % de la circunferencia'],
+  ['Grado A','Grado B','Grado C','Grado D'],
+  'Solo para esofagitis erosiva documentada. Una mucosa sin erosiones no corresponde al grado A.','f497',1,'Grado B');
+grupo('Neurología')('fisher','Sangrado subaracnoideo y extensión ventricular','Fisher modificado','Gradúa los hallazgos de la tomografía inicial en hemorragia subaracnoidea aneurismática.',
+  [opcion('s','Sangre subaracnoidea',['No visible','Capa fina menor de 1 mm','Capa gruesa de 1 mm o más']),b('v','Hemorragia intraventricular')],
+  d=>{exigir(d.s||!d.v,'La hemorragia intraventricular aislada requiere clasificación especializada.','s');return v(d.s?2*d.s-1+d.v:0,'',0,'Grado')},
+  'Cero sin sangre visible. La capa fina corresponde a 1 y la gruesa a 3. La extensión ventricular añade un grado.',
+  'No es la escala original de Fisher. No descarta hemorragia si la tomografía inicial es negativa.','f470b',[2,1],4);

@@ -122,3 +122,4 @@ details{padding:18px 22px}
 .campos{grid-template-columns:minmax(0,1fr)}
 .paneles>*{min-width:0}
 #detalle,.linea{overflow-wrap:anywhere}
+.seleccion{color:var(--gris);line-height:1.45}.seleccion:empty{display:none}

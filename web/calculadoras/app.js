@@ -116,6 +116,16 @@ function campo(c){
     control.maxLength=18;
   }
   label.append(control);
+  // Un selector nativo estrecho puede ocultar parte de una descripción clínica.
+  if(c.tipo==='opcion'&&c.etiquetas.some(e=>e.length>30)){
+    const seleccion=crear('small');
+    seleccion.setAttribute('aria-hidden','true');
+    control.addEventListener('change',()=>{
+      seleccion.textContent=control.value===''?'':c.etiquetas[Number(control.value)];
+    });
+    seleccion.className='seleccion';
+    label.append(seleccion);
+  }
   return label;
 }
 function abrir(f){
@@ -159,7 +169,7 @@ function abrir(f){
     salida.replaceChildren(crear('h2','Resultado'),crear('p','Completa los datos y pulsa Calcular. Los valores se procesan solo en este dispositivo.'));
   };
   limpiarSalida();
-  form.onreset=()=>{limpiarSalida();form.elements[0].focus()};
+  form.onreset=()=>{form.querySelectorAll('.seleccion').forEach(s=>s.textContent='');limpiarSalida();form.elements[0].focus()};
   form.oninput=limpiarSalida;
   form.onsubmit=e=>{
     e.preventDefault();limpiarSalida();
