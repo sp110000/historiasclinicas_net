@@ -146,6 +146,8 @@ void main() {
           await t.tap(find.byTooltip('Menú del consultorio'));
           await t.pumpAndSettle();
         }
+        expect(find.text('Desarrollado por sp110000'), findsOneWidget);
+        expect(find.byType(TazaCafe), findsOneWidget);
         double y(String s) => t.getTopLeft(find.text(s)).dy;
         // «Herramientas», una sola vez y antes de Telemedicina.
         expect(find.text('Herramientas'), findsOneWidget);

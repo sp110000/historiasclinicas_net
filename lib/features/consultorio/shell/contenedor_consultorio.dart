@@ -1252,7 +1252,7 @@ class _MarcaAutor extends StatelessWidget {
         children: [
           Flexible(
             child: Text(
-              'Desarrollado por Dr. Santiago Polo',
+              'Desarrollado por sp110000',
               style: TextStyle(
                 fontSize: 13,
                 fontStyle: FontStyle.italic,
