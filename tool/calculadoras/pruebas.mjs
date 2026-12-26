@@ -434,3 +434,25 @@ test('Fase 5 · segunda tanda, extremos y cortes',()=>{
  const perc=(...a)=>evaluar('perc-altitud',...a,0,0,0,0,0);
  assert.deepEqual(perc(1,49,99,90),[0,'Regla negativa']);assert.deepEqual(perc(1,50,100,89),[3,'Regla positiva, continuar el estudio']);assert.match(perc(0,49,99,90)[1],/^No aplicar/);
 });
+test('Fase 5 · tercera tanda, ejemplos publicados y cortes',()=>{
+ const s2=(...a)=>evaluar('score2',...a,50,1,140,5.5*38.67,1.3*38.67)[0];
+ for(const [r,h,x] of [[0,1,5.9],[3,1,14],[0,0,4.2],[3,0,13.7]])assert.ok(Math.abs(s2(r,h)-x)<=.0501,s2(r,h)+' '+x);
+ for(const [h,e,x] of [[0,0,2.1],[0,1,3],[1,0,5.3],[1,1,6.1]]){const y=evaluar('ascvd-2013',h,e,55,213,50,120,0,0,0)[0];assert.ok(Math.abs(y-x)<=.1,y+' '+x);} // La tabla publica la suma ya redondeada.
+ const ap=(c={})=>evaluar('apache-ii',...Object.values({edad:40,temp:37,pam:90,fc:80,fr:16,fio2:21,pao2:90,paco2:40,ph:7.4,na:140,k:4,cr:1,ira:0,hto:40,leu:8,gcs:15,cro:0,...c}))[0];
+ assert.equal(ap(),0);
+ for(const [c,t] of Object.entries({temp:[[29.9,4],[30,3],[31.9,3],[32,2],[34,1],[35.9,1],[36,0],[38.4,0],[38.5,1],[39,3],[40.9,3],[41,4]],pam:[[49,4],[50,2],[69,2],[70,0],[109,0],[110,2],[129.7,3],[160,4]],fc:[[39,4],[40,3],[54,3],[55,2],[69,2],[70,0],[110,2],[140,3],[180,4]],fr:[[5,4],[6,2],[9,2],[10,1],[11,1],[12,0],[24,0],[25,1],[35,3],[50,4]],pao2:[[54,4],[55,3],[60,3],[61,1],[70,1],[71,0]],ph:[[7.14,4],[7.15,3],[7.24,3],[7.25,2],[7.32,2],[7.33,0],[7.49,0],[7.5,1],[7.6,3],[7.7,4]],na:[[110,4],[111,3],[119,3],[120,2],[129,2],[130,0],[149,0],[150,1],[155,2],[160,3],[180,4]],k:[[2.4,4],[2.5,2],[2.9,2],[3,1],[3.4,1],[3.5,0],[5.4,0],[5.5,1],[6,3],[7,4]],cr:[[.5,2],[.6,0],[1.4,0],[1.5,2],[2,3],[3.5,4]],hto:[[19.9,4],[20,2],[30,0],[45.9,0],[46,1],[50,2],[60,4]],leu:[[.9,4],[1,2],[3,0],[14.9,0],[15,1],[20,2],[40,4]],edad:[[44,0],[45,2],[55,3],[65,5],[75,6]],gcs:[[3,12]],cro:[[1,2],[2,5]]}))for(const [x,p] of t)assert.equal(ap({[c]:x}),p,c+' '+x);
+ assert.equal(ap({cr:3.5,ira:1}),8);
+ for(const [pa,p] of [[108,0],[106,2]])assert.equal(ap({fio2:50,pao2:pa}),p);
+ assert.equal(ap({edad:80,temp:42,pam:170,fc:190,fr:60,fio2:100,pao2:50,ph:7,na:190,k:8,cr:5,ira:1,hto:65,leu:50,gcs:3,cro:2}),71);
+ const gr=(...a)=>evaluar('grace',...a);
+ assert.equal(gr(95,210,70,5,3,1,1,1,0)[0],372);assert.equal(gr(25,40,210,.3,0,0,0,0,0)[0],1);
+ assert.equal(gr(62,95,130,1.1,0,0,0,0,0)[1],'Riesgo intermedio');assert.equal(gr(62,95,130,1.1,0,0,0,0,1)[1],'Riesgo bajo');assert.equal(gr(62,95,130,1.1,0,0,1,1,1)[1],'Riesgo alto');
+ const gw=(...a)=>evaluar('gwtg-hf',...a);
+ assert.equal(gw(110,50,150,130,105,1,0)[0],101);assert.equal(gw(19,200,9,139,79,0,1)[0],0);assert.deepEqual(gw(70,130,20,138,80,0,1),[36,'1 a 5 %']);
+ const mg=(...a)=>evaluar('maggic',...a)[0];
+ assert.equal(mg(50,55,150,30,.9,0,0,0,0,0,0,1,1),0);assert.equal(mg(85,15,100,14,3,3,1,1,1,1,1,0,0),7+10+5+6+8+8+1+1+3+2+2+3+1);assert.equal(mg(85,45,100,30,.9,0,0,0,0,0,0,1,1),17);assert.equal(mg(66,33,125,30,.9,0,0,0,0,0,0,1,1),3+6+1);
+});
+test('mNUTRIC asigna tres puntos desde un APACHE II de 28',()=>{
+ const c=ficha('nutric-modificado').campos.find(x=>/APACHE/.test(x.nombre)).etiquetas;
+ assert.deepEqual(c,['<15','15 a 19','20 a 27','≥28']);
+});
