@@ -171,6 +171,15 @@ const destinosConsultorio = [
     requiereDesbloqueo: false,
   ),
   DestinoConsultorio(
+    ruta: 'sello/',
+    etiqueta: 'Sello S.A.S.',
+    icono: Icons.verified_outlined,
+    iconoActivo: Icons.verified,
+    externo: true,
+    publico: true,
+    requiereDesbloqueo: false,
+  ),
+  DestinoConsultorio(
     ruta: '/ajustes',
     etiqueta: 'Ajustes',
     icono: Icons.settings_outlined,

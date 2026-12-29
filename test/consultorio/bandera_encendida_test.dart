@@ -105,6 +105,7 @@ void main() {
         'Calculadoras',
         'Intelligence',
         'Tienda',
+        'Sello S.A.S.',
         'Ajustes',
       ]);
       await t.tap(find.text('Ajustes'));

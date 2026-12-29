@@ -103,7 +103,7 @@ void main() {
     );
   });
 
-  test('orden de las tres herramientas públicas', () {
+  test('orden de las herramientas públicas', () {
     final etiquetas = [for (final d in destinosConsultorio) d.etiqueta];
     expect(
       etiquetas.indexOf('Telemedicina'),
@@ -118,7 +118,7 @@ void main() {
         for (final d in destinosConsultorio)
           if (d.publico) d.etiqueta,
       ],
-      ['Telemedicina', 'Academia', 'Calculadoras', 'Tienda'],
+      ['Telemedicina', 'Academia', 'Calculadoras', 'Tienda', 'Sello S.A.S.'],
     );
   });
 
@@ -137,6 +137,8 @@ void main() {
         expect(abiertas, [urlTelemedicina(), _academia]);
         await _elegir(t, 'Calculadoras', tamano);
         expect(abiertas, [urlTelemedicina(), _academia, 'calculadoras/']);
+        await _elegir(t, 'Sello S.A.S.', tamano);
+        expect(abiertas.last, 'https://sello.historiasclinicas.net/');
         expect(find.textContaining('Ingresa con tu token'), findsNothing);
       });
 

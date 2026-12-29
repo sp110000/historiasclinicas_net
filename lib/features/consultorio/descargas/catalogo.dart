@@ -71,6 +71,7 @@ const abiertas = {'telemedicina/', 'academia/', 'calculadoras/'};
 String direccionAplicacion(String ruta) => switch (ruta) {
   'telemedicina/' => urlTelemedicina(),
   'academia/' => _urlAcademia,
+  'sello/' => 'https://sello.historiasclinicas.net/',
   'calculadoras/' => ruta,
   'vierordt/' => 'https://intelligence.historiasclinicas.net/',
   'videoscope/' => _urlVideoScope,
@@ -129,6 +130,11 @@ Widget logoAplicacion(String ruta, {double size = 24}) => switch (ruta) {
   'aerospace/' => ClipOval(child: LogoMenu.aerospace.icono(size)),
   'videoscope/' => LogoMenu.videoScope.icono(size),
   'videoscopestudio/' => LogoMenu.studio.icono(size),
+  'sello/' => Icon(
+    Icons.verified_outlined,
+    size: size,
+    color: ColoresMarca.marca,
+  ),
   'calculadoras/' => Icon(
     Icons.calculate_outlined,
     size: size,
