@@ -472,20 +472,20 @@ class _Biblioteca extends State<PlantillasPage> {
 
   Future<void> cargar() async {
     final p = await SharedPreferences.getInstance();
-    if (mounted)
-      setState(() {
-        for (final raw in p.getStringList(clavePropias) ?? <String>[]) {
-          try {
-            final partes = List<String>.from(jsonDecode(raw) as List);
-            final f = esquema(partes.first, partes.skip(1).join('\n'));
-            if (f != null) propias.add(f);
-          } catch (_) {
-            continue;
-          }
+    if (!mounted) return;
+    setState(() {
+      for (final raw in p.getStringList(clavePropias) ?? <String>[]) {
+        try {
+          final partes = List<String>.from(jsonDecode(raw) as List);
+          final f = esquema(partes.first, partes.skip(1).join('\n'));
+          if (f != null) propias.add(f);
+        } catch (_) {
+          continue;
         }
-        prefs = p;
-        favoritos.addAll(p.getStringList(clave) ?? []);
-      });
+      }
+      prefs = p;
+      favoritos.addAll(p.getStringList(clave) ?? []);
+    });
   }
 
   @override
