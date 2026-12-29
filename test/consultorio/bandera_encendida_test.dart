@@ -47,6 +47,7 @@ void main() {
         '/pacientes',
         '/procedimientos',
         '/imagenes',
+        '/plantillas',
         '/ajustes',
       ]);
       // Abre en el Inicio, con el siguiente paciente (rediseño R2; antes,
