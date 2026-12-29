@@ -106,8 +106,10 @@ void main() {
         'Intelligence',
         'Tienda',
         'Sello S.A.S.',
+        'Plantillas',
         'Ajustes',
       ]);
+      await t.ensureVisible(find.text('Ajustes'));
       await t.tap(find.text('Ajustes'));
       await t.pumpAndSettle();
       expect(find.text('Crea tu frase de acceso'), findsOneWidget);

@@ -88,6 +88,7 @@ final _conCandado = [
   for (final d in destinosConsultorio)
     if (d.externo && !d.publico) d.etiqueta,
 
+  'Plantillas',
   'Ajustes',
 ];
 
@@ -191,7 +192,7 @@ void main() {
           ),
           conToken
               ? (tamano == _celular ? findsNothing : findsOneWidget)
-              : findsNWidgets(2),
+              : findsNWidgets(3),
         );
       });
     }

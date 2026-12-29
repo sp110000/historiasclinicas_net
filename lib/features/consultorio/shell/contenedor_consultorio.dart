@@ -180,6 +180,13 @@ const destinosConsultorio = [
     requiereDesbloqueo: false,
   ),
   DestinoConsultorio(
+    ruta: '/plantillas',
+    etiqueta: 'Plantillas',
+    icono: Icons.description_outlined,
+    iconoActivo: Icons.description,
+    requiereDesbloqueo: false,
+  ),
+  DestinoConsultorio(
     ruta: '/ajustes',
     etiqueta: 'Ajustes',
     icono: Icons.settings_outlined,
@@ -201,11 +208,11 @@ final _grupos = <int, String>{
 /// Sin token salen difuminados y con candado: las herramientas que no son
 /// públicas y, debajo, Ajustes.
 bool _bloqueadoSinToken(DestinoConsultorio d) =>
-    !d.publico && (d.externo || d.ruta == '/ajustes');
+    !d.publico && (d.externo || d.ruta == '/plantillas' || d.ruta == '/ajustes');
 
 /// Rutas que se muestran tal cual aunque el consultorio esté bloqueado.
 // Descargas no tiene datos del consultorio: se ve también bloqueado.
-const _rutasLibres = {'/', '/receta', '/medico', '/tienda', '/descargas'};
+const _rutasLibres = {'/', '/receta', '/medico', '/tienda', '/plantillas', '/descargas'};
 
 /// Ancho desde el que la navegación es un riel lateral.
 const anchoRielConsultorio = 1100.0;

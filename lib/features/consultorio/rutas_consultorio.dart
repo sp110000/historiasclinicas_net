@@ -7,6 +7,7 @@ import '../historia/historia_page.dart';
 import '../medico/medico_page.dart';
 import '../receta/receta_page.dart';
 import '../../core/consultorio/documentos/plantillas.dart';
+import 'plantillas_page.dart';
 import 'agenda/agenda_page.dart';
 import 'ajustes/ajustes_page.dart';
 import 'caja/caja_page.dart';
@@ -131,6 +132,10 @@ GoRouter crearRouterConsultorio({
                   EstudioPage(id: state.pathParameters['id']!),
             ),
           ],
+        ),
+        GoRoute(
+          path: '/plantillas',
+          builder: (context, state) => const PlantillasPage(),
         ),
         GoRoute(
           path: '/ajustes',
