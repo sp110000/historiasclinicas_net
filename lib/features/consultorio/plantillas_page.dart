@@ -235,58 +235,84 @@ List<Ficha> leerCatalogo() {
 final catalogo = leerCatalogo();
 const modos = ['Valoración', 'Evolución', 'Remisión'];
 const atajos = {
-  'Control prenatal':'/cpn', 'Ingreso a urgencias':'/urg',
-  'Evolución SOAP':'/soap', 'Hipertensión arterial':'/hta',
-  'Diabetes tipo 2':'/dm2', 'Trauma craneoencefálico':'/tce',
-  'Diarrea aguda':'/eda', 'Infección respiratoria alta':'/ira',
-  'Remisión':'/rem', 'Sutura':'/sutura',
+  'Control prenatal': '/cpn',
+  'Ingreso a urgencias': '/urg',
+  'Evolución SOAP': '/soap',
+  'Hipertensión arterial': '/hta',
+  'Diabetes tipo 2': '/dm2',
+  'Trauma craneoencefálico': '/tce',
+  'Diarrea aguda': '/eda',
+  'Infección respiratoria alta': '/ira',
+  'Remisión': '/rem',
+  'Sutura': '/sutura',
 };
 
-String normal(String s) => s.toLowerCase().replaceAll('á','a')
-    .replaceAll('é','e').replaceAll('í','i').replaceAll('ó','o').replaceAll('ú','u');
+String normal(String s) => s
+    .toLowerCase()
+    .replaceAll('á', 'a')
+    .replaceAll('é', 'e')
+    .replaceAll('í', 'i')
+    .replaceAll('ó', 'o')
+    .replaceAll('ú', 'u');
 
-List<String> secciones(Ficha f, int modo) => f.area == personales ? f.campos : [
-  'Fecha, hora, profesional y fuente de información',
-  if (modo == 0) ...[
-    'Motivo en palabras del paciente, edad y contexto',
-    'Enfermedad actual: inicio, secuencia, intensidad e impacto',
-    'Antecedentes, medicamentos, alergias y reacciones',
-  ] else if (modo == 1) ...[
-    'Subjetivo: cambios desde la última evaluación y eventos del intervalo',
-    'Objetivo: tendencia de constantes, examen y resultados nuevos',
-    'Intervenciones realizadas y respuesta observada',
-  ] else ...[
-    'Pregunta para el receptor, prioridad y recurso requerido',
-    'Resumen cronológico, antecedentes, alergias y tratamiento actual',
-    'Condición actual, signos vitales con hora y soportes',
-  ],
-  if (f.area == 'Pediatría') 'Acompañante, edad exacta y peso medido con fecha',
-  if (f.area == 'Obstetricia') 'Contexto obstétrico, riesgos identificados y controles previos',
-  if (f.area == 'Procedimientos') 'Indicación, consentimiento, verificación del sitio y preparación',
-  ...f.campos,
-  if (f.area == 'Procedimientos') 'Incidencias, tolerancia, cuidados y seguimiento',
-  if (modo == 0) 'Signos vitales y exploración realizada, con limitaciones',
-  if (modo != 1) 'Estudios disponibles, fechas e interpretación',
-  'Análisis por problemas, sustento, alternativas e incertidumbres',
-  if (modo == 2) ...[
-    'Medidas realizadas, dosis, vías, horarios y respuesta',
-    'Destino, aceptación, transporte, acompañamiento y contingencias',
-    'Documentos entregados, pendientes y responsable de recepción',
-  ] else ...[
-    'Plan acordado por problema y justificación',
-    'Destino, pendientes, responsables y plazo de reevaluación',
-    'Información comunicada, señales de alarma y comprensión',
-  ],
-];
+List<String> secciones(Ficha f, int modo) => f.area == personales
+    ? f.campos
+    : [
+        'Fecha, hora, profesional y fuente de información',
+        if (modo == 0) ...[
+          'Motivo en palabras del paciente, edad y contexto',
+          'Enfermedad actual: inicio, secuencia, intensidad e impacto',
+          'Antecedentes, medicamentos, alergias y reacciones',
+        ] else if (modo == 1) ...[
+          'Subjetivo: cambios desde la última evaluación y eventos del intervalo',
+          'Objetivo: tendencia de constantes, examen y resultados nuevos',
+          'Intervenciones realizadas y respuesta observada',
+        ] else ...[
+          'Pregunta para el receptor, prioridad y recurso requerido',
+          'Resumen cronológico, antecedentes, alergias y tratamiento actual',
+          'Condición actual, signos vitales con hora y soportes',
+        ],
+        if (f.area == 'Pediatría')
+          'Acompañante, edad exacta y peso medido con fecha',
+        if (f.area == 'Obstetricia')
+          'Contexto obstétrico, riesgos identificados y controles previos',
+        if (f.area == 'Procedimientos')
+          'Indicación, consentimiento, verificación del sitio y preparación',
+        ...f.campos,
+        if (f.area == 'Procedimientos')
+          'Incidencias, tolerancia, cuidados y seguimiento',
+        if (modo == 0)
+          'Signos vitales y exploración realizada, con limitaciones',
+        if (modo != 1) 'Estudios disponibles, fechas e interpretación',
+        'Análisis por problemas, sustento, alternativas e incertidumbres',
+        if (modo == 2) ...[
+          'Medidas realizadas, dosis, vías, horarios y respuesta',
+          'Destino, aceptación, transporte, acompañamiento y contingencias',
+          'Documentos entregados, pendientes y responsable de recepción',
+        ] else ...[
+          'Plan acordado por problema y justificación',
+          'Destino, pendientes, responsables y plazo de reevaluación',
+          'Información comunicada, señales de alarma y comprensión',
+        ],
+      ];
 
 const personales = 'Mis plantillas';
 const clavePropias = 'hc.plantillas.esquemas.v1';
 
 Ficha? esquema(String nombre, String lineas) {
-  final campos = lineas.split('\n').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
-  if (nombre.trim().isEmpty || nombre.length > 80 || campos.isEmpty ||
-      campos.length > 60 || campos.any((c) => c.length > 180) ||
-      campos.map(normal).toSet().length != campos.length) return null;
+  final campos = lineas
+      .split('\n')
+      .map((e) => e.trim())
+      .where((e) => e.isNotEmpty)
+      .toList();
+  if (nombre.trim().isEmpty ||
+      nombre.length > 80 ||
+      campos.isEmpty ||
+      campos.length > 60 ||
+      campos.any((c) => c.length > 180) ||
+      campos.map(normal).toSet().length != campos.length) {
+    return null;
+  }
   return (nombre: nombre.trim(), area: personales, campos: campos);
 }
 
@@ -310,8 +336,10 @@ class _Biblioteca extends State<PlantillasPage> {
 
   Future<void> guardar(List<Ficha> nuevas) async {
     try {
-      final ok = await prefs!.setStringList(clavePropias,
-          nuevas.map((f) => jsonEncode([f.nombre,...f.campos])).toList());
+      final ok = await prefs!.setStringList(
+        clavePropias,
+        nuevas.map((f) => jsonEncode([f.nombre, ...f.campos])).toList(),
+      );
       if (!ok) throw StateError('storage');
       if (!mounted) return;
       busqueda.clear();
@@ -322,8 +350,13 @@ class _Biblioteca extends State<PlantillasPage> {
         area = personales;
       });
     } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No se pudo guardar en este navegador.')));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('No se pudo guardar en este navegador.'),
+          ),
+        );
+      }
     }
   }
 
@@ -332,47 +365,101 @@ class _Biblioteca extends State<PlantillasPage> {
     var titulo = editar ? base!.nombre : '';
     var campos = base == null ? '' : secciones(base, 0).join('\n');
     String? error;
-    final resultado = await showDialog<Ficha>(context: context, builder: (ctx) =>
-      StatefulBuilder(builder: (context, cambiar) => AlertDialog(
-        title: Text(editar ? 'Editar plantilla' : 'Nueva plantilla'),
-        content: SizedBox(width: 560, child: SingleChildScrollView(child: Column(
-          mainAxisSize: MainAxisSize.min, children: [
-            const Text('Solo títulos de campos, uno por línea. Nunca escribas datos de pacientes aquí. Se guardan sin cifrar en este navegador y se pierden al borrar sus datos.'),
-            TextFormField(initialValue: titulo, maxLength: 80,
-              decoration: const InputDecoration(labelText: 'Nombre'),
-              onChanged: (v) => titulo = v),
-            TextFormField(initialValue: campos, minLines: 4, maxLines: 10,
-              decoration: const InputDecoration(labelText: 'Campos en orden'),
-              onChanged: (v) => campos = v),
-            if (error != null) Text(error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-          ]))),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
-          FilledButton(onPressed: () {
-            final propuesta = esquema(titulo, campos);
-            if (propuesta == null) {
-              cambiar(() => error = 'Escribe un nombre y de 1 a 60 campos distintos de hasta 180 caracteres.');
-            } else if ([...catalogo,...propias].any((f) =>
-                (!editar || f != base) && normal(f.nombre) == normal(propuesta.nombre))) {
-              cambiar(() => error = 'Ese nombre ya existe.');
-            } else {
-              Navigator.pop(ctx, propuesta);
-            }
-          }, child: const Text('Guardar')),
-        ],
-      )));
+    final resultado = await showDialog<Ficha>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (context, cambiar) => AlertDialog(
+          title: Text(editar ? 'Editar plantilla' : 'Nueva plantilla'),
+          content: SizedBox(
+            width: 560,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    'Solo títulos de campos, uno por línea. Nunca escribas datos de pacientes aquí. Se guardan sin cifrar en este navegador y se pierden al borrar sus datos.',
+                  ),
+                  TextFormField(
+                    initialValue: titulo,
+                    maxLength: 80,
+                    decoration: const InputDecoration(labelText: 'Nombre'),
+                    onChanged: (v) => titulo = v,
+                  ),
+                  TextFormField(
+                    initialValue: campos,
+                    minLines: 4,
+                    maxLines: 10,
+                    decoration: const InputDecoration(
+                      labelText: 'Campos en orden',
+                    ),
+                    onChanged: (v) => campos = v,
+                  ),
+                  if (error != null)
+                    Text(
+                      error!,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancelar'),
+            ),
+            FilledButton(
+              onPressed: () {
+                final propuesta = esquema(titulo, campos);
+                if (propuesta == null) {
+                  cambiar(
+                    () => error =
+                        'Escribe un nombre y de 1 a 60 campos distintos de hasta 180 caracteres.',
+                  );
+                } else if ([...catalogo, ...propias].any(
+                  (f) =>
+                      (!editar || f != base) &&
+                      normal(f.nombre) == normal(propuesta.nombre),
+                )) {
+                  cambiar(() => error = 'Ese nombre ya existe.');
+                } else {
+                  Navigator.pop(ctx, propuesta);
+                }
+              },
+              child: const Text('Guardar'),
+            ),
+          ],
+        ),
+      ),
+    );
     if (!mounted || resultado == null) return;
     await guardar([resultado, ...propias.where((f) => !editar || f != base)]);
   }
 
   Future<void> eliminar(Ficha f) async {
-    final ok = await showDialog<bool>(context: context, builder: (ctx) =>
-      AlertDialog(title: Text('¿Eliminar ${f.nombre}?'), actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
-        TextButton(onPressed: () => Navigator.pop(ctx,true), child: const Text('Eliminar')),
-      ]));
-    if (mounted && ok == true) await guardar(propias.where((e) => e != f).toList());
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('¿Eliminar ${f.nombre}?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Eliminar'),
+          ),
+        ],
+      ),
+    );
+    if (mounted && ok == true) {
+      await guardar(propias.where((e) => e != f).toList());
+    }
   }
+
   final favoritos = <String>{};
   static const clave = 'hc.plantillas.favoritas.v1';
   SharedPreferences? prefs;
@@ -385,13 +472,16 @@ class _Biblioteca extends State<PlantillasPage> {
 
   Future<void> cargar() async {
     final p = await SharedPreferences.getInstance();
-    if (mounted) setState(() {
+    if (!mounted) return;
+    setState(() {
       for (final raw in p.getStringList(clavePropias) ?? <String>[]) {
         try {
           final partes = List<String>.from(jsonDecode(raw) as List);
           final f = esquema(partes.first, partes.skip(1).join('\n'));
           if (f != null) propias.add(f);
-        } catch (_) { continue; }
+        } catch (_) {
+          continue;
+        }
       }
       prefs = p;
       favoritos.addAll(p.getStringList(clave) ?? []);
@@ -400,51 +490,139 @@ class _Biblioteca extends State<PlantillasPage> {
 
   @override
   Widget build(BuildContext context) {
-    final lista = [...propias,...catalogo].where((f) =>
-      (!solo || favoritos.contains(f.nombre)) &&
-      (area == 'Todas' || area == f.area) &&
-      normal([f.nombre, atajos[f.nombre] ?? '', f.area, ...f.campos].join(' ')).contains(q)
-    ).toList();
-    return Scaffold(body: SafeArea(child: Center(child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 960),
-      child: ListView(padding: const EdgeInsets.all(20), children: [
-        Text('Plantillas', style: Theme.of(context).textTheme.headlineMedium),
-        const Text('192 temas · 20 áreas · Incluido con el token'),
-        const SizedBox(height: 12),
-        const Text('Borradores sin validación médica. Revisa y adapta cada nota antes de usarla.'),
-        const SizedBox(height: 16),
-        OutlinedButton.icon(onPressed: prefs == null ? null : () => personalizar(), icon: const Icon(Icons.add), label: const Text('Crear plantilla personal')),
-        TextField(controller: busqueda, decoration: const InputDecoration(prefixIcon: Icon(Icons.search),
-          hintText: 'Buscar tema, campo o /cpn', border: OutlineInputBorder()),
-          onChanged: (v) => setState(() => q = normal(v.trim()))),
-        DropdownButton<String>(isExpanded: true, value: area,
-          items: {'Todas', personales, ...catalogo.map((f) => f.area)}.map((a) =>
-            DropdownMenuItem(value: a, child: Text(a))).toList(),
-          onChanged: (a) => setState(() => area = a!)),
-        Row(children: [
-          Expanded(child: Text('${lista.length} resultados')),
-          FilterChip(label: const Text('Favoritos'), selected: solo,
-            onSelected: (v) => setState(() => solo = v)),
-        ]),
-        if (lista.isEmpty) const Text('Prueba otra búsqueda o cambia los filtros.'),
-        for (final f in lista) ListTile(contentPadding: EdgeInsets.zero,
-          leading: PopupMenuButton<String>(tooltip: 'Personalizar', enabled: prefs != null,
-            onSelected: (v) { if (v == 'borrar') { eliminar(f); } else { personalizar(f); } },
-            itemBuilder: (_) => [
-              PopupMenuItem(value: 'editar', child: Text(f.area == personales ? 'Editar campos' : 'Adaptar valoración')),
-              if (f.area == personales) const PopupMenuItem(value: 'borrar', child: Text('Eliminar')),
-            ]),
-          title: Text(f.nombre), subtitle: Text([f.area, if (atajos.containsKey(f.nombre)) atajos[f.nombre]!].join(' · ')),
-          trailing: IconButton(tooltip: favoritos.contains(f.nombre) ? 'Quitar de favoritos' : 'Guardar en favoritos',
-            icon: Icon(favoritos.contains(f.nombre) ? Icons.star : Icons.star_border),
-            onPressed: () {
-              setState(() { if (!favoritos.add(f.nombre)) favoritos.remove(f.nombre); });
-              prefs?.setStringList(clave, favoritos.toList());
-            }),
-          onTap: () => showDialog<void>(context: context, barrierDismissible: false,
-            builder: (_) => _Editor(f))),
-      ]),
-    ))));
+    final lista = [...propias, ...catalogo]
+        .where(
+          (f) =>
+              (!solo || favoritos.contains(f.nombre)) &&
+              (area == 'Todas' || area == f.area) &&
+              normal(
+                [
+                  f.nombre,
+                  atajos[f.nombre] ?? '',
+                  f.area,
+                  ...f.campos,
+                ].join(' '),
+              ).contains(q),
+        )
+        .toList();
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 960),
+            child: ListView(
+              padding: const EdgeInsets.all(20),
+              children: [
+                Text(
+                  'Plantillas',
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+                const Text('192 temas · 20 áreas · Incluido con el token'),
+                const SizedBox(height: 12),
+                const Text(
+                  'Borradores sin validación médica. Revisa y adapta cada nota antes de usarla.',
+                ),
+                const SizedBox(height: 16),
+                OutlinedButton.icon(
+                  onPressed: prefs == null ? null : () => personalizar(),
+                  icon: const Icon(Icons.add),
+                  label: const Text('Crear plantilla personal'),
+                ),
+                TextField(
+                  controller: busqueda,
+                  decoration: const InputDecoration(
+                    prefixIcon: Icon(Icons.search),
+                    hintText: 'Buscar tema, campo o /cpn',
+                    border: OutlineInputBorder(),
+                  ),
+                  onChanged: (v) => setState(() => q = normal(v.trim())),
+                ),
+                DropdownButton<String>(
+                  isExpanded: true,
+                  value: area,
+                  items: {'Todas', personales, ...catalogo.map((f) => f.area)}
+                      .map((a) => DropdownMenuItem(value: a, child: Text(a)))
+                      .toList(),
+                  onChanged: (a) => setState(() => area = a!),
+                ),
+                Row(
+                  children: [
+                    Expanded(child: Text('${lista.length} resultados')),
+                    FilterChip(
+                      label: const Text('Favoritos'),
+                      selected: solo,
+                      onSelected: (v) => setState(() => solo = v),
+                    ),
+                  ],
+                ),
+                if (lista.isEmpty)
+                  const Text('Prueba otra búsqueda o cambia los filtros.'),
+                for (final f in lista)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: PopupMenuButton<String>(
+                      tooltip: 'Personalizar',
+                      enabled: prefs != null,
+                      onSelected: (v) {
+                        if (v == 'borrar') {
+                          eliminar(f);
+                        } else {
+                          personalizar(f);
+                        }
+                      },
+                      itemBuilder: (_) => [
+                        PopupMenuItem(
+                          value: 'editar',
+                          child: Text(
+                            f.area == personales
+                                ? 'Editar campos'
+                                : 'Adaptar valoración',
+                          ),
+                        ),
+                        if (f.area == personales)
+                          const PopupMenuItem(
+                            value: 'borrar',
+                            child: Text('Eliminar'),
+                          ),
+                      ],
+                    ),
+                    title: Text(f.nombre),
+                    subtitle: Text(
+                      [
+                        f.area,
+                        if (atajos.containsKey(f.nombre)) atajos[f.nombre]!,
+                      ].join(' · '),
+                    ),
+                    trailing: IconButton(
+                      tooltip: favoritos.contains(f.nombre)
+                          ? 'Quitar de favoritos'
+                          : 'Guardar en favoritos',
+                      icon: Icon(
+                        favoritos.contains(f.nombre)
+                            ? Icons.star
+                            : Icons.star_border,
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          if (!favoritos.add(f.nombre)) {
+                            favoritos.remove(f.nombre);
+                          }
+                        });
+                        prefs?.setStringList(clave, favoritos.toList());
+                      },
+                    ),
+                    onTap: () => showDialog<void>(
+                      context: context,
+                      barrierDismissible: false,
+                      builder: (_) => _Editor(f),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -457,7 +635,7 @@ class _Editor extends StatefulWidget {
 
 class _Nota extends State<_Editor> {
   int modo = 0;
-  final valores = <String,String>{};
+  final valores = <String, String>{};
 
   Future<void> copiar(String texto) async {
     var mensaje = 'Copiado al portapapeles';
@@ -466,7 +644,11 @@ class _Nota extends State<_Editor> {
     } catch (_) {
       mensaje = 'No se pudo copiar. Selecciona el texto en la vista previa.';
     }
-    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(mensaje)));
+    if (mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(mensaje)));
+    }
   }
 
   @override
@@ -474,50 +656,130 @@ class _Nota extends State<_Editor> {
     final f = widget.f;
     final campos = secciones(f, modo);
     String linea(String c) => '$c: ${valores[c] ?? "[No registrado]"}';
-    final nota = [f.area == personales ? f.nombre : '${modos[modo]} · ${f.nombre}', ...campos.map(linea)].join('\n\n');
+    final nota = [
+      f.area == personales ? f.nombre : '${modos[modo]} · ${f.nombre}',
+      ...campos.map(linea),
+    ].join('\n\n');
     final faltan = campos.where((c) => !valores.containsKey(c)).length;
-    return Dialog.fullscreen(child: Scaffold(
-      appBar: AppBar(title: Text(f.nombre), leading: IconButton(
-        tooltip: 'Cerrar y descartar', icon: const Icon(Icons.close),
-        onPressed: () async {
-          final nav = Navigator.of(context);
-          if (valores.isEmpty || await showDialog<bool>(context: context,
-            builder: (ctx) => AlertDialog(title: const Text('¿Descartar la nota?'),
-              actions: [
-                TextButton(onPressed: () => Navigator.pop(ctx,false),child: const Text('Seguir')),
-                TextButton(onPressed: () => Navigator.pop(ctx,true),child: const Text('Descartar')),
-              ])) == true) {
-            if (mounted) nav.pop();
-          }
-        })),
-      body: SafeArea(child: Center(child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 900),
-        child: ListView(padding: const EdgeInsets.all(18), children: [
-          const Text('Borrador pendiente de revisión médica · Sin autoguardado. No incluyas identificadores.'),
-          if (f.area != personales) Wrap(spacing: 8, children: [
-            for (var i = 0; i < modos.length; i++) ChoiceChip(label: Text(modos[i]),
-              selected: modo == i, onSelected: valores.isEmpty ? (_) => setState(() => modo = i) : null),
-          ]),
-          if (f.area != personales) const Text('Elige el formato antes de escribir. Distingue lo negado de lo no evaluado.'),
-          for (final c in campos) Padding(key: ValueKey(c), padding: const EdgeInsets.only(top: 16),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(c, style: Theme.of(context).textTheme.titleSmall),
-              TextFormField(initialValue: valores[c], maxLines: null, autocorrect: false,
-                enableSuggestions: false, decoration: InputDecoration(hintText: 'Sin registrar',
-                  suffixIcon: IconButton(tooltip: 'Copiar campo', icon: const Icon(Icons.copy_outlined),
-                    onPressed: () => copiar(linea(c)))),
-                onChanged: (v) => setState(() {
-                  if (v.trim().isEmpty) { valores.remove(c); } else { valores[c] = v.trim(); }
-                })),
-            ])),
-          const Divider(height: 36),
-          Text('Vista previa · $faltan campos sin registrar', style: Theme.of(context).textTheme.titleLarge),
-          SelectableText(nota),
-          const Text('Verifica el contenido y borra el portapapeles después de pegar.'),
-          FilledButton.icon(icon: const Icon(Icons.copy), label: Text(valores.isEmpty ? 'Copiar formato vacío' : 'Copiar borrador'),
-            onPressed: () => copiar(nota)),
-        ]),
-      ))),
-    ));
+    return Dialog.fullscreen(
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(f.nombre),
+          leading: IconButton(
+            tooltip: 'Cerrar y descartar',
+            icon: const Icon(Icons.close),
+            onPressed: () async {
+              final nav = Navigator.of(context);
+              if (valores.isEmpty ||
+                  await showDialog<bool>(
+                        context: context,
+                        builder: (ctx) => AlertDialog(
+                          title: const Text('¿Descartar la nota?'),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(ctx, false),
+                              child: const Text('Seguir'),
+                            ),
+                            TextButton(
+                              onPressed: () => Navigator.pop(ctx, true),
+                              child: const Text('Descartar'),
+                            ),
+                          ],
+                        ),
+                      ) ==
+                      true) {
+                if (mounted) nav.pop();
+              }
+            },
+          ),
+        ),
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 900),
+              child: ListView(
+                padding: const EdgeInsets.all(18),
+                children: [
+                  const Text(
+                    'Borrador pendiente de revisión médica · Sin autoguardado. No incluyas identificadores.',
+                  ),
+                  if (f.area != personales)
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        for (var i = 0; i < modos.length; i++)
+                          ChoiceChip(
+                            label: Text(modos[i]),
+                            selected: modo == i,
+                            onSelected: valores.isEmpty
+                                ? (_) => setState(() => modo = i)
+                                : null,
+                          ),
+                      ],
+                    ),
+                  if (f.area != personales)
+                    const Text(
+                      'Elige el formato antes de escribir. Distingue lo negado de lo no evaluado.',
+                    ),
+                  for (final c in campos)
+                    Padding(
+                      key: ValueKey(c),
+                      padding: const EdgeInsets.only(top: 16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            c,
+                            style: Theme.of(context).textTheme.titleSmall,
+                          ),
+                          TextFormField(
+                            initialValue: valores[c],
+                            maxLines: null,
+                            autocorrect: false,
+                            enableSuggestions: false,
+                            decoration: InputDecoration(
+                              hintText: 'Sin registrar',
+                              suffixIcon: IconButton(
+                                tooltip: 'Copiar campo',
+                                icon: const Icon(Icons.copy_outlined),
+                                onPressed: () => copiar(linea(c)),
+                              ),
+                            ),
+                            onChanged: (v) => setState(() {
+                              if (v.trim().isEmpty) {
+                                valores.remove(c);
+                              } else {
+                                valores[c] = v.trim();
+                              }
+                            }),
+                          ),
+                        ],
+                      ),
+                    ),
+                  const Divider(height: 36),
+                  Text(
+                    'Vista previa · $faltan campos sin registrar',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  SelectableText(nota),
+                  const Text(
+                    'Verifica el contenido y borra el portapapeles después de pegar.',
+                  ),
+                  FilledButton.icon(
+                    icon: const Icon(Icons.copy),
+                    label: Text(
+                      valores.isEmpty
+                          ? 'Copiar formato vacío'
+                          : 'Copiar borrador',
+                    ),
+                    onPressed: () => copiar(nota),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
