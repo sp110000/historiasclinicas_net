@@ -27,4 +27,4 @@ Consultorio en el navegador: Flutter Web 3.38.10, Riverpod y go_router. Estátic
 La plataforma es otro repositorio (`sp110000/telemedicina`) y otro origen, `telemedicina.historiasclinicas.net`: así no puede tocar el almacenamiento cifrado del consultorio. Aquí solo están el botón y la página de presentación.
 
 ## Plantillas
-Antes de modificar el módulo, lee [el plan de continuidad](docs/PLANTILLAS.md) y [el inventario clínico](docs/REVISION_PLANTILLAS.md).
+Los formatos de `lib/core/consultorio/notas/modelos_neonatales.dart` son el modelo de todos los demás. Antes de modificar el módulo, lee [el plan de continuidad](docs/PLANTILLAS.md) y [el inventario clínico](docs/REVISION_PLANTILLAS.md).
