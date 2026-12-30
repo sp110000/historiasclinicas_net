@@ -41,8 +41,21 @@ const pulsar = async (l) => {
   await l.scrollIntoViewIfNeeded();
   await l.click();
 };
-const ruta = (p) => new URL(p.url()).hash;
+// La dirección se actualiza un momento después que la pantalla.
+const enPlantillas = (p) => p.waitForFunction(() => location.hash === '#/plantillas', null, { timeout: 5000 });
 const biblioteca = (p) => p.getByRole('textbox').first();
+// Busca y abre un tema. Flutter tarda en darle el foco al campo: lo escrito
+// antes se pierde, así que se repite hasta que sale el resultado.
+const buscar = async (p, texto, tema) => {
+  for (let i = 0; i < 5; i++) {
+    await biblioteca(p).click();
+    await p.waitForTimeout(300);
+    await p.keyboard.press('Control+A');
+    await p.keyboard.insertText(texto);
+    if (await p.getByText(/^[1-9]\d? resultados/).or(p.getByLabel(/^[1-9]\d? resultados/)).first().waitFor({ state: 'attached', timeout: 2000 }).then(() => true, () => false)) break;
+  }
+  await boton(p, tema).click();
+};
 
 async function recorrer(ancho) {
   const contexto = await navegador.newContext({
@@ -74,13 +87,10 @@ async function recorrer(ancho) {
     if (ancho < 1100) await boton(p, /Menú del consultorio/).click();
     await pulsar(boton(p, /^Plantillas/));
     await biblioteca(p).waitFor();
-    assert.equal(ruta(p), '#/plantillas');
+    await enPlantillas(p);
     await foto(p, `biblioteca_${ancho}`);
 
-    await biblioteca(p).click();
-    await p.waitForTimeout(200);
-    await p.keyboard.insertText('/cpn');
-    await boton(p, /^Control prenatal/).click();
+    await buscar(p, '/cpn', /^Control prenatal/);
     await p.getByRole('checkbox', { name: 'Redactada (prototipo)' }).click();
     await escribir(p, /^Fecha de la atención/, '01/12/2026');
     await escribir(p, /^FUM/, '01/07/2026');
@@ -91,7 +101,7 @@ async function recorrer(ancho) {
     await p.getByText('¿Descartar la nota?').first().waitFor({ state: 'attached' });
     await boton(p, /^Seguir$/).click();
     await p.waitForTimeout(400);
-    assert.equal(ruta(p), '#/plantillas');
+    await enPlantillas(p);
     // Recargar también pregunta.
     const [aviso] = await Promise.all([p.waitForEvent('dialog'), p.evaluate(() => { setTimeout(() => location.reload(), 0); })]);
     assert.equal(aviso.type(), 'beforeunload');
@@ -119,7 +129,7 @@ async function recorrer(ancho) {
     await boton(p, /^Descartar$/).click();
     await biblioteca(p).waitFor();
     await p.waitForTimeout(400);
-    assert.equal(ruta(p), '#/plantillas');
+    await enPlantillas(p);
     // Sin nada abierto, «Atrás» sí sale.
     await p.goBack();
     await p.waitForFunction(() => location.hash !== '#/plantillas');
@@ -127,10 +137,7 @@ async function recorrer(ancho) {
     // El formato del recién nacido, tal como se ve.
     await p.goForward();
     await biblioteca(p).waitFor();
-    await biblioteca(p).click();
-    await p.waitForTimeout(200);
-    await p.keyboard.insertText('/rn');
-    await boton(p, /^Valoración del recién nacido/).click();
+    await buscar(p, '/rn', /^Valoración del recién nacido/);
     await p.getByRole('button', { name: 'Copiar IDENTIFICACIÓN' }).waitFor();
     await foto(p, `rn_${ancho}`);
     await p.mouse.move(ancho / 2, 500);
@@ -144,8 +151,7 @@ async function recorrer(ancho) {
     await foto(p, `rn_examen_${ancho}`);
     await boton(p, /Cerrar y descartar/).click();
     await biblioteca(p).waitFor();
-    await biblioteca(p).fill('/ucievo');
-    await boton(p, /^Evolución diaria UCI de adultos Cuidado intensivo · Nivel 4/).click();
+    await buscar(p, '/ucievo', /^Evolución diaria UCI de adultos Cuidado intensivo · Nivel 4/);
     await p.getByRole('button', { name: 'Copiar IDENTIFICACIÓN' }).waitFor();
     for (let i = 0; i < 40 && !(await boton(p, 'Copiar SOPORTES ACTUALES').isVisible()); i++) {
       await p.mouse.wheel(0, 400);
