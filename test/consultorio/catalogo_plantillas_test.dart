@@ -16,9 +16,9 @@ void main() {
     },
   );
   test('Catálogo y campos únicos en todos los formatos de cada tema', () {
-    expect(catalogo.length, 201);
-    expect(catalogo.map((f) => f.nombre).toSet().length, 201);
-    expect(catalogo.map((f) => f.area).toSet().length, 22);
+    expect(catalogo.length, 209);
+    expect(catalogo.map((f) => f.nombre).toSet().length, 209);
+    expect(catalogo.map((f) => f.area).toSet().length, 24);
     for (final f in catalogo) {
       expect(f.campos.length, greaterThanOrEqualTo(2));
       for (var i = 0; i < formatosDe(f).length; i++) {
@@ -162,12 +162,58 @@ void main() {
     });
   });
 
+  test(
+    'Maternidad y quirófano: frase, cálculos y alarmas solo si se marcan',
+    () {
+      String nota(String n, Map<String, String> escrito, Set<String> fijos) {
+        final d = leerDocumento(secciones(tema(n), 0));
+        return redactarDocumento(n, d, {
+          for (final MapEntry(:key, :value) in escrito.entries)
+            d.campos.firstWhere((c) => c.etiqueta == key).clave: value,
+        }, fijos);
+      }
+
+      expect(
+        nota('Historia clínica de ingreso obstétrico', {
+          'Edad': '30 años',
+          'Grávida': '2',
+          'Partos': '1',
+          'Edad gestacional': '38+2',
+          'Método de datación': 'ecografía',
+        }, {}),
+        contains(
+          'Paciente de 30 años, G 2 P 1 C ____ A ____, con embarazo de 38+2 '
+          'semanas por ecografía.',
+        ),
+      );
+      final d = leerDocumento(secciones(tema('Egreso obstétrico'), 0));
+      final fijas = [
+        for (final s in d.secciones)
+          for (final l in s.lineas)
+            if (l is LineaFija) l.clave,
+      ];
+      expect(fijas, hasLength(1));
+      expect(nota('Egreso obstétrico', {}, {}), isNot(contains('alarma')));
+      expect(
+        nota('Egreso obstétrico', {}, {...fijas}),
+        contains('- Convulsiones, desmayo o confusión.'),
+      );
+      // Los recuentos nunca se dan por completos.
+      expect(
+        nota('Nota operatoria', {}, {}),
+        contains('Compresas completas: ____; Agujas completas: ____'),
+      );
+    },
+  );
+
   test('Nivel 4: todos los formatos completos y solo ellos', () {
     final nivel4 = catalogo.where(esNivel4).toList();
     expect(nivel4.map((f) => f.nombre).toSet(), modelosNivel4.keys.toSet());
     expect(nivel4.map((f) => f.area).toSet(), {
       'Neonatología',
       'Cuidado intensivo',
+      'Maternidad',
+      'Quirófano',
     });
     // Los de UCI conservan lo propio de la evolución neonatal de nivel 4.
     for (final n in [

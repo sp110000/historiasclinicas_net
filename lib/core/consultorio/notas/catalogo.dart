@@ -3,12 +3,13 @@
 //
 /// Catálogo de Plantillas: `#` abre un área y `|` separa las líneas de cada
 /// tema; en una línea, `;` separa las casillas (gramática en documento.dart).
-/// Los de Neonatología y Cuidado intensivo tienen su formato completo en
-/// modelos_neonatales.dart y modelos_uci.dart. Son borradores: ninguno tiene aprobación médica todavía
+/// Los de las cuatro últimas áreas tienen su formato completo en
+/// modelos_*.dart. Son borradores: ninguno tiene aprobación médica todavía
 /// (docs/REVISION_PLANTILLAS.md).
 library;
 
 import 'documento.dart';
+import 'modelos_maternos_quirurgicos.dart';
 import 'modelos_neonatales.dart';
 import 'modelos_uci.dart';
 
@@ -234,14 +235,29 @@ Ingreso a UCI de adultos
 Evolución diaria UCI de adultos
 Ingreso a UCI pediátrica
 Evolución diaria UCI pediátrica
-Egreso o traslado desde UCI''';
+Egreso o traslado desde UCI
+#Maternidad
+Historia clínica de ingreso obstétrico
+Evolución diaria obstétrica
+Atención del parto o la cesárea
+Egreso obstétrico
+#Quirófano
+Valoración preanestésica completa
+Nota operatoria
+Recuperación posanestésica
+Evolución posoperatoria diaria''';
 
 typedef Ficha = ({String area, String nombre, List<String> campos});
 
 /// Formatos completos, pensados para un hospital de nivel 4: piden recursos
 /// (unidad de cuidado intensivo, especialistas, paraclínicos) que otros
 /// niveles pueden no tener. La biblioteca lo dice junto al nombre.
-const modelosNivel4 = {...modelosNeonatales, ...modelosUci};
+const modelosNivel4 = {
+  ...modelosNeonatales,
+  ...modelosUci,
+  ...modelosMaternos,
+  ...modelosQuirurgicos,
+};
 
 bool esNivel4(Ficha f) =>
     f.area != personales && modelosNivel4.containsKey(f.nombre);
@@ -287,6 +303,14 @@ const atajos = {
   'Ingreso a UCI pediátrica': '/ucip',
   'Evolución diaria UCI pediátrica': '/ucipevo',
   'Egreso o traslado desde UCI': '/uciegreso',
+  'Historia clínica de ingreso obstétrico': '/obs',
+  'Evolución diaria obstétrica': '/obsevo',
+  'Atención del parto o la cesárea': '/parto',
+  'Egreso obstétrico': '/obsegreso',
+  'Valoración preanestésica completa': '/preanestesia',
+  'Nota operatoria': '/qx',
+  'Recuperación posanestésica': '/qxrecuperacion',
+  'Evolución posoperatoria diaria': '/qxevo',
 };
 
 String normal(String s) => s

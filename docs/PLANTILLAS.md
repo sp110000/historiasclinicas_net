@@ -3,9 +3,10 @@
 ## Mandato y estado al 30 de diciembre de 2026
 Santiago Polo dirige la revisión médica. Objetivo de la semana del 29 de diciembre al 4 de enero, hora de Colombia: publicar y verificar una biblioteca útil en consulta rural, incluida en el token existente. Medir el valor por tiempo ahorrado y calidad de la nota. Las fechas son metas, nunca evidencia de aprobación.
 
-En `main` (5f1ac76, PR #37) CI y Pages están en verde. En la rama `claude/nice-pascal-uil47d`, implementado, **sin desplegar ni aprobar médicamente**:
-- Los cuatro formatos de recién nacido que aportó Santiago, que son **el modelo de todas las demás plantillas**, y los 192 temas anteriores rehechos con esa forma: 201 temas en 22 áreas. Todos siguen siendo borradores hasta su revisión.
+Publicado con los PR #38 y #39 (salvo maternidad y quirófano, que van en el siguiente), **sin aprobación médica**:
+- Los cuatro formatos de recién nacido que aportó Santiago, que son **el modelo de todas las demás plantillas**, y los 192 temas anteriores rehechos con esa forma: con los formatos posteriores, 209 temas en 24 áreas. Todos siguen siendo borradores hasta su revisión.
 - Cinco formatos de cuidado intensivo con la misma estructura. Estos y los neonatales se marcan «Nivel 4»: Santiago confirmó que los suyos se usan en un hospital de ese nivel, así que piden recursos que la consulta rural puede no tener.
+- Ocho formatos de maternidad y quirófano, también «Nivel 4». Los temas cortos de Obstetricia y Cirugía se conservan para los demás niveles.
 - Cada tema ofrece solo los formatos con sentido: procedimientos, documentación clínica, epicrisis, SOAP, entrega, interconsulta, remisión, revaloración y alta tienen uno propio; el resto, Valoración, Evolución y Remisión.
 - Cálculos de fechas (`calculos.dart`): edad, edad al ingreso, edad gestacional corregida, edad gestacional y FPP por FUM. Se ofrecen bajo la casilla y solo se escriben si el médico los acepta; si lo escrito no coincide, se avisa. «Lo vacío, no evaluado» completa el examen y la revisión por sistemas.
 - «Seguir con otro formato» (`traspaso.dart`): del ingreso a la evolución y al egreso pasan solo la identificación y los datos estables, en memoria. Signos, examen, diagnósticos, soportes y plan nunca se arrastran.
@@ -13,7 +14,7 @@ En `main` (5f1ac76, PR #37) CI y Pages están en verde. En la rama `claude/nice-
 - «Atrás» y recargar preguntan antes de perder una nota, los favoritos siguen a la plantilla personal renombrada y `/plantillas` abre sin conexión (antes fallaba).
 
 ## Mapa técnico
-- `lib/core/consultorio/notas/`: `catalogo.dart` (temas), `modelos_neonatales.dart` y `modelos_uci.dart` (formatos completos de nivel 4), `formatos.dart` (bloques comunes y orden de cada tipo de nota), `documento.dart` (gramática y redacción) y `prenatal.dart`. `lib/features/consultorio/plantillas/`: biblioteca, editor y nota prenatal.
+- `lib/core/consultorio/notas/`: `catalogo.dart` (temas), `modelos_neonatales.dart`, `modelos_uci.dart` y `modelos_maternos_quirurgicos.dart` (formatos completos de nivel 4), `formatos.dart` (bloques comunes y orden de cada tipo de nota), `documento.dart` (gramática y redacción) y `prenatal.dart`. `lib/features/consultorio/plantillas/`: biblioteca, editor y nota prenatal.
 - Para añadir un formato completo: transcribirlo con la gramática de `documento.dart`. Lo que afirma un acto o un hallazgo va con «=» (texto fijo que el médico marca) o como casilla, nunca escrito por defecto. Lo que ya se escribió en otra casilla se repite en las frases con `{@Etiqueta}`. Quitar nombres de instituciones: el repositorio es público.
 - shell/contenedor_consultorio.dart y rutas_consultorio.dart controlan menú y navegación. Plantillas va antes de Ajustes. El token es obligatorio incluso por enlace directo. La frase que protege expedientes es independiente.
 - web/plantillas/index.html redirige a ../#/plantillas para Pages; el service worker la conoce por `CARPETAS` (tool/pwa/sw.plantilla.js), con y sin barra final.
