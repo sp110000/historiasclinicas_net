@@ -119,7 +119,7 @@ void main() {
         for (final d in destinosConsultorio)
           if (d.publico) d.etiqueta,
       ],
-      ['Telemedicina', 'Academia', 'Calculadoras', 'Tienda', 'Sello S.A.S.'],
+      ['Telemedicina', 'Academia', 'Calculadoras', 'Sello S.A.S.', 'Tienda'],
     );
   });
 

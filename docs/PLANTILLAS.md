@@ -1,15 +1,23 @@
 # Plantillas · Guía de continuidad
 
-## Mandato y estado al 29 de diciembre de 2026
+## Mandato y estado al 30 de diciembre de 2026
 Santiago Polo dirige la revisión médica. Objetivo de la semana del 29 de diciembre al 4 de enero, hora de Colombia: publicar y verificar una biblioteca útil en consulta rural, incluida en el token existente. Medir el valor por tiempo ahorrado y calidad de la nota. Las fechas son metas, nunca evidencia de aprobación.
 
-Los cambios 8e9b9f8 y 305533a introdujeron 192 temas de 20 áreas, tres estructuras comunes, filtro, favoritos y esquemas personales. Los 192 son borradores. No anunciar 576 historias independientes. Pages #133 y #134 fallaron. En #134 la suite general pasó y la prueba de rutas con bandera activa esperaba Ajustes donde ahora está Plantillas. PR #37 corrige la expectativa. Verificar el resultado actual en Actions antes de continuar.
+En `main` (5f1ac76, PR #37) CI y Pages están en verde. En la rama `claude/nice-pascal-uil47d`, implementado, **sin desplegar ni aprobar médicamente**:
+- Los cuatro formatos de recién nacido que aportó Santiago, que son **el modelo de todas las demás plantillas**, y los 192 temas anteriores rehechos con esa forma: 201 temas en 22 áreas. Todos siguen siendo borradores hasta su revisión.
+- Cinco formatos de cuidado intensivo con la misma estructura. Estos y los neonatales se marcan «Nivel 4»: Santiago confirmó que los suyos se usan en un hospital de ese nivel, así que piden recursos que la consulta rural puede no tener.
+- Cada tema ofrece solo los formatos con sentido: procedimientos, documentación clínica, epicrisis, SOAP, entrega, interconsulta, remisión, revaloración y alta tienen uno propio; el resto, Valoración, Evolución y Remisión.
+- Cálculos de fechas (`calculos.dart`): edad, edad al ingreso, edad gestacional corregida, edad gestacional y FPP por FUM. Se ofrecen bajo la casilla y solo se escriben si el médico los acepta; si lo escrito no coincide, se avisa. «Lo vacío, no evaluado» completa el examen y la revisión por sistemas.
+- Prototipo de control prenatal redactado: calcula edad gestacional y FPP con `core/clinica/gestacion.dart`, no redacta si hay datos imposibles o contradictorios y no califica nada.
+- «Atrás» y recargar preguntan antes de perder una nota, los favoritos siguen a la plantilla personal renombrada y `/plantillas` abre sin conexión (antes fallaba).
 
 ## Mapa técnico
-- lib/features/consultorio/plantillas_page.dart contiene catálogo, secciones, búsqueda, preferencias y editor. El catálogo usa # para áreas y | para campos. Comprobar títulos únicos, campos únicos y actualizar pruebas e inventario al crecer.
-- shell/contenedor_consultorio.dart y rutas_consultorio.dart bajo el mismo directorio controlan menú y navegación. Plantillas va antes de Ajustes. El token es obligatorio incluso por enlace directo. La frase que protege expedientes es independiente.
-- web/plantillas/index.html redirige a ../#/plantillas para Pages. Probar con y sin barra final. Verificar que el service worker no entregue una versión anterior.
-- Los esquemas y favoritos se guardan localmente sin cifrado. Solo nombres y encabezados genéricos. Nunca guardar respuestas en preferencias, URL, telemetría, registros o repositorio. El portapapeles sale del control de la app. Usar datos ficticios.
+- `lib/core/consultorio/notas/`: `catalogo.dart` (temas), `modelos_neonatales.dart` y `modelos_uci.dart` (formatos completos de nivel 4), `formatos.dart` (bloques comunes y orden de cada tipo de nota), `documento.dart` (gramática y redacción) y `prenatal.dart`. `lib/features/consultorio/plantillas/`: biblioteca, editor y nota prenatal.
+- Para añadir un formato completo: transcribirlo con la gramática de `documento.dart`. Lo que afirma un acto o un hallazgo va con «=» (texto fijo que el médico marca) o como casilla, nunca escrito por defecto. Lo que ya se escribió en otra casilla se repite en las frases con `{@Etiqueta}`. Quitar nombres de instituciones: el repositorio es público.
+- shell/contenedor_consultorio.dart y rutas_consultorio.dart controlan menú y navegación. Plantillas va antes de Ajustes. El token es obligatorio incluso por enlace directo. La frase que protege expedientes es independiente.
+- web/plantillas/index.html redirige a ../#/plantillas para Pages; el service worker la conoce por `CARPETAS` (tool/pwa/sw.plantilla.js), con y sin barra final.
+- Los esquemas y favoritos se guardan localmente sin cifrado: solo nombres y encabezados genéricos. Los formatos piden identificación, como los del modelo: lo escrito vive solo en la ventana del editor. Nunca guardar respuestas en preferencias, URL, telemetría, registros o repositorio. El portapapeles sale del control de la app. Usar datos ficticios.
+- Prueba de navegador: `tool/e2e/plantillas.mjs` (corre en la CI).
 
 ## Secuencia de entrega
 1. Revisar git status, git log, PR abiertos, CLAUDE.md y los dos flujos .github/workflows/ci.yml y pages.yml. Usar rama y PR. Si el listado por SHA aparece vacío, contrastar la vista web de Actions y consultar el ID numérico de ejecución y de trabajo.
@@ -19,15 +27,14 @@ Los cambios 8e9b9f8 y 305533a introdujeron 192 temas de 20 áreas, tres estructu
 5. Entregar al siguiente agente fecha, rama, SHA, PR, pruebas efectivamente ejecutadas, enlaces de Actions, URL observada, riesgos y siguiente tarea reproducible. Distinguir implementado, probado, desplegado y aprobado médicamente.
 
 ## Semana de trabajo
-- Día 1 · 1.2. Resolver Pages y comprobar la ruta, el token y la caché.
-- Día 2 · 1.2. Probar a 320, 768 y 1280 px, teclado y navegación Atrás. Evitar pérdida de borradores. Verificar edición, borrado y favoritos tras renombrar.
-- Días 3 y 4 · 1.3. Revisar los diez temas prioritarios de REVISION_PLANTILLAS.md con casos ficticios. Separar los formatos de procedimientos, epicrisis y consentimientos de los formularios genéricos. Eliminar modalidades sin sentido clínico.
+- Día 1 y día 2 · 1.2. Hechos: Pages, ruta, caché, 320/768/1280 px, Atrás, borradores y favoritos. Falta un recorrido completo solo con teclado.
+- Días 3 y 4 · 1.3. Hecha la separación de formatos. **Falta la revisión médica** de los diez temas prioritarios de REVISION_PLANTILLAS.md y de los cuatro formatos neonatales, con casos ficticios.
 - Día 5 · 1.3. Registrar por tema fuentes, versión, fecha, revisor, pendientes y decisión. Distinguir negado, desconocido y no evaluado. No inferir normalidad, diagnósticos ni tratamientos. Sin aprobación explícita de dirección médica conservar estado borrador.
-- Día 6 · 1.5. Prototipo de redacción determinista para control prenatal. Probar campos vacíos, datos contradictorios y copia. Comparar texto con entradas.
+- Día 6 · 1.5. Prototipo de control prenatal hecho y probado (vacíos, contradicciones y copia); falta que Santiago valide la redacción.
 - Día 7 · Prueba de aceptación y decisión de lanzamiento. Medir mediana de búsqueda y preparación de borrador en diez simulaciones, objetivo menor de 5 y 60 segundos respectivamente. Registrar errores y limitar el anuncio a funciones verificadas.
 
 ## Visión aprobada, aún pendiente
-1.4 · Escalar por lotes revisados a 500, 1000 y 1900 temas distintos. Separar datos del editor, introducir identificadores estables y migrar preferencias con pruebas.
+1.4 · Escalar por lotes revisados a 500, 1000 y 1900 temas distintos. Los datos ya están separados del editor. Introducir identificadores estables y migrar preferencias con pruebas.
 1.5 · Campos condicionales y narración editable local, con trazabilidad de cada dato.
 1.6 · Reutilizar calculadoras existentes tras comprobar licencia, poblaciones, unidades, referencias y valores límite. Ninguna decisión automática.
 1.7 · Editor visual, bloques reutilizables, versiones, importación y exportación de esquemas sin datos clínicos.

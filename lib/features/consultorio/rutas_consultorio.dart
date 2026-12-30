@@ -7,7 +7,6 @@ import '../historia/historia_page.dart';
 import '../medico/medico_page.dart';
 import '../receta/receta_page.dart';
 import '../../core/consultorio/documentos/plantillas.dart';
-import 'plantillas_page.dart';
 import 'agenda/agenda_page.dart';
 import 'ajustes/ajustes_page.dart';
 import 'caja/caja_page.dart';
@@ -24,6 +23,8 @@ import 'inicio/inicio_page.dart';
 import 'inventario/inventario_page.dart';
 import 'pacientes/ficha_page.dart';
 import 'pacientes/pacientes_page.dart';
+import 'plantillas/editor_nota.dart';
+import 'plantillas/plantillas_page.dart';
 import 'shell/contenedor_consultorio.dart';
 
 /// Router con la bandera encendida: las rutas de siempre más las del
@@ -136,6 +137,7 @@ GoRouter crearRouterConsultorio({
         GoRoute(
           path: '/plantillas',
           builder: (context, state) => const PlantillasPage(),
+          onExit: (context, state) => alSalirDePlantillas(context),
         ),
         GoRoute(
           path: '/ajustes',

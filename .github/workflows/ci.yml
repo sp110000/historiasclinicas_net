@@ -180,6 +180,9 @@ jobs:
           sleep 1
           BASE_URL=http://localhost:8768/ OUT_DIR=build/e2e-consultorio/respaldo-carpeta node tool/e2e/respaldo_carpeta.mjs
 
+      - name: Plantillas (nota, Atrás, copia y enlace corto sin conexión)
+        run: OUT_DIR=build/e2e-consultorio/plantillas node tool/e2e/plantillas.mjs
+
       # Las de siempre, sobre lo publicado: la historia y la receta sin
       # consultorio creado, y la app instalada (actualizar sin perder lo
       # escrito).

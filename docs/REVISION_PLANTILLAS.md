@@ -7,252 +7,278 @@ Prioridad inicial sugerida — control prenatal, sangrado temprano, hipertensió
 
 ## Obstetricia
 
-- [ ] **Ingreso prenatal** — Gestas, partos, pérdidas y desenlaces previos · FUM, confiabilidad, ecografía de datación, edad gestacional y FPP · Comorbilidades, fármacos, exposiciones y apoyo social · TA, antropometría y valoración obstétrica según edad gestacional · Grupo, Rh, tamizajes y resultados pendientes
-- [ ] **Control prenatal** — Edad gestacional, método de datación y FPP · Movimientos fetales, dinámica, sangrado y pérdida de líquido · Cefalea, síntomas visuales, epigastralgia y síntomas urinarios · TA y evolución del peso, altura uterina, FCF y presentación si aplica · Tendencia del crecimiento, estudios y barreras de seguimiento
-- [ ] **Primer trimestre** — Localización, datación y viabilidad documentadas · Dolor, pérdidas, tolerancia oral y exposiciones
-- [ ] **Segundo trimestre** — Biometría, anatomía y localización placentaria informadas · Percepción de movimientos y cambios cervicales documentados
-- [ ] **Tercer trimestre** — Presentación, crecimiento, líquido y bienestar fetal · Plan de nacimiento, transporte y red de apoyo
-- [ ] **Alto riesgo obstétrico** — Factor de riesgo y trayectoria materno-fetal · Metas y acuerdos entre especialidades
-- [ ] **Sangrado temprano** — Cantidad, coágulos, dolor lateralizado y síncope · Perfusión, Rh, localización ecográfica y tendencia de hCG
-- [ ] **Sangrado tardío** — Inicio, volumen, dolor, tono y contracciones · Perfusión materna, placenta y estado fetal documentado
-- [ ] **Sospecha de ectópico** — Dolor, irradiación, sangrado y antecedentes tubáricos · Estabilidad, hallazgos anexiales, líquido libre y hCG fechada
-- [ ] **Pérdida gestacional** — Criterios documentados y grado de certeza · Sangrado, dolor, apoyo emocional y preferencias
-- [ ] **Hiperémesis** — Frecuencia, ingesta, diuresis y pérdida ponderal · Hidratación y alteraciones metabólicas documentadas
-- [ ] **Hipertensión en gestación** — TA seriada con hora, técnica y antecedentes · Síntomas neurológicos, epigastralgia y disnea · Proteinuria, función renal, hepática, plaquetas y estado fetal
-- [ ] **Diabetes gestacional** — Prueba diagnóstica, fecha y valores · Registro glucémico, episodios de hipoglucemia y crecimiento fetal
-- [ ] **Disminución de movimientos** — Patrón habitual, último movimiento y tiempo de cambio · FCF y resultados de vigilancia fetal con hora
-- [ ] **Posible ruptura de membranas** — Hora, cantidad, color y olor del líquido · Método de confirmación, temperatura, dinámica y FCF
-- [ ] **Amenaza de parto pretérmino** — Edad gestacional, contracciones y presión pélvica · Cambios cervicales seriados, membranas y bienestar fetal
-- [ ] **Ingreso a sala de partos** — Paridad, datación, antecedentes uterinos y preferencias · Dinámica, membranas, presentación, FCF y estado cervical
-- [ ] **Trabajo de parto** — Hora, dilatación, borramiento, estación y posición · Dinámica, FCF, líquido, analgesia y progreso
-- [ ] **Bienestar fetal** — Indicación, edad gestacional y duración del registro · Línea de base, variabilidad, aceleraciones, desaceleraciones y dinámica
-- [ ] **Parto vaginal** — Tiempos, presentación, maniobras y nacimiento · Alumbramiento, placenta, canal del parto y pérdida estimada · Adaptación neonatal, identificación y contacto inicial
-- [ ] **Posparto inmediato** — Tiempo desde alumbramiento, tono, sangrado y constantes · Dolor, periné, micción y lactancia
-- [ ] **Hemorragia posparto** — Pérdida acumulada, perfusión y tendencia hemodinámica · Tono, trauma, tejido y coagulación · Cronología de intervenciones, hemoderivados y respuesta
-- [ ] **Poscesárea** — Indicación, día posoperatorio y eventos intraoperatorios · Herida, loquios, involución, movilidad y dolor
-- [ ] **Puerperio** — Fiebre, sangrado, cefalea, dolor y síntomas trombóticos · Lactancia, ánimo, seguridad y anticoncepción
+- [ ] **Ingreso prenatal** — Gestas; Partos; Pérdidas; Desenlaces previos · FUM; Confiabilidad; Ecografía de datación; Edad gestacional; FPP · Comorbilidades; Fármacos; Exposiciones; Apoyo social · TA; Antropometría; Altura uterina; FCF; Presentación · Grupo; Rh; Tamizajes; Resultados pendientes
+- [ ] **Control prenatal** — Edad gestacional; Método de datación; FPP · Movimientos fetales; Dinámica; Sangrado; Pérdida de líquido · Cefalea; Síntomas visuales; Epigastralgia; Síntomas urinarios · TA; Evolución del peso; Altura uterina; FCF; Presentación · Tendencia del crecimiento; Estudios; Barreras de seguimiento
+- [ ] **Primer trimestre** — Localización; Datación; Viabilidad · Dolor; Pérdidas; Tolerancia oral; Exposiciones
+- [ ] **Segundo trimestre** — Biometría; Anatomía; Localización placentaria · Percepción de movimientos; Cambios cervicales
+- [ ] **Tercer trimestre** — Presentación; Crecimiento; Líquido; Bienestar fetal · Plan de nacimiento; Transporte; Red de apoyo
+- [ ] **Alto riesgo obstétrico** — Factor de riesgo; Trayectoria materno-fetal · Metas; Acuerdos entre especialidades
+- [ ] **Sangrado temprano** — Cantidad; Coágulos; Dolor lateralizado; Síncope · Perfusión; Rh; Localización ecográfica; Tendencia de hCG
+- [ ] **Sangrado tardío** — Inicio; Volumen; Dolor; Tono; Contracciones · Perfusión materna; Placenta; Estado fetal
+- [ ] **Sospecha de ectópico** — Dolor; Irradiación; Sangrado; Antecedentes tubáricos · Estabilidad; Hallazgos anexiales; Líquido libre; hCG con fecha
+- [ ] **Pérdida gestacional** — Criterios documentados; Grado de certeza · Sangrado; Dolor; Apoyo emocional; Preferencias
+- [ ] **Hiperémesis** — Frecuencia; Ingesta; Diuresis; Pérdida ponderal · Hidratación; Alteraciones metabólicas
+- [ ] **Hipertensión en gestación** — TA seriada con hora; Técnica; Antecedentes · Síntomas neurológicos; Epigastralgia; Disnea · Proteinuria; Función renal; Función hepática; Plaquetas; Estado fetal
+- [ ] **Diabetes gestacional** — Prueba diagnóstica; Fecha; Valores · Registro glucémico; Episodios de hipoglucemia; Crecimiento fetal
+- [ ] **Disminución de movimientos** — Patrón habitual; Último movimiento; Tiempo de cambio · FCF; Resultados de vigilancia fetal con hora
+- [ ] **Posible ruptura de membranas** — Hora; Cantidad; Color del líquido; Olor del líquido · Método de confirmación; Temperatura; Dinámica; FCF
+- [ ] **Amenaza de parto pretérmino** — Edad gestacional; Contracciones; Presión pélvica · Cambios cervicales seriados; Membranas; Bienestar fetal
+- [ ] **Ingreso a sala de partos** — Paridad; Datación; Antecedentes uterinos; Preferencias · Dinámica; Membranas; Presentación; FCF; Estado cervical
+- [ ] **Trabajo de parto** — Hora; Dilatación; Borramiento; Estación; Posición · Dinámica; FCF; Líquido; Analgesia; Progreso
+- [ ] **Bienestar fetal** — Indicación; Edad gestacional; Duración del registro · Línea de base; Variabilidad; Aceleraciones; Desaceleraciones; Dinámica
+- [ ] **Parto vaginal** — Tiempos; Presentación; Maniobras; Nacimiento · Alumbramiento; Placenta; Canal del parto; Pérdida estimada · Adaptación neonatal; Identificación; Contacto inicial
+- [ ] **Posparto inmediato** — Tiempo desde alumbramiento; Tono; Sangrado; Constantes · Dolor; Periné; Micción; Lactancia
+- [ ] **Hemorragia posparto** — Pérdida acumulada; Perfusión; Tendencia hemodinámica · Tono; Trauma; Tejido; Coagulación · Cronología de intervenciones; Hemoderivados; Respuesta
+- [ ] **Poscesárea** — Indicación; Día posoperatorio; Eventos intraoperatorios · Herida; Loquios; Involución; Movilidad; Dolor
+- [ ] **Puerperio** — Fiebre; Sangrado; Cefalea; Dolor; Síntomas trombóticos · Lactancia; Ánimo; Seguridad; Anticoncepción
 
 ## Ginecología
 
-- [ ] **Sangrado uterino anormal** — Patrón, frecuencia, volumen e impacto funcional · Posibilidad de embarazo, anemia y antecedentes hemorrágicos
-- [ ] **Dolor pélvico** — Relación cíclica, lateralidad y dispareunia · Embarazo posible, síntomas urinarios y hallazgos pélvicos
-- [ ] **Flujo vaginal** — Características, prurito, olor y dolor · Exposiciones, embarazo y pruebas realizadas
-- [ ] **Amenorrea** — Última menstruación, ciclos previos y gestación · Cambios ponderales, ejercicio, galactorrea y fármacos
-- [ ] **Dismenorrea** — Inicio respecto a menarquia, progresión e incapacidad · Dolor fuera del ciclo y respuesta previa
-- [ ] **Endometriosis** — Dolor cíclico intestinal, urinario y sexual · Imágenes, cirugías y objetivos reproductivos
-- [ ] **Infertilidad** — Tiempo de búsqueda y antecedentes reproductivos · Ovulación, factores tubáricos y evaluación de pareja disponible
-- [ ] **Planificación familiar** — Deseo reproductivo, preferencias y experiencia previa · Elegibilidad evaluada, opciones discutidas y decisión libre
-- [ ] **Climaterio** — Último ciclo, síntomas vasomotores y genitourinarios · Impacto, sangrado y antecedentes relevantes
-- [ ] **Masa mamaria** — Lado, cuadrante, distancia al pezón y evolución · Tamaño, movilidad, piel, secreción y ganglios
-- [ ] **Citología cervical** — Antecedentes de tamización y aspecto cervical · Toma, identificación de muestra y entrega de resultado
-- [ ] **Sangrado posmenopáusico** — Tiempo de menopausia, recurrencia y hormonas · Origen aparente y estudios endometriales disponibles
+- [ ] **Sangrado uterino anormal** — Patrón; Frecuencia; Volumen; Impacto funcional · Posibilidad de embarazo; Anemia; Antecedentes hemorrágicos
+- [ ] **Dolor pélvico** — Relación cíclica; Lateralidad; Dispareunia · Embarazo posible; Síntomas urinarios; Hallazgos pélvicos
+- [ ] **Flujo vaginal** — Características; Prurito; Olor; Dolor · Exposiciones; Embarazo; Pruebas realizadas
+- [ ] **Amenorrea** — Última menstruación; Ciclos previos; Gestación · Cambios ponderales; Ejercicio; Galactorrea; Fármacos
+- [ ] **Dismenorrea** — Inicio respecto a menarquia; Progresión; Incapacidad · Dolor fuera del ciclo; Respuesta previa
+- [ ] **Endometriosis** — Dolor cíclico intestinal; Dolor cíclico urinario; Dolor sexual · Imágenes; Cirugías; Objetivos reproductivos
+- [ ] **Infertilidad** — Tiempo de búsqueda; Antecedentes reproductivos · Ovulación; Factores tubáricos; Evaluación de la pareja
+- [ ] **Planificación familiar** — Deseo reproductivo; Preferencias; Experiencia previa · Elegibilidad evaluada; Opciones discutidas; Decisión libre
+- [ ] **Climaterio** — Último ciclo; Síntomas vasomotores; Síntomas genitourinarios · Impacto; Sangrado; Antecedentes relevantes
+- [ ] **Masa mamaria** — Lado; Cuadrante; Distancia al pezón; Evolución · Tamaño; Movilidad; Piel; Secreción; Ganglios
+- [ ] **Citología cervical** — Antecedentes de tamización; Aspecto cervical · Toma; Identificación de muestra; Entrega de resultado
+- [ ] **Sangrado posmenopáusico** — Tiempo de menopausia; Recurrencia; Hormonas · Origen aparente; Estudios endometriales disponibles
 
 ## Urgencias
 
-- [ ] **Ingreso a urgencias** — Hora de arribo, prioridad, procedencia y atención previa · Vía aérea, ventilación, perfusión, estado neurológico y exposición · Amenazas identificadas, tiempos de intervención y respuesta
-- [ ] **Dolor torácico** — Hora, carácter, irradiación, esfuerzo y síntomas asociados · Riesgo vascular, trombótico y antecedentes coronarios · Perfusión, pulsos, ECG y biomarcadores seriados con hora
-- [ ] **Disnea** — Inicio, posición, esfuerzo basal y síntomas asociados · Trabajo respiratorio, saturación y soporte al medirla · Auscultación, congestión y evolución del requerimiento de oxígeno
-- [ ] **Palpitaciones** — Inicio y fin, regularidad, duración y desencadenantes · Síncope, antecedentes familiares y ritmo documentado
-- [ ] **Síncope** — Postura, pródromos, testigos, duración y recuperación · Trauma asociado, cardiopatía, constantes y ECG
-- [ ] **Elevación tensional** — Mediciones repetidas, técnica y medicación habitual · Evidencia evaluada de lesión aguda de órgano
-- [ ] **Sospecha de ACV** — Última vez en estado basal, descubrimiento y fuente de la hora · Función previa, anticoagulación y última dosis · Glucemia, lateralidad, déficit seriado e imágenes con tiempos
-- [ ] **Convulsión** — Semiología por testigo, duración y recurrencia · Recuperación, focalidad, glucemia y adherencia
-- [ ] **Cefalea aguda** — Tiempo hasta máxima intensidad y cambio de patrón · Fiebre, trauma, embarazo, focalidad y meningismo
-- [ ] **Vértigo** — Duración, desencadenantes y síntomas auditivos · Marcha, nistagmo y signos neurológicos asociados
-- [ ] **Alteración de conciencia** — Estado basal, última interacción y exposiciones · Glasgow por componentes, pupilas, glucemia y focalidad
-- [ ] **Dolor abdominal** — Inicio, migración, irradiación, tránsito y síntomas urinarios · Cirugías, posibilidad de gestación y signos peritoneales
-- [ ] **Hemorragia digestiva** — Aspecto, cantidad, recurrencia y síncope · Perfusión, antitrombóticos, hepatopatía y hemoglobina seriada
-- [ ] **Vómito** — Contenido, frecuencia, tolerancia y diuresis · Hidratación, distensión y signos neurológicos
-- [ ] **Diarrea aguda** — Deposiciones, sangre, viajes y antibióticos · Balance de pérdidas y signos de deshidratación
-- [ ] **Cólico renal** — Irradiación, fiebre, diuresis y riñón único · Función renal y evidencia de obstrucción
-- [ ] **Dolor testicular agudo** — Hora exacta, náusea, trauma y episodios previos · Posición, edema, sensibilidad y tiempos de valoración
-- [ ] **Retención urinaria** — Última micción, síntomas previos y medicamentos · Globo, volumen medido y función renal
-- [ ] **Crisis asmática** — Desencadenante, rescate previo e ingresos críticos · Habla, esfuerzo, entrada de aire y respuesta seriada
-- [ ] **Exacerbación de EPOC** — Disnea y oxígeno basales, volumen y purulencia del esputo · Estado mental, ventilación y gases disponibles
-- [ ] **Anafilaxia** — Exposición y latencia, sistemas comprometidos · Vía aérea, perfusión y cronología de respuesta
-- [ ] **Hipoglucemia** — Última ingesta, fármacos y síntomas neuroglucopénicos · Glucemias con hora y recuperación clínica
-- [ ] **Crisis hiperglucémica** — Poliuria, vómito, omisiones y precipitantes · Perfusión, cetonas, gases, electrolitos y función renal
-- [ ] **Síndrome febril** — Día de enfermedad, viajes, contactos y exposiciones · Perfusión, foco aparente y disfunción orgánica evaluada
-- [ ] **Sospecha de sepsis** — Foco probable, factores del huésped y cronología · Perfusión, diuresis, conciencia y disfunción orgánica · Muestras, intervenciones y respuesta con hora
-- [ ] **Dengue** — Día de síntomas, defervescencia, dolor y vómitos · Sangrado, perfusión, diuresis y tendencia de hematocrito y plaquetas
-- [ ] **Malaria** — Zona y fechas de exposición, fiebre y tratamientos previos · Especie y parasitemia reportadas, compromiso sistémico
-- [ ] **Politrauma** — Mecanismo, energía, tiempos y atención prehospitalaria · Hemorragia, vía aérea, columna, ventilación y circulación · Neurología, exposición, temperatura y revisión secundaria
-- [ ] **Trauma craneoencefálico** — Mecanismo, amnesia, pérdida de conciencia, vómito y anticoagulación · Glasgow seriado por componentes, pupilas y déficit
-- [ ] **Trauma torácico** — Mecanismo, dolor y dificultad respiratoria · Simetría, ventilación, perfusión y lesiones asociadas
-- [ ] **Trauma abdominal** — Impacto, penetración, trayectoria y hora · Perfusión, abdomen seriado e imágenes disponibles
-- [ ] **Herida** — Tiempo, objeto, contaminación y estado vacunal · Sitio, dimensiones, profundidad y función neurovascular
-- [ ] **Quemadura** — Agente, tiempo de exposición y espacio cerrado · Extensión, método de cálculo, profundidad y zonas especiales
-- [ ] **Accidente ofídico** — Hora, lugar, descripción y medidas previas · Progresión del edema, sangrado, neurología y coagulación
-- [ ] **Mordedura animal** — Especie, circunstancias, localización y seguimiento posible del animal · Profundidad, exposición de mucosas y antecedentes vacunales
-- [ ] **Intoxicación** — Agente, formulación, cantidad estimada, vía y hora · Coexposiciones, intención, toxíndrome y ECG disponible
-- [ ] **Agitación aguda** — Inicio, amenazas inmediatas, sustancias y estado basal · Evaluación orgánica, medidas de desescalada y respuesta
-- [ ] **Riesgo suicida** — Ideación, intención, plan, acceso a medios e intentos previos · Apoyos, factores protectores, seguridad inmediata y acompañamiento
-- [ ] **Paro cardiorrespiratorio** — Colapso, testigos, inicio de maniobras y ritmo inicial · Cronología de ciclos, ritmos, descargas y medicación · Retorno circulatorio o finalización, fundamento y comunicación
-- [ ] **Observación** — Pregunta clínica pendiente y hora de ingreso · Parámetros vigilados, tendencia y criterios de destino
-- [ ] **Revaloración** — Tiempo desde evaluación previa e intervenciones · Cambios objetivos, resultados nuevos y decisión de destino
-- [ ] **Alta de urgencias** — Estado al egreso y fundamento del alta · Pendientes, responsable, alarmas explicadas y comprensión
+- [ ] **Ingreso a urgencias** — Hora de arribo; Prioridad; Procedencia; Atención previa · Vía aérea; Ventilación; Perfusión; Estado neurológico; Exposición · Amenazas identificadas; Tiempos de intervención; Respuesta
+- [ ] **Dolor torácico** — Hora; Carácter; Irradiación; Esfuerzo; Síntomas asociados · Riesgo vascular; Riesgo trombótico; Antecedentes coronarios · Perfusión; Pulsos; ECG; Biomarcadores seriados con hora
+- [ ] **Disnea** — Inicio; Posición; Esfuerzo basal; Síntomas asociados · Trabajo respiratorio; Saturación; Soporte al medirla · Auscultación; Congestión; Evolución del requerimiento de oxígeno
+- [ ] **Palpitaciones** — Inicio; Fin; Regularidad; Duración; Desencadenantes · Síncope; Antecedentes familiares; Ritmo documentado
+- [ ] **Síncope** — Postura; Pródromos; Testigos; Duración; Recuperación · Trauma asociado; Cardiopatía; Constantes; ECG
+- [ ] **Elevación tensional** — Mediciones repetidas; Técnica; Medicación habitual · Evidencia evaluada de lesión aguda de órgano
+- [ ] **Sospecha de ACV** — Última vez en estado basal; Descubrimiento; Fuente de la hora · Función previa; Anticoagulación; Última dosis · Glucemia; Lateralidad; Déficit seriado; Imágenes con tiempos
+- [ ] **Convulsión** — Semiología por testigo; Duración; Recurrencia · Recuperación; Focalidad; Glucemia; Adherencia
+- [ ] **Cefalea aguda** — Tiempo hasta máxima intensidad; Cambio de patrón · Fiebre; Trauma; Embarazo; Focalidad; Meningismo
+- [ ] **Vértigo** — Duración; Desencadenantes; Síntomas auditivos · Marcha; Nistagmo; Signos neurológicos asociados
+- [ ] **Alteración de conciencia** — Estado basal; Última interacción; Exposiciones · Glasgow ocular; Glasgow verbal; Glasgow motor; Pupilas; Glucemia; Focalidad
+- [ ] **Dolor abdominal** — Inicio; Migración; Irradiación; Tránsito; Síntomas urinarios · Cirugías; Posibilidad de gestación; Signos peritoneales
+- [ ] **Hemorragia digestiva** — Aspecto; Cantidad; Recurrencia; Síncope · Perfusión; Antitrombóticos; Hepatopatía; Hemoglobina seriada
+- [ ] **Vómito** — Contenido; Frecuencia; Tolerancia; Diuresis · Hidratación; Distensión; Signos neurológicos
+- [ ] **Diarrea aguda** — Deposiciones; Sangre; Viajes; Antibióticos · Balance de pérdidas; Signos de deshidratación
+- [ ] **Cólico renal** — Irradiación; Fiebre; Diuresis; Riñón único · Función renal; Evidencia de obstrucción
+- [ ] **Dolor testicular agudo** — Hora exacta; Náusea; Trauma; Episodios previos · Posición; Edema; Sensibilidad; Tiempos de valoración
+- [ ] **Retención urinaria** — Última micción; Síntomas previos; Medicamentos · Globo; Volumen medido; Función renal
+- [ ] **Crisis asmática** — Desencadenante; Rescate previo; Ingresos críticos · Habla; Esfuerzo; Entrada de aire; Respuesta seriada
+- [ ] **Exacerbación de EPOC** — Disnea basal; Oxígeno basal; Volumen del esputo; Purulencia del esputo · Estado mental; Ventilación; Gases disponibles
+- [ ] **Anafilaxia** — Exposición; Latencia; Sistemas comprometidos · Vía aérea; Perfusión; Cronología de respuesta
+- [ ] **Hipoglucemia** — Última ingesta; Fármacos; Síntomas neuroglucopénicos · Glucemias con hora; Recuperación clínica
+- [ ] **Crisis hiperglucémica** — Poliuria; Vómito; Omisiones; Precipitantes · Perfusión; Cetonas; Gases; Electrolitos; Función renal
+- [ ] **Síndrome febril** — Día de enfermedad; Viajes; Contactos; Exposiciones · Perfusión; Foco aparente; Disfunción orgánica evaluada
+- [ ] **Sospecha de sepsis** — Foco probable; Factores del huésped; Cronología · Perfusión; Diuresis; Conciencia; Disfunción orgánica · Muestras; Intervenciones; Respuesta con hora
+- [ ] **Dengue** — Día de síntomas; Defervescencia; Dolor; Vómitos · Sangrado; Perfusión; Diuresis; Tendencia de hematocrito; Tendencia de plaquetas
+- [ ] **Malaria** — Zona de exposición; Fechas de exposición; Fiebre; Tratamientos previos · Especie reportada; Parasitemia reportada; Compromiso sistémico
+- [ ] **Politrauma** — Mecanismo; Energía; Tiempos; Atención prehospitalaria · Hemorragia; Vía aérea; Columna; Ventilación; Circulación · Neurología; Exposición; Temperatura; Revisión secundaria
+- [ ] **Trauma craneoencefálico** — Mecanismo; Amnesia; Pérdida de conciencia; Vómito; Anticoagulación · Glasgow ocular; Glasgow verbal; Glasgow motor; Glasgow seriado; Pupilas; Déficit
+- [ ] **Trauma torácico** — Mecanismo; Dolor; Dificultad respiratoria · Simetría; Ventilación; Perfusión; Lesiones asociadas
+- [ ] **Trauma abdominal** — Impacto; Penetración; Trayectoria; Hora · Perfusión; Abdomen seriado; Imágenes disponibles
+- [ ] **Herida** — Tiempo; Objeto; Contaminación; Estado vacunal · Sitio; Dimensiones; Profundidad; Función neurovascular
+- [ ] **Quemadura** — Agente; Tiempo de exposición; Espacio cerrado · Extensión; Método de cálculo; Profundidad; Zonas especiales
+- [ ] **Accidente ofídico** — Hora; Lugar; Descripción; Medidas previas · Progresión del edema; Sangrado; Neurología; Coagulación
+- [ ] **Mordedura animal** — Especie; Circunstancias; Localización; Seguimiento posible del animal · Profundidad; Exposición de mucosas; Antecedentes vacunales
+- [ ] **Intoxicación** — Agente; Formulación; Cantidad estimada; Vía; Hora · Coexposiciones; Intención; Toxíndrome; ECG disponible
+- [ ] **Agitación aguda** — Inicio; Amenazas inmediatas; Sustancias; Estado basal · Evaluación orgánica; Medidas de desescalada; Respuesta
+- [ ] **Riesgo suicida** — Ideación; Intención; Plan; Acceso a medios; Intentos previos · Apoyos; Factores protectores; Seguridad inmediata; Acompañamiento
+- [ ] **Paro cardiorrespiratorio** — Colapso; Testigos; Inicio de maniobras; Ritmo inicial · Cronología de ciclos; Ritmos; Descargas; Medicación · Retorno circulatorio o finalización; Fundamento; Comunicación
+- [ ] **Observación** — Pregunta clínica pendiente; Hora de ingreso · Parámetros vigilados; Tendencia; Criterios de destino
+- [ ] **Revaloración** — Tiempo desde evaluación previa; Intervenciones · Cambios objetivos; Resultados nuevos; Decisión de destino
+- [ ] **Alta de urgencias** — Estado al egreso; Fundamento del alta · Pendientes; Responsable; Alarmas explicadas; Comprensión
 
 ## Pediatría
 
-- [ ] **Recién nacido** — Edad en horas, gestación, nacimiento y adaptación · Alimentación, peso, eliminación y tamizajes
-- [ ] **Ictericia neonatal** — Inicio en horas, edad gestacional y factores de hemólisis · Bilirrubina con edad al muestreo, peso e ingesta
-- [ ] **Fiebre en lactante** — Edad en días, temperatura máxima, método y vacunas · Apariencia, interacción, perfusión y alimentación
-- [ ] **Bronquiolitis** — Día de evolución, apneas y prematuridad · Tirajes, saturación, ingesta y diuresis
-- [ ] **Crup** — Tos, disfonía y estridor en reposo o con llanto · Retracciones, entrada de aire y estado de alerta
-- [ ] **Diarrea infantil** — Número y tipo de pérdidas, lactancia e ingesta · Peso, sed, ojos, pliegue, conciencia y diuresis
-- [ ] **Asma infantil** — Síntomas nocturnos, limitación y rescate · Técnica con dispositivo, esfuerzo y auscultación
-- [ ] **Convulsión febril** — Edad, temperatura, duración, focalidad y repetición · Retorno al basal, vacunación y exploración neurológica
-- [ ] **Exantema** — Secuencia fiebre-erupción, contactos y vacunas · Morfología, distribución, blanqueamiento y mucosas
-- [ ] **Desnutrición** — Historia alimentaria, enfermedad y acceso a alimentos · Antropometría, indicadores por edad y edema
-- [ ] **Crecimiento y desarrollo** — Curvas, alimentación, sueño y vacunas · Hitos por dominio, regresión y entorno familiar
-- [ ] **Lactancia** — Frecuencia, dolor y percepción de transferencia · Observación de toma, agarre, deglución y peso
-- [ ] **Dolor abdominal infantil** — Patrón, vómito, deposiciones y actividad · Hidratación, marcha, abdomen y región inguinal
-- [ ] **Sospecha de maltrato** — Relatos por fuente y compatibilidad con desarrollo · Lesiones objetivas, seguridad y rutas activadas
+- [ ] **Recién nacido** — Edad en horas; Gestación; Nacimiento; Adaptación · Alimentación; Peso; Eliminación; Tamizajes
+- [ ] **Ictericia neonatal** — Inicio en horas; Edad gestacional; Factores de hemólisis · Bilirrubina con edad al muestreo; Peso; Ingesta
+- [ ] **Fiebre en lactante** — Edad en días; Temperatura máxima; Método; Vacunas · Apariencia; Interacción; Perfusión; Alimentación
+- [ ] **Bronquiolitis** — Día de evolución; Apneas; Prematuridad · Tirajes; Saturación; Ingesta; Diuresis
+- [ ] **Crup** — Tos; Disfonía; Estridor en reposo o con llanto · Retracciones; Entrada de aire; Estado de alerta
+- [ ] **Diarrea infantil** — Número de pérdidas; Tipo de pérdidas; Lactancia; Ingesta · Peso; Sed; Ojos; Pliegue; Conciencia; Diuresis
+- [ ] **Asma infantil** — Síntomas nocturnos; Limitación; Rescate · Técnica con dispositivo; Esfuerzo; Auscultación
+- [ ] **Convulsión febril** — Edad; Temperatura; Duración; Focalidad; Repetición · Retorno al basal; Vacunación; Exploración neurológica
+- [ ] **Exantema** — Secuencia fiebre-erupción; Contactos; Vacunas · Morfología; Distribución; Blanqueamiento; Mucosas
+- [ ] **Desnutrición** — Historia alimentaria; Enfermedad; Acceso a alimentos · Antropometría; Indicadores por edad; Edema
+- [ ] **Crecimiento y desarrollo** — Curvas; Alimentación; Sueño; Vacunas · Hitos por dominio; Regresión; Entorno familiar
+- [ ] **Lactancia** — Frecuencia; Dolor; Percepción de transferencia · Observación de toma; Agarre; Deglución; Peso
+- [ ] **Dolor abdominal infantil** — Patrón; Vómito; Deposiciones; Actividad · Hidratación; Marcha; Abdomen; Región inguinal
+- [ ] **Sospecha de maltrato** — Relatos por fuente; Compatibilidad con desarrollo · Lesiones objetivas; Seguridad; Rutas activadas
 
 ## Medicina general
 
-- [ ] **Consulta externa** — Expectativa, síntoma principal y repercusión funcional · Problemas activos, prioridades compartidas y continuidad
-- [ ] **Hipertensión arterial** — Registro domiciliario, técnica y adherencia · Riesgo cardiovascular, función renal y daño de órgano evaluado
-- [ ] **Diabetes tipo 2** — Glucemias, hipoglucemias y HbA1c fechada · Evaluación renal, ocular, pies y metas individuales
-- [ ] **Dislipidemia** — Perfil lipídico fechado y antecedentes familiares · Riesgo global, causas secundarias y tolerancia
-- [ ] **Obesidad** — Trayectoria ponderal, alimentación, sueño y actividad · Antropometría, impacto metabólico y objetivos acordados
-- [ ] **Hipotiroidismo** — Síntomas, horario de toma e interacciones · TSH y T4 libre con fechas y contexto
-- [ ] **Infección urinaria** — Disuria, frecuencia, fiebre y dolor lumbar · Gestación, instrumentación y cultivos previos
-- [ ] **Infección respiratoria alta** — Cronología nasal, faríngea y de tos · Hidratación, orofaringe y esfuerzo respiratorio
-- [ ] **Tos persistente** — Duración, expectoración, hemoptisis y exposición · Pérdida de peso, medicamentos y estudios previos
-- [ ] **Reflujo** — Pirosis, regurgitación, disfagia y desencadenantes · Sangrado, pérdida ponderal y respuesta previa
-- [ ] **Dispepsia** — Saciedad, dolor epigástrico y uso de antiinflamatorios · Alarmas y estudios de Helicobacter disponibles
-- [ ] **Estreñimiento** — Frecuencia, consistencia, esfuerzo e inicio · Fármacos, sangrado, pérdida de peso y examen abdominal
-- [ ] **Lumbalgia** — Carga, irradiación, síntomas esfinterianos y sistémicos · Fuerza, sensibilidad, reflejos y limitación
-- [ ] **Fatiga** — Sueño, ánimo, esfuerzo y tiempo de evolución · Pérdidas, cambios ponderales y repercusión diaria
+- [ ] **Consulta externa** — Expectativa; Síntoma principal; Repercusión funcional · Problemas activos; Prioridades compartidas; Continuidad
+- [ ] **Hipertensión arterial** — Registro domiciliario; Técnica; Adherencia · Riesgo cardiovascular; Función renal; Daño de órgano evaluado
+- [ ] **Diabetes tipo 2** — Glucemias; Hipoglucemias; HbA1c fechada · Evaluación renal; Evaluación ocular; Evaluación de los pies; Metas individuales
+- [ ] **Dislipidemia** — Perfil lipídico fechado; Antecedentes familiares · Riesgo global; Causas secundarias; Tolerancia
+- [ ] **Obesidad** — Trayectoria ponderal; Alimentación; Sueño; Actividad · Antropometría; Impacto metabólico; Objetivos acordados
+- [ ] **Hipotiroidismo** — Síntomas; Horario de toma; Interacciones · TSH; T4 libre; Fechas y contexto
+- [ ] **Infección urinaria** — Disuria; Frecuencia; Fiebre; Dolor lumbar · Gestación; Instrumentación; Cultivos previos
+- [ ] **Infección respiratoria alta** — Síntomas nasales; Síntomas faríngeos; Tos · Hidratación; Orofaringe; Esfuerzo respiratorio
+- [ ] **Tos persistente** — Duración; Expectoración; Hemoptisis; Exposición · Pérdida de peso; Medicamentos; Estudios previos
+- [ ] **Reflujo** — Pirosis; Regurgitación; Disfagia; Desencadenantes · Sangrado; Pérdida ponderal; Respuesta previa
+- [ ] **Dispepsia** — Saciedad; Dolor epigástrico; Uso de antiinflamatorios · Alarmas; Estudios de Helicobacter disponibles
+- [ ] **Estreñimiento** — Frecuencia; Consistencia; Esfuerzo; Inicio · Fármacos; Sangrado; Pérdida de peso; Examen abdominal
+- [ ] **Lumbalgia** — Carga; Irradiación; Síntomas esfinterianos; Síntomas sistémicos · Fuerza; Sensibilidad; Reflejos; Limitación
+- [ ] **Fatiga** — Sueño; Ánimo; Esfuerzo; Tiempo de evolución · Pérdidas; Cambios ponderales; Repercusión diaria
 
 ## Medicina interna
 
-- [ ] **Insuficiencia cardíaca** — Clase funcional, ortopnea y cambio de peso · Perfusión, congestión, función ventricular y renal
-- [ ] **Fibrilación auricular** — Inicio, carga sintomática y ritmo previo · Frecuencia, riesgo embólico, sangrado y anticoagulación
-- [ ] **Neumonía** — Inicio, aspiración, antibióticos y contexto de adquisición · Oxigenación, imágenes y gravedad documentada
-- [ ] **Tuberculosis** — Síntomas, contactos y antecedentes de tratamiento · Microbiología, sensibilidad, adherencia y seguimiento
-- [ ] **Enfermedad renal crónica** — Creatinina basal, tendencia, filtrado y albuminuria · Volemia, electrolitos, anemia y nefrotóxicos
-- [ ] **Lesión renal aguda** — Cronología de creatinina y diuresis por intervalo · Perfusión, exposiciones y obstrucción evaluada
-- [ ] **Cirrosis** — Etiología y descompensaciones previas · Ascitis, conciencia, sangrado y función sintética
-- [ ] **Anemia** — Pérdidas, dieta, síntomas y transfusiones · Índices eritrocitarios, reticulocitos y estudios de hierro
-- [ ] **Trombosis venosa** — Lado, extensión, inmovilización y antecedentes · Asimetría, signos pulmonares y ecografía
-- [ ] **Anticoagulación** — Indicación, duración, última dosis e interacciones · Sangrado, trombosis y controles pertinentes
+- [ ] **Insuficiencia cardíaca** — Clase funcional; Ortopnea; Cambio de peso · Perfusión; Congestión; Función ventricular; Función renal
+- [ ] **Fibrilación auricular** — Inicio; Carga sintomática; Ritmo previo · Frecuencia; Riesgo embólico; Sangrado; Anticoagulación
+- [ ] **Neumonía** — Inicio; Aspiración; Antibióticos; Contexto de adquisición · Oxigenación; Imágenes; Gravedad documentada
+- [ ] **Tuberculosis** — Síntomas; Contactos; Antecedentes de tratamiento · Microbiología; Sensibilidad; Adherencia; Seguimiento
+- [ ] **Enfermedad renal crónica** — Creatinina basal; Tendencia; Filtrado; Albuminuria · Volemia; Electrolitos; Anemia; Nefrotóxicos
+- [ ] **Lesión renal aguda** — Cronología de creatinina; Diuresis por intervalo · Perfusión; Exposiciones; Obstrucción evaluada
+- [ ] **Cirrosis** — Etiología; Descompensaciones previas · Ascitis; Conciencia; Sangrado; Función sintética
+- [ ] **Anemia** — Pérdidas; Dieta; Síntomas; Transfusiones · Índices eritrocitarios; Reticulocitos; Estudios de hierro
+- [ ] **Trombosis venosa** — Lado; Extensión; Inmovilización; Antecedentes · Asimetría; Signos pulmonares; Ecografía
+- [ ] **Anticoagulación** — Indicación; Duración; Última dosis; Interacciones · Sangrado; Trombosis; Controles pertinentes
 
 ## Cirugía
 
-- [ ] **Sospecha de apendicitis** — Migración, anorexia, vómito y fiebre · Dolor localizado, irritación peritoneal e imágenes
-- [ ] **Dolor biliar** — Relación alimentaria, duración, fiebre e ictericia · Hipocondrio derecho, perfil hepático y ecografía
-- [ ] **Obstrucción intestinal** — Últimos gases, deposición, vómito y cirugías · Distensión, hernias, peritonismo e imágenes
-- [ ] **Hernia** — Sitio, crecimiento, dolor y reductibilidad referida · Defecto, piel y datos obstructivos
-- [ ] **Valoración preoperatoria** — Procedimiento, urgencia y antecedentes anestésicos · Capacidad funcional, riesgos y pendientes
-- [ ] **Control posoperatorio** — Operación, fecha, ingesta y tránsito · Herida, drenajes, dolor y recuperación funcional
+- [ ] **Sospecha de apendicitis** — Migración; Anorexia; Vómito; Fiebre · Dolor localizado; Irritación peritoneal; Imágenes
+- [ ] **Dolor biliar** — Relación alimentaria; Duración; Fiebre; Ictericia · Hipocondrio derecho; Perfil hepático; Ecografía
+- [ ] **Obstrucción intestinal** — Últimos gases; Última deposición; Vómito; Cirugías · Distensión; Hernias; Peritonismo; Imágenes
+- [ ] **Hernia** — Sitio; Crecimiento; Dolor; Reductibilidad referida · Defecto; Piel; Datos obstructivos
+- [ ] **Valoración preoperatoria** — Procedimiento; Urgencia; Antecedentes anestésicos · Capacidad funcional; Riesgos; Pendientes
+- [ ] **Control posoperatorio** — Operación; Fecha; Ingesta; Tránsito · Herida; Drenajes; Dolor; Recuperación funcional
 
 ## Ortopedia
 
-- [ ] **Fractura** — Mecanismo, lateralidad y hora · Piel, alineación, estado neurovascular antes y después e imágenes
-- [ ] **Esguince de tobillo** — Dirección del trauma y capacidad de apoyo · Dolor óseo localizado, edema y estabilidad
-- [ ] **Dolor de rodilla** — Giro, bloqueo, inestabilidad y derrame · Arcos, interlínea y pruebas toleradas
-- [ ] **Hombro doloroso** — Trauma, dominancia y dolor nocturno · Movilidad activa y pasiva, fuerza y cuello
-- [ ] **Luxación** — Articulación, mecanismo y episodios previos · Deformidad, evaluación neurovascular seriada y control radiológico
+- [ ] **Fractura** — Mecanismo; Lateralidad; Hora · Piel; Alineación; Estado neurovascular antes; Estado neurovascular después; Imágenes
+- [ ] **Esguince de tobillo** — Dirección del trauma; Capacidad de apoyo · Dolor óseo localizado; Edema; Estabilidad
+- [ ] **Dolor de rodilla** — Giro; Bloqueo; Inestabilidad; Derrame · Arcos; Interlínea; Pruebas toleradas
+- [ ] **Hombro doloroso** — Trauma; Dominancia; Dolor nocturno · Movilidad activa; Movilidad pasiva; Fuerza; Cuello
+- [ ] **Luxación** — Articulación; Mecanismo; Episodios previos · Deformidad; Evaluación neurovascular seriada; Control radiológico
 
 ## Salud mental
 
-- [ ] **Depresión** — Ánimo, anhedonia, sueño, duración y funcionamiento · Suicidalidad, episodios de activación y apoyos
-- [ ] **Ansiedad** — Preocupaciones, síntomas somáticos y evitación · Impacto, estimulantes y estrategias de afrontamiento
-- [ ] **Psicosis** — Inicio, percepciones, creencias y sustancias · Organización, juicio, riesgo y red de cuidado
-- [ ] **Manía** — Sueño, energía, impulsividad y conductas de riesgo · Curso episódico, conciencia de enfermedad y seguridad
-- [ ] **Consumo de sustancias** — Sustancia, cantidad, vía, frecuencia y último consumo · Abstinencia previa, consecuencias y disposición al cambio
-- [ ] **Insomnio** — Horarios, latencia, despertares y siestas · Somnolencia diurna, ronquido y sustancias
+- [ ] **Depresión** — Ánimo; Anhedonia; Sueño; Duración; Funcionamiento · Suicidalidad; Episodios de activación; Apoyos
+- [ ] **Ansiedad** — Preocupaciones; Síntomas somáticos; Evitación · Impacto; Estimulantes; Estrategias de afrontamiento
+- [ ] **Psicosis** — Inicio; Percepciones; Creencias; Sustancias · Organización; Juicio; Riesgo; Red de cuidado
+- [ ] **Manía** — Sueño; Energía; Impulsividad; Conductas de riesgo · Curso episódico; Conciencia de enfermedad; Seguridad
+- [ ] **Consumo de sustancias** — Sustancia; Cantidad; Vía; Frecuencia; Último consumo · Abstinencia previa; Consecuencias; Disposición al cambio
+- [ ] **Insomnio** — Horarios; Latencia; Despertares; Siestas · Somnolencia diurna; Ronquido; Sustancias
 
 ## Neurología
 
-- [ ] **Migraña** — Días de cefalea al mes, aura y discapacidad · Cambio de patrón y días de uso de analgésicos
-- [ ] **Epilepsia** — Tipos de eventos, frecuencia y última crisis · Adherencia, efectos adversos y seguridad
-- [ ] **Deterioro cognitivo** — Cambio respecto al basal por informante · Autonomía, dominios afectados y pruebas realizadas
-- [ ] **Neuropatía** — Distribución, progresión y síntomas autonómicos · Fuerza, reflejos, sensibilidad y marcha
+- [ ] **Migraña** — Días de cefalea al mes; Aura; Discapacidad · Cambio de patrón; Días de uso de analgésicos
+- [ ] **Epilepsia** — Tipos de eventos; Frecuencia; Última crisis · Adherencia; Efectos adversos; Seguridad
+- [ ] **Deterioro cognitivo** — Cambio respecto al basal; Informante · Autonomía; Dominios afectados; Pruebas realizadas
+- [ ] **Neuropatía** — Distribución; Progresión; Síntomas autonómicos · Fuerza; Reflejos; Sensibilidad; Marcha
 
 ## Dermatología
 
-- [ ] **Dermatitis** — Prurito, contactos y exposición laboral · Lesión primaria, extensión y sobreinfección evaluada
-- [ ] **Acné** — Curso, tratamientos y repercusión emocional · Comedones, inflamación, distribución y cicatrices
-- [ ] **Lesión pigmentada** — Cambio temporal, sangrado y riesgo solar · Medidas, bordes, color y dermatoscopia disponible
-- [ ] **Celulitis cutánea** — Puerta de entrada, progresión y síntomas sistémicos · Extensión medida, dolor, fluctuación y perfusión
-- [ ] **Úlcera crónica** — Duración, presión, diabetes y componente vascular · Dimensiones, lecho, exudado, bordes y pulsos
+- [ ] **Dermatitis** — Prurito; Contactos; Exposición laboral · Lesión primaria; Extensión; Sobreinfección evaluada
+- [ ] **Acné** — Curso; Tratamientos; Repercusión emocional · Comedones; Inflamación; Distribución; Cicatrices
+- [ ] **Lesión pigmentada** — Cambio temporal; Sangrado; Riesgo solar · Medidas; Bordes; Color; Dermatoscopia disponible
+- [ ] **Celulitis cutánea** — Puerta de entrada; Progresión; Síntomas sistémicos · Extensión medida; Dolor; Fluctuación; Perfusión
+- [ ] **Úlcera crónica** — Duración; Presión; Diabetes; Componente vascular · Dimensiones; Lecho; Exudado; Bordes; Pulsos
 
 ## Oftalmología
 
-- [ ] **Ojo rojo** — Dolor, fotofobia, secreción y lentes de contacto · Agudeza por ojo, pupilas y córnea
-- [ ] **Pérdida visual** — Hora, lateralidad, campo, destellos y dolor · Agudeza, pupilas y fondo si evaluado
-- [ ] **Trauma ocular** — Agente, velocidad, protección y exposición química · Visión por ojo, lesiones visibles y limitaciones del examen
+- [ ] **Ojo rojo** — Dolor; Fotofobia; Secreción; Lentes de contacto · Agudeza ojo derecho; Agudeza ojo izquierdo; Pupilas; Córnea
+- [ ] **Pérdida visual** — Hora; Lateralidad; Campo; Destellos; Dolor · Agudeza; Pupilas; Fondo de ojo
+- [ ] **Trauma ocular** — Agente; Velocidad; Protección; Exposición química · Visión ojo derecho; Visión ojo izquierdo; Lesiones visibles; Limitaciones del examen
 
 ## Otorrinolaringología
 
-- [ ] **Otalgia** — Lateralidad, secreción, fiebre e hipoacusia · Trago, mastoides, conducto y membrana
-- [ ] **Epistaxis** — Lado, duración, recurrencia y antitrombóticos · Perfusión, punto visible y sangrado posterior evaluado
-- [ ] **Faringitis** — Odinofagia, tos, fiebre y tolerancia a líquidos · Voz, apertura oral, amígdalas y ganglios
-- [ ] **Hipoacusia** — Inicio súbito o gradual, lado, tinnitus y vértigo · Otoscopia y pruebas auditivas disponibles
+- [ ] **Otalgia** — Lateralidad; Secreción; Fiebre; Hipoacusia · Trago; Mastoides; Conducto; Membrana
+- [ ] **Epistaxis** — Lado; Duración; Recurrencia; Antitrombóticos · Perfusión; Punto visible; Sangrado posterior evaluado
+- [ ] **Faringitis** — Odinofagia; Tos; Fiebre; Tolerancia a líquidos · Voz; Apertura oral; Amígdalas; Ganglios
+- [ ] **Hipoacusia** — Inicio {súbito/gradual}; Lado; Tinnitus; Vértigo · Otoscopia; Pruebas auditivas disponibles
 
 ## Urología
 
-- [ ] **Síntomas prostáticos** — Chorro, nocturia, urgencia y vaciamiento · Impacto, retención, examen y residuo disponible
-- [ ] **Hematuria** — Visible o microscópica, coágulos, dolor y tabaquismo · Retención, función renal y sedimento
-- [ ] **Disfunción eréctil** — Inicio, contexto, deseo y erecciones espontáneas · Factores vasculares, medicamentos e impacto
+- [ ] **Síntomas prostáticos** — Chorro; Nocturia; Urgencia; Vaciamiento · Impacto; Retención; Examen; Residuo disponible
+- [ ] **Hematuria** — Tipo {visible/microscópica}; Coágulos; Dolor; Tabaquismo · Retención; Función renal; Sedimento
+- [ ] **Disfunción eréctil** — Inicio; Contexto; Deseo; Erecciones espontáneas · Factores vasculares; Medicamentos; Impacto
 
 ## Atención primaria
 
-- [ ] **Primera infancia** — Cuidado, alimentación, vacunas y desarrollo · Vínculo, salud oral y entorno protector
-- [ ] **Infancia** — Aprendizaje, alimentación y actividad · Crecimiento, visión, audición y convivencia
-- [ ] **Adolescencia** — Espacio confidencial, escolaridad y vínculos · Salud mental, sexualidad, sustancias y protección
-- [ ] **Juventud** — Proyecto vital, trabajo y redes · Salud sexual, hábitos y riesgos psicosociales
-- [ ] **Adultez** — Hábitos, ocupación y antecedentes familiares · Riesgo cardiometabólico y tamizajes individualizados
-- [ ] **Vejez** — Autonomía, caídas, cognición y polifarmacia · Fragilidad, nutrición y carga del cuidador
-- [ ] **Visita domiciliaria** — Motivo, cuidador y condiciones del hogar · Movilidad, acceso a medicamentos y barreras
-- [ ] **Consulta rural** — Vereda, tiempo de traslado y conectividad · Recursos locales, transporte y continuidad acordada
-- [ ] **Teleconsulta** — Modalidad, ubicación, consentimiento y calidad de conexión · Datos autorreportados, hallazgos observables y límites remotos
+- [ ] **Primera infancia** — Cuidado; Alimentación; Vacunas; Desarrollo · Vínculo; Salud oral; Entorno protector
+- [ ] **Infancia** — Aprendizaje; Alimentación; Actividad · Crecimiento; Visión; Audición; Convivencia
+- [ ] **Adolescencia** — Espacio confidencial; Escolaridad; Vínculos · Salud mental; Sexualidad; Sustancias; Protección
+- [ ] **Juventud** — Proyecto vital; Trabajo; Redes · Salud sexual; Hábitos; Riesgos psicosociales
+- [ ] **Adultez** — Hábitos; Ocupación; Antecedentes familiares · Riesgo cardiometabólico; Tamizajes individualizados
+- [ ] **Vejez** — Autonomía; Caídas; Cognición; Polifarmacia · Fragilidad; Nutrición; Carga del cuidador
+- [ ] **Visita domiciliaria** — Motivo; Cuidador; Condiciones del hogar · Movilidad; Acceso a medicamentos; Barreras
+- [ ] **Consulta rural** — Vereda; Tiempo de traslado; Conectividad · Recursos locales; Transporte; Continuidad acordada
+- [ ] **Teleconsulta** — Modalidad; Ubicación; Consentimiento; Calidad de conexión · Datos autorreportados; Hallazgos observables; Límites remotos
 
 ## Hospitalización
 
-- [ ] **Ingreso hospitalario** — Justificación de estancia, procedencia y estado basal · Conciliación farmacológica, riesgos y problemas priorizados
-- [ ] **Evolución SOAP** — Subjetivo y eventos del turno · Objetivo, balance y tendencias por sistema
-- [ ] **Entrega de turno** — Situación, antecedentes críticos y soportes · Tareas con hora, responsable y contingencias
-- [ ] **Interconsulta** — Pregunta específica y prioridad · Estudios relevantes, respuesta y acuerdos
-- [ ] **Remisión** — Razón, capacidad requerida y aceptación · Estado al traslado, soporte, transporte y acompañante
-- [ ] **Epicrisis** — Fechas, diagnósticos y curso por problemas · Procedimientos, complicaciones y conciliación al alta · Pendientes, citas, responsable y alarmas comunicadas
+- [ ] **Ingreso hospitalario** — Justificación de estancia; Procedencia; Estado basal · Conciliación farmacológica; Riesgos; Problemas priorizados
+- [ ] **Evolución SOAP** — Subjetivo; Eventos del turno · Objetivo; Balance; Tendencias por sistema
+- [ ] **Entrega de turno** — Situación; Antecedentes críticos; Soportes · Tareas con hora; Responsable; Contingencias
+- [ ] **Interconsulta** — Pregunta específica; Prioridad · Estudios relevantes; Respuesta; Acuerdos
+- [ ] **Remisión** — Razón; Capacidad requerida; Aceptación · Estado al traslado; Soporte; Transporte; Acompañante
+- [ ] **Epicrisis** — Fechas; Diagnósticos; Curso por problemas · Procedimientos; Complicaciones; Conciliación al alta · Pendientes; Citas; Responsable; Alarmas comunicadas
 
 ## Procedimientos
 
-- [ ] **Sutura** — Herida, exploración, irrigación y anestesia · Planos, material, número de puntos y función distal
-- [ ] **Retiro de puntos** — Fecha de cierre y evolución · Estado de bordes, puntos retirados y restantes
-- [ ] **Drenaje de absceso** — Sitio, extensión, abordaje y analgesia · Contenido, muestra, drenaje y cobertura
-- [ ] **Sondaje vesical** — Indicación, dispositivo, calibre e intentos · Volumen inicial, aspecto, fijación y tolerancia
-- [ ] **Sonda enteral** — Vía, calibre y longitud externa · Verificación de ubicación, resultado y fijación
-- [ ] **Acceso venoso central** — Sitio, lado, guía, barrera e intentos · Catéter, profundidad, fijación y verificación
-- [ ] **Intubación** — Indicación, evaluación de vía aérea y preparación · Dispositivo, intentos, calibre, profundidad y confirmación
-- [ ] **Punción lumbar** — Indicación, riesgos evaluados, nivel y posición · Presión si medida, aspecto, tubos y destino de muestras
-- [ ] **Inmovilización** — Lesión, lado, material y posición · Estado neurovascular previo y posterior, ajuste y cuidados
-- [ ] **Inserción de DIU** — Elección, evaluación de embarazo y hallazgos · Modelo, lote, medición uterina, técnica e hilos
-- [ ] **Retiro de DIU** — Motivo, hilos y localización · Técnica, integridad del dispositivo y plan reproductivo
-- [ ] **Inserción de implante** — Elección, brazo, sitio y anestesia · Producto, lote, palpación posterior y fecha prevista de retiro
-- [ ] **Retiro de implante** — Localización, palpabilidad y anestesia · Técnica, integridad, cierre y anticoncepción posterior
+- [ ] **Sutura** — Herida; Exploración; Irrigación; Anestesia · Planos; Material; Número de puntos; Función distal
+- [ ] **Retiro de puntos** — Fecha de cierre; Evolución · Estado de bordes; Puntos retirados; Puntos restantes
+- [ ] **Drenaje de absceso** — Sitio; Extensión; Abordaje; Analgesia · Contenido; Muestra; Drenaje; Cobertura
+- [ ] **Sondaje vesical** — Indicación; Dispositivo; Calibre; Intentos · Volumen inicial; Aspecto; Fijación; Tolerancia
+- [ ] **Sonda enteral** — Vía; Calibre; Longitud externa · Verificación de ubicación; Resultado; Fijación
+- [ ] **Acceso venoso central** — Sitio; Lado; Guía; Barrera; Intentos · Catéter; Profundidad; Fijación; Verificación
+- [ ] **Intubación** — Indicación; Evaluación de vía aérea; Preparación · Dispositivo; Intentos; Calibre; Profundidad; Confirmación
+- [ ] **Punción lumbar** — Indicación; Riesgos evaluados; Nivel; Posición · Presión de apertura; Aspecto; Tubos; Destino de muestras
+- [ ] **Inmovilización** — Lesión; Lado; Material; Posición · Estado neurovascular previo; Estado neurovascular posterior; Ajuste; Cuidados
+- [ ] **Inserción de DIU** — Elección; Evaluación de embarazo; Hallazgos · Modelo; Lote; Medición uterina; Técnica; Hilos
+- [ ] **Retiro de DIU** — Motivo; Hilos; Localización · Técnica; Integridad del dispositivo; Plan reproductivo
+- [ ] **Inserción de implante** — Elección; Brazo; Sitio; Anestesia · Producto; Lote; Palpación posterior; Fecha prevista de retiro
+- [ ] **Retiro de implante** — Localización; Palpabilidad; Anestesia · Técnica; Integridad; Cierre; Anticoncepción posterior
 
 ## Documentación clínica
 
-- [ ] **Consentimiento informado** — Capacidad, intervención, beneficios, riesgos y alternativas explicadas · Preguntas, comprensión, decisión y constancia de firmas
-- [ ] **Rechazo de intervención** — Intervención propuesta y motivo expresado · Capacidad, consecuencias explicadas, alternativas y decisión
-- [ ] **Retiro voluntario** — Estado clínico, capacidad y razones en palabras del paciente · Riesgos explicados, opciones ofrecidas y condiciones de salida
-- [ ] **Descripción de lesiones** — Relato textual, fuente, fecha y mecanismo referido · Ubicación anatómica, forma, medidas y características objetivas
-- [ ] **Nota de fallecimiento** — Circunstancias, hora de valoración y hallazgos de constatación · Hora consignada, comunicación y actuaciones institucionales
+- [ ] **Consentimiento informado** — Capacidad; Intervención; Beneficios; Riesgos; Alternativas · Preguntas; Comprensión; Decisión; Constancia de firmas
+- [ ] **Rechazo de intervención** — Intervención propuesta; Motivo expresado · Capacidad; Consecuencias explicadas; Alternativas; Decisión
+- [ ] **Retiro voluntario** — Estado clínico; Capacidad; Razones en palabras del paciente · Riesgos explicados; Opciones ofrecidas; Condiciones de salida
+- [ ] **Descripción de lesiones** — Relato textual; Fuente; Fecha; Mecanismo referido · Ubicación anatómica; Forma; Medidas; Características objetivas
+- [ ] **Nota de fallecimiento** — Circunstancias; Hora de valoración; Hallazgos de constatación · Hora consignada; Comunicación; Actuaciones institucionales
 
 ## Cuidados paliativos
 
-- [ ] **Valoración paliativa** — Trayectoria, funcionalidad y carga de síntomas · Valores, preferencias, decisiones previas y cuidador
-- [ ] **Dolor oncológico** — Localización, mecanismo probable, intensidad e irrupciones · Rescates usados, alivio, efectos adversos y función
-- [ ] **Fin de vida** — Cambios recientes, confort y capacidad de comunicación · Objetivos acordados, representante y apoyo familiar
+- [ ] **Valoración paliativa** — Trayectoria; Funcionalidad; Carga de síntomas · Valores; Preferencias; Decisiones previas; Cuidador
+- [ ] **Dolor oncológico** — Localización; Mecanismo probable; Intensidad; Irrupciones · Rescates usados; Alivio; Efectos adversos; Función
+- [ ] **Fin de vida** — Cambios recientes; Confort; Capacidad de comunicación · Objetivos acordados; Representante; Apoyo familiar
 
 ## Medicina estética
 
-- [ ] **Valoración facial** — Expectativas, procedimientos previos y productos implantados · Anatomía, asimetrías, piel y consentimiento fotográfico
-- [ ] **Toxina botulínica** — Producto, lote, dilución y unidades documentadas por sitio · Mapa anatómico, respuesta inmediata e incidencias
-- [ ] **Relleno dérmico** — Producto, lote, volumen por zona, plano e instrumento · Dolor, perfusión, coloración y síntomas visuales
-- [ ] **Control estético** — Intervalo, cambios percibidos y eventos adversos · Comparación objetiva, simetría y satisfacción
+- [ ] **Valoración facial** — Expectativas; Procedimientos previos; Productos implantados · Anatomía; Asimetrías; Piel; Consentimiento fotográfico
+- [ ] **Toxina botulínica** — Producto; Lote; Dilución; Unidades documentadas por sitio · Mapa anatómico; Respuesta inmediata; Incidencias
+- [ ] **Relleno dérmico** — Producto; Lote; Volumen por zona; Plano; Instrumento · Dolor; Perfusión; Coloración; Síntomas visuales
+- [ ] **Control estético** — Intervalo; Cambios percibidos; Eventos adversos · Comparación objetiva; Simetría; Satisfacción
+
+## Neonatología
+
+Formatos aportados por Santiago Polo el 30 de diciembre de 2026 (documentos «2023», en uso en un hospital de nivel 4), transcritos casilla por casilla en `lib/core/consultorio/notas/modelos_neonatales.dart`.
+
+- [ ] **Valoración del recién nacido**
+- [ ] **Historia clínica de ingreso neonatal**
+- [ ] **Evolución diaria neonatal**
+- [ ] **Egreso del recién nacido**
+
+Puntos por decidir antes de cerrarlos:
+
+1. «Vitamina K 0.1 ml IM» indica volumen sin concentración ni miligramos.
+2. La exposición diaria del bebé a la luz del día (antes de las 10 a. m. y después de las 4 p. m., 10 minutos por lado): contrastar con la recomendación vigente de evitar el sol directo en menores de 6 meses.
+3. «Paladar íntegro» venía escrito como hallazgo; aquí es una casilla, para no afirmar lo que no se examinó.
+4. Las menciones a la institución de origen (laboratorio y sistema de historia) se escribieron en genérico: el sitio es público.
+
+## Cuidado intensivo
+
+Formatos nuevos de nivel 4 (`lib/core/consultorio/notas/modelos_uci.dart`), redactados para esta biblioteca con la estructura de la evolución y el ingreso neonatales. No vienen de una institución: necesitan revisión de un intensivista.
+
+- [ ] **Ingreso a UCI de adultos**
+- [ ] **Evolución diaria UCI de adultos**
+- [ ] **Ingreso a UCI pediátrica**
+- [ ] **Evolución diaria UCI pediátrica**
+- [ ] **Egreso o traslado desde UCI**

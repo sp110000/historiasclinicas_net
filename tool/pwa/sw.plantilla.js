@@ -21,6 +21,8 @@ const ARCHIVOS_MOTOR = __ARCHIVOS_MOTOR__;
 const CACHE_APP = `hc-app-${VERSION}`;
 const CACHE_MOTOR = `hc-motor-${MOTOR}`;
 const CABECERA_HUELLA = 'x-hc-huella';
+/** Carpetas con su propio index.html, que se abren con o sin barra final. */
+const CARPETAS = ['calculadoras', 'plantillas'];
 
 const absoluta = (ruta) => new URL(ruta, self.registration.scope).href;
 /** Ruta dentro del sitio, sin "?…" ("" es index.html); null si es de fuera. */
@@ -31,7 +33,7 @@ const relativa = (url) => {
     return null;
   }
   const ruta = u.pathname.substring(alcance.pathname.length);
-  if (ruta === 'calculadoras/') return 'calculadoras/index.html';
+  if (CARPETAS.some((c) => ruta === `${c}/`)) return `${ruta}index.html`;
   return ruta || 'index.html';
 };
 const huellaDe = (ruta) => ARCHIVOS[ruta] ?? ARCHIVOS_MOTOR[ruta] ?? null;
@@ -141,8 +143,8 @@ self.addEventListener('fetch', (evento) => {
   if (pedido.method !== 'GET') return;
   const ruta = relativa(pedido.url);
   // Conservar la barra final para que los recursos relativos funcionen sin red.
-  if (ruta === 'calculadoras' && pedido.mode === 'navigate') {
-    evento.respondWith(Response.redirect(absoluta('calculadoras/'), 302));
+  if (CARPETAS.includes(ruta) && pedido.mode === 'navigate') {
+    evento.respondWith(Response.redirect(absoluta(`${ruta}/`), 302));
     return;
   }
   // De otro sitio o que no es de la app (sw.js, …): no se toca.
