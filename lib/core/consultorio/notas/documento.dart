@@ -208,7 +208,7 @@ String redactarSeccion(
   String una(Casilla c) {
     final t = v(c.clave);
     // La unidad no se repite si ya se escribió, ni va tras «No evaluado».
-    final unidad = c.unidad.isNotEmpty && RegExp(r'^[\d.,/ ]+$').hasMatch(t);
+    final unidad = c.unidad.isNotEmpty && RegExp(r'^[\d.,/+ ]+$').hasMatch(t);
     return '${c.etiqueta}: $t${unidad ? ' ${c.unidad}' : ''}';
   }
 

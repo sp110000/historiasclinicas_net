@@ -212,4 +212,50 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Otra'), findsOneWidget);
   });
+
+  testWidgets('Los cálculos se ofrecen, no se escriben solos', (t) async {
+    t.view
+      ..physicalSize = const Size(800, 9000)
+      ..devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    await abrir(t, '/rningreso', 'Historia clínica de ingreso neonatal');
+    Finder campo(String e) => find.widgetWithText(TextFormField, e).first;
+    String texto(String e) =>
+        t.widget<TextFormField>(campo(e)).controller!.text;
+    await t.enterText(campo('Fecha de nacimiento'), '01122026');
+    await t.enterText(campo('Fecha de ingreso'), '04122026');
+    await t.pumpAndSettle();
+    expect(texto('Fecha de nacimiento'), '01/12/2026');
+    expect(texto('Edad al ingreso'), '');
+    await tocar(t, find.text('Usar 3, por las fechas'));
+    expect(texto('Edad al ingreso'), '3');
+    await t.enterText(campo('Edad al ingreso'), '5');
+    await t.pumpAndSettle();
+    expect(texto('Edad al ingreso'), '5');
+    expect(find.text('Por las fechas da 3. Verifica.'), findsOneWidget);
+  });
+
+  testWidgets('«Lo vacío, no evaluado» respeta lo escrito', (t) async {
+    t.view
+      ..physicalSize = const Size(800, 9000)
+      ..devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    await abrir(t, '/rnegreso', 'Egreso del recién nacido');
+    await t.enterText(
+      find.widgetWithText(TextFormField, 'Tono').first,
+      'Dato ficticio',
+    );
+    await t.pumpAndSettle();
+    await tocar(t, find.text('Lo vacío, no evaluado').first);
+    String texto(String e) => t
+        .widget<TextFormField>(find.widgetWithText(TextFormField, e).first)
+        .controller!
+        .text;
+    expect(texto('Tono'), 'Dato ficticio');
+    expect(texto('Succión'), 'No evaluado');
+    // Las demás secciones no cambian.
+    expect(texto('Puntuación total'), '');
+  });
 }

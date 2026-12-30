@@ -5,10 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../app/tema.dart';
+import '../../../core/consultorio/notas/calculos.dart';
 import '../../../core/consultorio/notas/catalogo.dart';
 import '../../../core/consultorio/notas/documento.dart';
 import '../../../core/consultorio/notas/formatos.dart';
 import '../../../core/consultorio/notas/prenatal.dart';
+import '../../../core/widgets/campos.dart' show FormateadorFecha;
 import 'cierre_stub.dart' if (dart.library.js_interop) 'cierre_web.dart';
 import 'nota_prenatal.dart';
 
@@ -49,6 +51,9 @@ class _EditorNotaState extends State<EditorNota> {
   /// Textos fijos que el médico confirmó: ninguno entra por defecto.
   final _incluidos = <String>{};
   late final void Function() _dejarDeVigilar;
+
+  /// Cálculos de fechas que se ofrecen bajo su casilla.
+  var _propuestas = <String, String>{};
 
   bool get escrito =>
       prenatalEscrito ||
@@ -201,6 +206,7 @@ class _EditorNotaState extends State<EditorNota> {
     final f = widget.f;
     final documento = leerDocumento(secciones(f, formato));
     final valores = {for (final c in _campos.entries) c.key: c.value.text};
+    _propuestas = proponerCalculos(documento, valores, hoy: DateTime.now());
     final faltan = documento.campos
         .where((c) => (valores[c.clave] ?? '').trim().isEmpty)
         .length;
@@ -261,6 +267,16 @@ class _EditorNotaState extends State<EditorNota> {
             ],
           ),
         if (s.ayuda.isNotEmpty) Text(s.ayuda, style: suave),
+        if (s.titulo.startsWith('EXAMEN') || s.titulo.startsWith('REVISIÓN'))
+          TextButton(
+            onPressed: () => setState(() {
+              for (final c in Documento([s], false).campos) {
+                final t = _campo(c.clave);
+                if (t.text.trim().isEmpty) t.text = 'No evaluado';
+              }
+            }),
+            child: const Text('Lo vacío, no evaluado'),
+          ),
         for (final l in s.lineas)
           Padding(
             padding: const EdgeInsets.only(top: 12),
@@ -339,16 +355,18 @@ class _EditorNotaState extends State<EditorNota> {
     final texto = _campo(c.clave);
     final respuestas = [...c.opciones, ...estadosCampo];
     final escrita = texto.text.trim();
-    return TextFormField(
+    final propuesta = _propuestas[c.clave];
+    final campo = TextFormField(
       key: ValueKey(c.clave),
       controller: texto,
       maxLines: null,
       minLines: libre ? 2 : 1,
+      inputFormatters: [if (_esFecha(c)) FormateadorFecha()],
       autocorrect: false,
       enableSuggestions: false,
       decoration: InputDecoration(
         labelText: libre ? null : c.etiqueta,
-        hintText: 'Sin registrar',
+        hintText: _esFecha(c) ? 'dd/mm/aaaa' : 'Sin registrar',
         suffixText: c.unidad.isEmpty ? null : c.unidad,
         helperText: c.ayuda.isEmpty ? null : c.ayuda,
         helperMaxLines: 8,
@@ -366,7 +384,40 @@ class _EditorNotaState extends State<EditorNota> {
       ),
       onChanged: (_) => setState(() {}),
     );
+    if (propuesta == null || propuesta == escrita) return campo;
+    // Si ya hay algo distinto escrito, se ve la diferencia y no se reemplaza.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        campo,
+        if (escrita.isEmpty)
+          TextButton.icon(
+            icon: const Icon(Icons.calculate_outlined, size: 18),
+            label: Text('Usar $propuesta, por las fechas'),
+            onPressed: () => setState(() => texto.text = propuesta),
+          )
+        else
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              'Por las fechas da $propuesta. Verifica.',
+              style: const TextStyle(color: ColoresMarca.aviso),
+            ),
+          ),
+      ],
+    );
   }
+
+  /// Casillas que solo llevan una fecha. El formateador quita lo que no sea
+  /// número, así que no va en las que mezclan fecha y texto.
+  static bool _esFecha(Casilla c) => const {
+    'Fecha',
+    'Fecha de atención',
+    'Fecha de nacimiento',
+    'Fecha de ingreso',
+    'FUM',
+    'FPP',
+  }.contains(c.etiqueta);
 }
 
 /// El final de las dos formas de nota: el texto y el botón de copiar.
