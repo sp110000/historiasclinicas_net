@@ -259,7 +259,7 @@ Prioridad inicial sugerida — control prenatal, sangrado temprano, hipertensió
 
 ## Neonatología
 
-Formatos aportados por Santiago Polo el 30 de diciembre de 2026 (documentos «2023»), transcritos casilla por casilla en `lib/core/consultorio/notas/modelos_neonatales.dart`.
+Formatos aportados por Santiago Polo el 30 de diciembre de 2026 (documentos «2023», en uso en un hospital de nivel 4), transcritos casilla por casilla en `lib/core/consultorio/notas/modelos_neonatales.dart`.
 
 - [ ] **Valoración del recién nacido**
 - [ ] **Historia clínica de ingreso neonatal**
@@ -272,3 +272,13 @@ Puntos por decidir antes de cerrarlos:
 2. La exposición diaria del bebé a la luz del día (antes de las 10 a. m. y después de las 4 p. m., 10 minutos por lado): contrastar con la recomendación vigente de evitar el sol directo en menores de 6 meses.
 3. «Paladar íntegro» venía escrito como hallazgo; aquí es una casilla, para no afirmar lo que no se examinó.
 4. Las menciones a la institución de origen (laboratorio y sistema de historia) se escribieron en genérico: el sitio es público.
+
+## Cuidado intensivo
+
+Formatos nuevos de nivel 4 (`lib/core/consultorio/notas/modelos_uci.dart`), redactados para esta biblioteca con la estructura de la evolución y el ingreso neonatales. No vienen de una institución: necesitan revisión de un intensivista.
+
+- [ ] **Ingreso a UCI de adultos**
+- [ ] **Evolución diaria UCI de adultos**
+- [ ] **Ingreso a UCI pediátrica**
+- [ ] **Evolución diaria UCI pediátrica**
+- [ ] **Egreso o traslado desde UCI**

@@ -144,6 +144,17 @@ async function recorrer(ancho) {
     await foto(p, `rn_examen_${ancho}`);
     await boton(p, /Cerrar y descartar/).click();
     await biblioteca(p).waitFor();
+    await biblioteca(p).fill('/ucievo');
+    await boton(p, /^Evolución diaria UCI de adultos Cuidado intensivo · Nivel 4/).click();
+    await p.getByRole('button', { name: 'Copiar IDENTIFICACIÓN' }).waitFor();
+    for (let i = 0; i < 40 && !(await boton(p, 'Copiar SOPORTES ACTUALES').isVisible()); i++) {
+      await p.mouse.wheel(0, 400);
+      await p.waitForTimeout(150);
+    }
+    await p.mouse.wheel(0, 400);
+    await foto(p, `uci_soportes_${ancho}`);
+    await boton(p, /Cerrar y descartar/).click();
+    await biblioteca(p).waitFor();
 
     // El enlace corto, también sin conexión.
     await p.waitForFunction(async () => !!(await navigator.serviceWorker.ready).active && !!navigator.serviceWorker.controller, null, { timeout: 60000 });
@@ -153,7 +164,7 @@ async function recorrer(ancho) {
       await p.waitForURL(/#\/plantillas$/);
       await semantica(p);
       await biblioteca(p).waitFor();
-      await p.getByText(/196 temas/).first().waitFor({ state: 'attached' });
+      await p.getByText(/201 temas/).first().waitFor({ state: 'attached' });
     }
     console.log(`✓ ${ancho} px`);
   } catch (e) {

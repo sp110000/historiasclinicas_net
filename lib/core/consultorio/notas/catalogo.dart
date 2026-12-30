@@ -3,12 +3,14 @@
 //
 /// Catálogo de Plantillas: `#` abre un área y `|` separa las líneas de cada
 /// tema; en una línea, `;` separa las casillas (gramática en documento.dart).
-/// Los de Neonatología tienen su formato completo en modelos_neonatales.dart. Son borradores: ninguno tiene aprobación médica todavía
+/// Los de Neonatología y Cuidado intensivo tienen su formato completo en
+/// modelos_neonatales.dart y modelos_uci.dart. Son borradores: ninguno tiene aprobación médica todavía
 /// (docs/REVISION_PLANTILLAS.md).
 library;
 
 import 'documento.dart';
 import 'modelos_neonatales.dart';
+import 'modelos_uci.dart';
 
 const fuente = '''#Obstetricia
 Ingreso prenatal|Gestas; Partos; Pérdidas; Desenlaces previos|FUM; Confiabilidad; Ecografía de datación; Edad gestacional; FPP|Comorbilidades; Fármacos; Exposiciones; Apoyo social|TA; Antropometría; Altura uterina; FCF; Presentación|Grupo; Rh; Tamizajes; Resultados pendientes
@@ -226,9 +228,23 @@ Control estético|Intervalo; Cambios percibidos; Eventos adversos|Comparación o
 Valoración del recién nacido
 Historia clínica de ingreso neonatal
 Evolución diaria neonatal
-Egreso del recién nacido''';
+Egreso del recién nacido
+#Cuidado intensivo
+Ingreso a UCI de adultos
+Evolución diaria UCI de adultos
+Ingreso a UCI pediátrica
+Evolución diaria UCI pediátrica
+Egreso o traslado desde UCI''';
 
 typedef Ficha = ({String area, String nombre, List<String> campos});
+
+/// Formatos completos, pensados para un hospital de nivel 4: piden recursos
+/// (unidad de cuidado intensivo, especialistas, paraclínicos) que otros
+/// niveles pueden no tener. La biblioteca lo dice junto al nombre.
+const modelosNivel4 = {...modelosNeonatales, ...modelosUci};
+
+bool esNivel4(Ficha f) =>
+    f.area != personales && modelosNivel4.containsKey(f.nombre);
 
 List<Ficha> leerCatalogo() {
   final lista = <Ficha>[];
@@ -239,7 +255,7 @@ List<Ficha> leerCatalogo() {
     } else {
       final partes = linea.split('|');
       final nombre = partes.first;
-      final campos = modelosNeonatales[nombre]?.trim().split('\n');
+      final campos = modelosNivel4[nombre]?.trim().split('\n');
       lista.add((
         area: area,
         nombre: nombre,
@@ -266,6 +282,11 @@ const atajos = {
   'Historia clínica de ingreso neonatal': '/rningreso',
   'Evolución diaria neonatal': '/rnevo',
   'Egreso del recién nacido': '/rnegreso',
+  'Ingreso a UCI de adultos': '/uci',
+  'Evolución diaria UCI de adultos': '/ucievo',
+  'Ingreso a UCI pediátrica': '/ucip',
+  'Evolución diaria UCI pediátrica': '/ucipevo',
+  'Egreso o traslado desde UCI': '/uciegreso',
 };
 
 String normal(String s) => s

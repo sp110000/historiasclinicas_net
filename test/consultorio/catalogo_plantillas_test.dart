@@ -16,9 +16,9 @@ void main() {
     },
   );
   test('Catálogo y campos únicos en todos los formatos de cada tema', () {
-    expect(catalogo.length, 196);
-    expect(catalogo.map((f) => f.nombre).toSet().length, 196);
-    expect(catalogo.map((f) => f.area).toSet().length, 21);
+    expect(catalogo.length, 201);
+    expect(catalogo.map((f) => f.nombre).toSet().length, 201);
+    expect(catalogo.map((f) => f.area).toSet().length, 22);
     for (final f in catalogo) {
       expect(f.campos.length, greaterThanOrEqualTo(2));
       for (var i = 0; i < formatosDe(f).length; i++) {
@@ -94,7 +94,7 @@ void main() {
     }
 
     test('toda frase que repite una casilla la encuentra', () {
-      for (final f in catalogo.where((f) => f.area == 'Neonatología')) {
+      for (final f in catalogo.where(esNivel4)) {
         final d = leerDocumento(f.campos);
         final etiquetas = d.campos.map((c) => c.etiqueta.toLowerCase());
         for (final m in RegExp(
@@ -110,7 +110,7 @@ void main() {
     });
 
     test('vacío: huecos a la vista y ningún hallazgo ni acto afirmado', () {
-      for (final f in catalogo.where((f) => f.area == 'Neonatología')) {
+      for (final f in catalogo.where(esNivel4)) {
         final t = nota(f.nombre, {});
         expect(t, contains(vacio));
         expect(t, isNot(contains('Se aplica')));
@@ -160,5 +160,34 @@ void main() {
       expect(t, contains('Temperatura: No evaluado\n'));
       expect(t, contains('- Llanto inconsolable.'));
     });
+  });
+
+  test('Nivel 4: todos los formatos completos y solo ellos', () {
+    final nivel4 = catalogo.where(esNivel4).toList();
+    expect(nivel4.map((f) => f.nombre).toSet(), modelosNivel4.keys.toSet());
+    expect(nivel4.map((f) => f.area).toSet(), {
+      'Neonatología',
+      'Cuidado intensivo',
+    });
+    // Los de UCI conservan lo propio de la evolución neonatal de nivel 4.
+    for (final n in [
+      'Evolución diaria UCI de adultos',
+      'Evolución diaria UCI pediátrica',
+    ]) {
+      final titulos = leerDocumento(
+        secciones(tema(n), 0),
+      ).secciones.map((s) => s.titulo);
+      expect(
+        titulos,
+        containsAll([
+          'DIAGNÓSTICOS',
+          'COMENTARIO',
+          'REVISIÓN POR SISTEMAS',
+          'DISPOSITIVOS',
+          'JUSTIFICACIÓN',
+          'PENDIENTE',
+        ]),
+      );
+    }
   });
 }

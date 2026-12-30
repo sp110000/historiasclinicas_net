@@ -4,13 +4,14 @@
 Santiago Polo dirige la revisión médica. Objetivo de la semana del 29 de diciembre al 4 de enero, hora de Colombia: publicar y verificar una biblioteca útil en consulta rural, incluida en el token existente. Medir el valor por tiempo ahorrado y calidad de la nota. Las fechas son metas, nunca evidencia de aprobación.
 
 En `main` (5f1ac76, PR #37) CI y Pages están en verde. En la rama `claude/nice-pascal-uil47d`, implementado, **sin desplegar ni aprobar médicamente**:
-- Los cuatro formatos de recién nacido que aportó Santiago, que son **el modelo de todas las demás plantillas**, y los 192 temas anteriores rehechos con esa forma: 196 temas en 21 áreas. Todos siguen siendo borradores hasta su revisión.
+- Los cuatro formatos de recién nacido que aportó Santiago, que son **el modelo de todas las demás plantillas**, y los 192 temas anteriores rehechos con esa forma: 201 temas en 22 áreas. Todos siguen siendo borradores hasta su revisión.
+- Cinco formatos de cuidado intensivo con la misma estructura. Estos y los neonatales se marcan «Nivel 4»: Santiago confirmó que los suyos se usan en un hospital de ese nivel, así que piden recursos que la consulta rural puede no tener.
 - Cada tema ofrece solo los formatos con sentido: procedimientos, documentación clínica, epicrisis, SOAP, entrega, interconsulta, remisión, revaloración y alta tienen uno propio; el resto, Valoración, Evolución y Remisión.
 - Prototipo de control prenatal redactado: calcula edad gestacional y FPP con `core/clinica/gestacion.dart`, no redacta si hay datos imposibles o contradictorios y no califica nada.
 - «Atrás» y recargar preguntan antes de perder una nota, los favoritos siguen a la plantilla personal renombrada y `/plantillas` abre sin conexión (antes fallaba).
 
 ## Mapa técnico
-- `lib/core/consultorio/notas/`: `catalogo.dart` (temas), `modelos_neonatales.dart` (los cuatro formatos), `formatos.dart` (bloques comunes y orden de cada tipo de nota), `documento.dart` (gramática y redacción) y `prenatal.dart`. `lib/features/consultorio/plantillas/`: biblioteca, editor y nota prenatal.
+- `lib/core/consultorio/notas/`: `catalogo.dart` (temas), `modelos_neonatales.dart` y `modelos_uci.dart` (formatos completos de nivel 4), `formatos.dart` (bloques comunes y orden de cada tipo de nota), `documento.dart` (gramática y redacción) y `prenatal.dart`. `lib/features/consultorio/plantillas/`: biblioteca, editor y nota prenatal.
 - Para añadir un formato completo: transcribirlo con la gramática de `documento.dart`. Lo que afirma un acto o un hallazgo va con «=» (texto fijo que el médico marca) o como casilla, nunca escrito por defecto. Lo que ya se escribió en otra casilla se repite en las frases con `{@Etiqueta}`. Quitar nombres de instituciones: el repositorio es público.
 - shell/contenedor_consultorio.dart y rutas_consultorio.dart controlan menú y navegación. Plantillas va antes de Ajustes. El token es obligatorio incluso por enlace directo. La frase que protege expedientes es independiente.
 - web/plantillas/index.html redirige a ../#/plantillas para Pages; el service worker la conoce por `CARPETAS` (tool/pwa/sw.plantilla.js), con y sin barra final.

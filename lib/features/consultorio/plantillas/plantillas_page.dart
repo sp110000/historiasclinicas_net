@@ -216,6 +216,7 @@ class _Biblioteca extends State<PlantillasPage> {
               normal(
                 [
                   f.nombre,
+                  if (esNivel4(f)) 'Nivel 4',
                   atajos[f.nombre] ?? '',
                   f.area,
                   ...f.campos,
@@ -253,7 +254,7 @@ class _Biblioteca extends State<PlantillasPage> {
                   controller: busqueda,
                   decoration: const InputDecoration(
                     prefixIcon: Icon(Icons.search),
-                    hintText: 'Buscar tema, campo o /cpn',
+                    hintText: 'Buscar tema, campo, /cpn o nivel 4',
                     border: OutlineInputBorder(),
                   ),
                   onChanged: (v) => setState(() => q = normal(v.trim())),
@@ -311,6 +312,7 @@ class _Biblioteca extends State<PlantillasPage> {
                     subtitle: Text(
                       [
                         f.area,
+                        if (esNivel4(f)) 'Nivel 4',
                         if (atajos.containsKey(f.nombre)) atajos[f.nombre]!,
                       ].join(' · '),
                     ),

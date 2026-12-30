@@ -24,7 +24,7 @@ const _propios = {
 /// Formatos de nota que admite [f], el primero por defecto.
 List<String> formatosDe(Ficha f) => switch (f.area) {
   personales => const ['Personal'],
-  'Neonatología' => const ['Formato'],
+  _ when esNivel4(f) => const ['Formato'],
   'Procedimientos' => const ['Procedimiento'],
   'Documentación clínica' => const ['Registro'],
   _ => switch (_propios[f.nombre]) {
@@ -133,7 +133,7 @@ const _firma = ['# FIRMA', '*'];
 /// Líneas del documento de [f] en el formato de índice [formato] de
 /// [formatosDe], con la gramática de documento.dart.
 List<String> secciones(Ficha f, int formato) {
-  if (f.area == personales || f.area == 'Neonatología') return f.campos;
+  if (f.area == personales || esNivel4(f)) return f.campos;
   final tema = ['# ${f.nombre.toUpperCase()}', ...f.campos];
   final examen = [if (f.area == 'Salud mental') ..._mental, ..._examen];
   return switch (formatosDe(f)[formato]) {
