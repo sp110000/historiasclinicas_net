@@ -1,0 +1,63 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:historiasclinicas_net/core/consultorio/notas/catalogo.dart';
+import 'package:historiasclinicas_net/core/consultorio/notas/documento.dart';
+import 'package:historiasclinicas_net/core/consultorio/notas/formatos.dart';
+import 'package:historiasclinicas_net/core/consultorio/notas/traspaso.dart';
+
+void main() {
+  Ficha tema(String n) => catalogo.singleWhere((f) => f.nombre == n);
+
+  /// Todas las casillas de [desde] llenas: ¿cuáles llegan a [hacia]?
+  Map<String, String> pasar(String desde, String hacia) {
+    final valores = {
+      for (final c in leerDocumento(secciones(tema(desde), 0)).campos)
+        c.clave: 'de ${c.etiqueta}',
+    };
+    final r = traspasar(tema(desde), valores, tema(hacia));
+    return {
+      for (final c in leerDocumento(secciones(tema(hacia), 0)).campos)
+        c.etiqueta: ?r[c.clave],
+    };
+  }
+
+  test('de la valoración al ingreso, con las equivalencias', () {
+    final r = pasar(
+      'Valoración del recién nacido',
+      'Historia clínica de ingreso neonatal',
+    );
+    expect(r['Nombre'], 'de Nombre');
+    expect(r['Edad gestacional'], 'de Semanas de edad gestacional');
+    expect(r['Grupo sanguíneo materno'], 'de Grupo sanguíneo materno');
+  });
+
+  test('nunca pasan signos, examen, diagnósticos, soportes ni plan', () {
+    for (final f in catalogo.where(esNivel4)) {
+      for (final o in siguientesDe(f)) {
+        final r = pasar(f.nombre, o.nombre);
+        for (final e in [
+          'Temperatura',
+          'Frecuencia cardíaca',
+          'Peso',
+          'Peso actual',
+          'Edad',
+          'GENERAL',
+          'DIAGNÓSTICOS',
+          'PLAN DE MANEJO',
+          'PENDIENTE',
+          'FIRMA',
+          'Soporte',
+          'Hallazgos',
+        ]) {
+          expect(r, isNot(contains(e)), reason: '${f.nombre} → ${o.nombre}');
+        }
+      }
+    }
+  });
+
+  test('cada formato de nivel 4 sigue con otros y los demás temas no', () {
+    for (final f in catalogo) {
+      expect(siguientesDe(f).isNotEmpty, esNivel4(f), reason: f.nombre);
+      expect(siguientesDe(f), isNot(contains(f)));
+    }
+  });
+}

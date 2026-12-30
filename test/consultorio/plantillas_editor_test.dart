@@ -258,4 +258,34 @@ void main() {
     // Las demás secciones no cambian.
     expect(texto('Puntuación total'), '');
   });
+
+  testWidgets('Seguir con otro formato pasa la identificación y nada más', (
+    t,
+  ) async {
+    t.view
+      ..physicalSize = const Size(800, 9000)
+      ..devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    await abrir(t, '/rningreso', 'Historia clínica de ingreso neonatal');
+    Finder campo(String e) => find.widgetWithText(TextFormField, e).first;
+    String texto(String e) =>
+        t.widget<TextFormField>(campo(e)).controller!.text;
+    await t.enterText(campo('Certificado nacido vivo'), 'FICTICIO-1');
+    await t.enterText(campo('Fecha de nacimiento'), '01122026');
+    await t.enterText(campo('Tono'), 'Dato ficticio');
+    await t.enterText(campo('Temperatura'), '37');
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip('Seguir con otro formato del mismo paciente'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Evolución diaria neonatal').last);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Seguir con el paciente'));
+    await t.pumpAndSettle();
+    expect(texto('Certificado nacido vivo'), 'FICTICIO-1');
+    expect(texto('Fecha de nacimiento'), '01/12/2026');
+    expect(texto('Temperatura'), '');
+    expect(find.textContaining('Dato ficticio'), findsNothing);
+    expect((await SharedPreferences.getInstance()).getKeys(), isEmpty);
+  });
 }
