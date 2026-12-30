@@ -295,3 +295,16 @@ Formatos nuevos de nivel 4 (`lib/core/consultorio/notas/modelos_maternos_quirurg
 - [ ] **Nota operatoria**
 - [ ] **Recuperación posanestésica** (Aldrete modificado: la app no suma ni interpreta)
 - [ ] **Evolución posoperatoria diaria**
+
+## Urgencias, hospitalización y pediatría de nivel 4
+
+Formatos nuevos (`lib/core/consultorio/notas/modelos_hospitalarios.dart`), redactados para esta biblioteca con la estructura de los neonatales. No vienen de una institución: necesitan revisión de urgencias, medicina interna y pediatría.
+
+- [ ] **Historia clínica de urgencias**
+- [ ] **Atención en sala de reanimación**
+- [ ] **Evolución en observación de urgencias**
+- [ ] **Historia clínica de ingreso hospitalario**
+- [ ] **Evolución diaria hospitalaria**
+- [ ] **Egreso hospitalario** (revisar el texto de signos de alarma, que solo entra si se marca)
+- [ ] **Historia clínica de ingreso pediátrico**
+- [ ] **Evolución diaria pediátrica**
