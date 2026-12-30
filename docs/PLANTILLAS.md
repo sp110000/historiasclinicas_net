@@ -8,6 +8,7 @@ En `main` (5f1ac76, PR #37) CI y Pages están en verde. En la rama `claude/nice-
 - Cinco formatos de cuidado intensivo con la misma estructura. Estos y los neonatales se marcan «Nivel 4»: Santiago confirmó que los suyos se usan en un hospital de ese nivel, así que piden recursos que la consulta rural puede no tener.
 - Cada tema ofrece solo los formatos con sentido: procedimientos, documentación clínica, epicrisis, SOAP, entrega, interconsulta, remisión, revaloración y alta tienen uno propio; el resto, Valoración, Evolución y Remisión.
 - Cálculos de fechas (`calculos.dart`): edad, edad al ingreso, edad gestacional corregida, edad gestacional y FPP por FUM. Se ofrecen bajo la casilla y solo se escriben si el médico los acepta; si lo escrito no coincide, se avisa. «Lo vacío, no evaluado» completa el examen y la revisión por sistemas.
+- «Seguir con otro formato» (`traspaso.dart`): del ingreso a la evolución y al egreso pasan solo la identificación y los datos estables, en memoria. Signos, examen, diagnósticos, soportes y plan nunca se arrastran.
 - Prototipo de control prenatal redactado: calcula edad gestacional y FPP con `core/clinica/gestacion.dart`, no redacta si hay datos imposibles o contradictorios y no califica nada.
 - «Atrás» y recargar preguntan antes de perder una nota, los favoritos siguen a la plantilla personal renombrada y `/plantillas` abre sin conexión (antes fallaba).
 

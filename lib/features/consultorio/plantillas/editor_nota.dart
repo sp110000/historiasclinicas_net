@@ -10,6 +10,7 @@ import '../../../core/consultorio/notas/catalogo.dart';
 import '../../../core/consultorio/notas/documento.dart';
 import '../../../core/consultorio/notas/formatos.dart';
 import '../../../core/consultorio/notas/prenatal.dart';
+import '../../../core/consultorio/notas/traspaso.dart';
 import '../../../core/widgets/campos.dart' show FormateadorFecha;
 import 'cierre_stub.dart' if (dart.library.js_interop) 'cierre_web.dart';
 import 'nota_prenatal.dart';
@@ -41,6 +42,7 @@ class EditorNota extends StatefulWidget {
 }
 
 class _EditorNotaState extends State<EditorNota> {
+  late Ficha f = widget.f;
   int formato = 0;
 
   /// Control prenatal: la nota redactada en lugar de los campos.
@@ -69,6 +71,7 @@ class _EditorNotaState extends State<EditorNota> {
   @override
   void dispose() {
     _dejarDeVigilar();
+    _lista.dispose();
     for (final c in _campos.values) {
       c.dispose();
     }
@@ -90,6 +93,48 @@ class _EditorNotaState extends State<EditorNota> {
         context,
       ).showSnackBar(SnackBar(content: Text(mensaje)));
     }
+  }
+
+  final _lista = ScrollController();
+
+  /// Otro formato para el mismo paciente: pasa solo la identificación.
+  Future<void> _seguirCon(Ficha otra) async {
+    final si = await showDialog<bool>(
+      context: context,
+      routeSettings: ajustesVentana,
+      builder: (ctx) => AlertDialog(
+        title: Text('Seguir con «${otra.nombre}»'),
+        content: const Text(
+          'Pasan la identificación y los datos que no cambian. El resto de esta nota se borra: cópiala antes si la necesitas.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Seguir con el paciente'),
+          ),
+        ],
+      ),
+    );
+    if (si != true || !mounted) return;
+    final pasan = traspasar(f, {
+      for (final c in _campos.entries) c.key: c.value.text,
+    }, otra);
+    setState(() {
+      f = otra;
+      formato = 0;
+      _incluidos.clear();
+      for (final c in _campos.values) {
+        c.clear();
+      }
+      for (final MapEntry(:key, :value) in pasan.entries) {
+        _campo(key).text = value;
+      }
+    });
+    if (_lista.hasClients) _lista.jumpTo(0);
   }
 
   Future<void> _preguntar() async {
@@ -125,7 +170,6 @@ class _EditorNotaState extends State<EditorNota> {
 
   @override
   Widget build(BuildContext context) {
-    final f = widget.f;
     final formatos = formatosDe(f);
     final prenatal = f.area != personales && f.nombre == temaPrenatal;
     return PopScope(
@@ -142,12 +186,26 @@ class _EditorNotaState extends State<EditorNota> {
               icon: const Icon(Icons.close),
               onPressed: () => Navigator.of(context).maybePop(),
             ),
+            actions: [
+              if (siguientesDe(f) case final otros when otros.isNotEmpty)
+                PopupMenuButton<Ficha>(
+                  tooltip: 'Seguir con otro formato del mismo paciente',
+                  icon: const Icon(Icons.arrow_forward),
+                  enabled: escrito,
+                  onSelected: _seguirCon,
+                  itemBuilder: (_) => [
+                    for (final o in otros)
+                      PopupMenuItem(value: o, child: Text(o.nombre)),
+                  ],
+                ),
+            ],
           ),
           body: SafeArea(
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 900),
                 child: ListView(
+                  controller: _lista,
                   padding: const EdgeInsets.all(18),
                   children: [
                     const Text(
@@ -203,7 +261,6 @@ class _EditorNotaState extends State<EditorNota> {
   }
 
   List<Widget> _porCampos(BuildContext context) {
-    final f = widget.f;
     final documento = leerDocumento(secciones(f, formato));
     final valores = {for (final c in _campos.entries) c.key: c.value.text};
     _propuestas = proponerCalculos(documento, valores, hoy: DateTime.now());
@@ -223,7 +280,7 @@ class _EditorNotaState extends State<EditorNota> {
       ),
       for (final (i, s) in documento.secciones.indexed)
         Padding(
-          key: ValueKey('$formato/$i'),
+          key: ValueKey('${f.nombre}/$formato/$i'),
           padding: const EdgeInsets.only(top: 24),
           child: _seccion(context, s, valores),
         ),
