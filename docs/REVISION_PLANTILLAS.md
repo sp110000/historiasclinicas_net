@@ -282,3 +282,16 @@ Formatos nuevos de nivel 4 (`lib/core/consultorio/notas/modelos_uci.dart`), reda
 - [ ] **Ingreso a UCI pediátrica**
 - [ ] **Evolución diaria UCI pediátrica**
 - [ ] **Egreso o traslado desde UCI**
+
+## Maternidad y quirófano
+
+Formatos nuevos de nivel 4 (`lib/core/consultorio/notas/modelos_maternos_quirurgicos.dart`), redactados para esta biblioteca con la estructura de los neonatales. No vienen de una institución: los primeros cuatro necesitan revisión de obstetricia; los demás, de cirugía y anestesiología.
+
+- [ ] **Historia clínica de ingreso obstétrico**
+- [ ] **Evolución diaria obstétrica**
+- [ ] **Atención del parto o la cesárea**
+- [ ] **Egreso obstétrico** (revisar el texto de signos de alarma, que solo entra si se marca)
+- [ ] **Valoración preanestésica completa**
+- [ ] **Nota operatoria**
+- [ ] **Recuperación posanestésica** (Aldrete modificado: la app no suma ni interpreta)
+- [ ] **Evolución posoperatoria diaria**

@@ -47,11 +47,25 @@ void main() {
           'FIRMA',
           'Soporte',
           'Hallazgos',
+          'Alergias',
+          'Partos',
+          'Procedimiento realizado',
+          'Lado o sitio',
         ]) {
           expect(r, isNot(contains(e)), reason: '${f.nombre} → ${o.nombre}');
         }
       }
     }
+  });
+
+  test('obstetricia: pasa la FUM, no la edad gestacional de otro día', () {
+    final r = pasar(
+      'Historia clínica de ingreso obstétrico',
+      'Evolución diaria obstétrica',
+    );
+    expect(r['FUM'], 'de FUM');
+    expect(r['FPP'], 'de FPP');
+    expect(r, isNot(contains('Edad gestacional')));
   });
 
   test('cada formato de nivel 4 sigue con otros y los demás temas no', () {

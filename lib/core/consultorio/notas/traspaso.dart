@@ -23,6 +23,18 @@ const _recorridos = [
     'Evolución diaria UCI pediátrica',
     'Egreso o traslado desde UCI',
   ],
+  [
+    'Historia clínica de ingreso obstétrico',
+    'Evolución diaria obstétrica',
+    'Atención del parto o la cesárea',
+    'Egreso obstétrico',
+  ],
+  [
+    'Valoración preanestésica completa',
+    'Nota operatoria',
+    'Recuperación posanestésica',
+    'Evolución posoperatoria diaria',
+  ],
 ];
 
 /// Lo único que pasa de un formato a otro: quién es el paciente y datos que
@@ -54,6 +66,9 @@ const _estables = {
   'Hora de ingreso',
   'Edad materna',
   'Edad gestacional',
+  'FUM',
+  'FPP',
+  'Método de datación',
   'Grupo sanguíneo materno',
   'Grupo sanguíneo paterno',
 };
@@ -87,6 +102,8 @@ Map<String, String> traspasar(
   for (final c in leerDocumento(secciones(desde, 0)).campos) {
     final t = valores[c.clave]?.trim() ?? '';
     final e = _comun(c.etiqueta);
+    // La del recién nacido es la del nacimiento; la del embarazo avanza.
+    if (e == 'Edad gestacional' && desde.area == 'Maternidad') continue;
     if (t.isNotEmpty && _estables.contains(e)) {
       conocidos.putIfAbsent(e, () => t);
     }
