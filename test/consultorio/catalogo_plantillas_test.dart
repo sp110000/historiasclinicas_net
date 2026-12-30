@@ -16,8 +16,8 @@ void main() {
     },
   );
   test('Catálogo y campos únicos en todos los formatos de cada tema', () {
-    expect(catalogo.length, 209);
-    expect(catalogo.map((f) => f.nombre).toSet().length, 209);
+    expect(catalogo.length, 217);
+    expect(catalogo.map((f) => f.nombre).toSet().length, 217);
     expect(catalogo.map((f) => f.area).toSet().length, 24);
     for (final f in catalogo) {
       expect(f.campos.length, greaterThanOrEqualTo(2));
@@ -198,6 +198,11 @@ void main() {
         nota('Egreso obstétrico', {}, {...fijas}),
         contains('- Convulsiones, desmayo o confusión.'),
       );
+      expect(
+        nota('Atención en sala de reanimación', {}, {}),
+        allOf(contains('Presenciado: ____'), isNot(contains('Negado'))),
+      );
+      expect(nota('Egreso hospitalario', {}, {}), isNot(contains('alarma')));
       // Los recuentos nunca se dan por completos.
       expect(
         nota('Nota operatoria', {}, {}),
@@ -214,6 +219,9 @@ void main() {
       'Cuidado intensivo',
       'Maternidad',
       'Quirófano',
+      'Urgencias',
+      'Hospitalización',
+      'Pediatría',
     });
     // Los de UCI conservan lo propio de la evolución neonatal de nivel 4.
     for (final n in [

@@ -35,6 +35,20 @@ const _recorridos = [
     'Recuperación posanestésica',
     'Evolución posoperatoria diaria',
   ],
+  [
+    'Historia clínica de urgencias',
+    'Atención en sala de reanimación',
+    'Evolución en observación de urgencias',
+    'Historia clínica de ingreso hospitalario',
+    'Evolución diaria hospitalaria',
+    'Egreso hospitalario',
+  ],
+  [
+    'Historia clínica de urgencias',
+    'Historia clínica de ingreso pediátrico',
+    'Evolución diaria pediátrica',
+    'Egreso hospitalario',
+  ],
 ];
 
 /// Lo único que pasa de un formato a otro: quién es el paciente y datos que

@@ -3,12 +3,13 @@
 //
 /// Catálogo de Plantillas: `#` abre un área y `|` separa las líneas de cada
 /// tema; en una línea, `;` separa las casillas (gramática en documento.dart).
-/// Los de las cuatro últimas áreas tienen su formato completo en
-/// modelos_*.dart. Son borradores: ninguno tiene aprobación médica todavía
+/// Los que van sin líneas tienen su formato completo en modelos_*.dart.
+/// Son borradores: ninguno tiene aprobación médica todavía
 /// (docs/REVISION_PLANTILLAS.md).
 library;
 
 import 'documento.dart';
+import 'modelos_hospitalarios.dart';
 import 'modelos_maternos_quirurgicos.dart';
 import 'modelos_neonatales.dart';
 import 'modelos_uci.dart';
@@ -94,6 +95,9 @@ Paro cardiorrespiratorio|Colapso; Testigos; Inicio de maniobras; Ritmo inicial|C
 Observación|Pregunta clínica pendiente; Hora de ingreso|Parámetros vigilados; Tendencia; Criterios de destino
 Revaloración|Tiempo desde evaluación previa; Intervenciones|Cambios objetivos; Resultados nuevos; Decisión de destino
 Alta de urgencias|Estado al egreso; Fundamento del alta|Pendientes; Responsable; Alarmas explicadas; Comprensión
+Historia clínica de urgencias
+Atención en sala de reanimación
+Evolución en observación de urgencias
 #Pediatría
 Recién nacido|Edad en horas; Gestación; Nacimiento; Adaptación|Alimentación; Peso; Eliminación; Tamizajes
 Ictericia neonatal|Inicio en horas; Edad gestacional; Factores de hemólisis|Bilirrubina con edad al muestreo; Peso; Ingesta
@@ -109,6 +113,8 @@ Crecimiento y desarrollo|Curvas; Alimentación; Sueño; Vacunas|Hitos por domini
 Lactancia|Frecuencia; Dolor; Percepción de transferencia|Observación de toma; Agarre; Deglución; Peso
 Dolor abdominal infantil|Patrón; Vómito; Deposiciones; Actividad|Hidratación; Marcha; Abdomen; Región inguinal
 Sospecha de maltrato|Relatos por fuente; Compatibilidad con desarrollo|Lesiones objetivas; Seguridad; Rutas activadas
+Historia clínica de ingreso pediátrico
+Evolución diaria pediátrica
 #Medicina general
 Consulta externa|Expectativa; Síntoma principal; Repercusión funcional|Problemas activos; Prioridades compartidas; Continuidad
 Hipertensión arterial|Registro domiciliario; Técnica; Adherencia|Riesgo cardiovascular; Función renal; Daño de órgano evaluado
@@ -196,6 +202,9 @@ Entrega de turno|Situación; Antecedentes críticos; Soportes|Tareas con hora; R
 Interconsulta|Pregunta específica; Prioridad|Estudios relevantes; Respuesta; Acuerdos
 Remisión|Razón; Capacidad requerida; Aceptación|Estado al traslado; Soporte; Transporte; Acompañante
 Epicrisis|Fechas; Diagnósticos; Curso por problemas|Procedimientos; Complicaciones; Conciliación al alta|Pendientes; Citas; Responsable; Alarmas comunicadas
+Historia clínica de ingreso hospitalario
+Evolución diaria hospitalaria
+Egreso hospitalario
 #Procedimientos
 Sutura|Herida; Exploración; Irrigación; Anestesia|Planos; Material; Número de puntos; Función distal
 Retiro de puntos|Fecha de cierre; Evolución|Estado de bordes; Puntos retirados; Puntos restantes
@@ -257,6 +266,7 @@ const modelosNivel4 = {
   ...modelosUci,
   ...modelosMaternos,
   ...modelosQuirurgicos,
+  ...modelosHospitalarios,
 };
 
 bool esNivel4(Ficha f) =>
@@ -311,6 +321,14 @@ const atajos = {
   'Nota operatoria': '/qx',
   'Recuperación posanestésica': '/qxrecuperacion',
   'Evolución posoperatoria diaria': '/qxevo',
+  'Historia clínica de urgencias': '/urg4',
+  'Atención en sala de reanimación': '/reanimacion',
+  'Evolución en observación de urgencias': '/urgevo',
+  'Historia clínica de ingreso hospitalario': '/hosp',
+  'Evolución diaria hospitalaria': '/hospevo',
+  'Egreso hospitalario': '/hospegreso',
+  'Historia clínica de ingreso pediátrico': '/ped',
+  'Evolución diaria pediátrica': '/pedevo',
 };
 
 String normal(String s) => s

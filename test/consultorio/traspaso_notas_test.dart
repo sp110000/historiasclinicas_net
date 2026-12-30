@@ -68,6 +68,23 @@ void main() {
     expect(r, isNot(contains('Edad gestacional')));
   });
 
+  test('de urgencias a piso: la llegada no se vuelve fecha de ingreso', () {
+    final r = pasar(
+      'Historia clínica de urgencias',
+      'Historia clínica de ingreso hospitalario',
+    );
+    expect(r['Documento'], 'de Documento');
+    expect(r, isNot(contains('Fecha de ingreso')));
+    expect(r, isNot(contains('Alérgicos')));
+    expect(
+      pasar(
+        'Historia clínica de ingreso hospitalario',
+        'Egreso hospitalario',
+      )['Fecha de ingreso'],
+      'de Fecha de ingreso',
+    );
+  });
+
   test('cada formato de nivel 4 sigue con otros y los demás temas no', () {
     for (final f in catalogo) {
       expect(siguientesDe(f).isNotEmpty, esNivel4(f), reason: f.nombre);

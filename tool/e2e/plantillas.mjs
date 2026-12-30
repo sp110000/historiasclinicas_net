@@ -181,7 +181,7 @@ async function recorrer(ancho) {
       await p.waitForURL(/#\/plantillas$/);
       await semantica(p);
       await biblioteca(p).waitFor();
-      await p.getByText(/209 temas/).first().waitFor({ state: 'attached' });
+      await p.getByText(/217 temas/).first().waitFor({ state: 'attached' });
     }
     console.log(`✓ ${ancho} px`);
   } catch (e) {
