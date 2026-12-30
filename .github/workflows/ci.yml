@@ -180,9 +180,6 @@ jobs:
           sleep 1
           BASE_URL=http://localhost:8768/ OUT_DIR=build/e2e-consultorio/respaldo-carpeta node tool/e2e/respaldo_carpeta.mjs
 
-      - name: Plantillas (nota, Atrás, copia y enlace corto sin conexión)
-        run: OUT_DIR=build/e2e-consultorio/plantillas node tool/e2e/plantillas.mjs
-
       # Las de siempre, sobre lo publicado: la historia y la receta sin
       # consultorio creado, y la app instalada (actualizar sin perder lo
       # escrito).
@@ -200,4 +197,38 @@ jobs:
         with:
           name: e2e-consultorio
           path: build/e2e-consultorio
+          retention-days: 7
+
+  # Aparte: el trabajo anterior ya usa casi todo su tiempo.
+  e2e-plantillas:
+    name: Plantillas en Chromium
+    needs: consultorio
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: sitio-consultorio
+          path: build/web-consultorio
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Playwright
+        working-directory: tool/e2e
+        run: |
+          npm install
+          npx playwright install --with-deps chromium
+
+      - name: Nota, Atrás, copia y enlace corto sin conexión
+        run: node tool/e2e/plantillas.mjs
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-plantillas
+          path: build/e2e-plantillas
           retention-days: 7
