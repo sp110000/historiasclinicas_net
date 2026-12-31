@@ -104,7 +104,7 @@ void main() {
         'Telemedicina',
         'Academia',
         'Calculadoras',
-        'Sello S.A.S.',
+        'SELLO',
         'Intelligence',
         'Tienda',
         'Plantillas',

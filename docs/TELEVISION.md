@@ -5,6 +5,7 @@ Tarjeta en las pantallas del token y de la frase y en el Inicio del consultorio:
 ## Cómo está hecha
 - `web/tv/`: página aparte con el reproductor (hls.js 1.7.5, código abierto, servido desde el propio sitio y no por CDN).
 - La app la abre en un `iframe` con `sandbox="allow-scripts"`: el navegador la trata como otro origen, así que no puede leer el consultorio. Por eso el video puede salir a internet **sin aflojar la CSP de la app**.
+- El marco anula el gesto de ampliar del trackpad (`tv.js`). Si no, el navegador amplía la página entera, Flutter cree que la ventana se encogió y la pantalla queda en blanco.
 - El service worker no la guarda. Sin internet, con el canal caído o bloqueado por CORS, muestra un mensaje y «Reintentar».
 - En un hosting que aplique `web/_headers` (no GitHub Pages), `frame-ancestors 'none'` y la CSP general bloquearían `tv/`: habría que darle sus propias cabeceras.
 

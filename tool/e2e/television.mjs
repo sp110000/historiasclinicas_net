@@ -171,6 +171,20 @@ try {
   await t.c.close();
   console.log('✓ Sin internet lo dice, vuelve sola; minimizada se calla y al abrir vuelve');
 
+  // Pellizcar con el trackpad sobre el video no amplía la
+  // página: Flutter creería que la ventana se encogió y quedaría en blanco.
+  t = await probar(programa, { red: ok });
+  await t.boton.click();
+  await t.marco.getByText('AL AIRE').waitFor({ timeout: 20000 });
+  const caja = await t.p.locator('iframe').boundingBox();
+  const cdp = await t.c.newCDPSession(t.p);
+  await cdp.send('Input.synthesizePinchGesture', { x: caja.x + caja.width / 2, y: caja.y + caja.height / 2, scaleFactor: 2, gestureSourceType: 'mouse' });
+  await p500(t.p);
+  assert.deepEqual(await t.p.evaluate(() => [visualViewport.scale, visualViewport.width]), [1, 1280]);
+  assert.deepEqual(await t.p.locator('iframe').boundingBox(), caja, 'el video sigue en su sitio');
+  await t.c.close();
+  console.log('✓ Pellizcar con el trackpad sobre el video no deja la pantalla en blanco');
+
   // Un canal caído y otro sin CORS avisan; desde la cuadrícula se elige otro.
   const senal = (id) => ({ id, nombre: id, senal: `https://${id}.ejemplo.org/a.m3u8` });
   const red = (r) => (r.request().url().includes('videos') ? ok(r) : r.request().url().includes('france24') ? r.fulfill({ body: '#EXTM3U' }) : r.fulfill({ status: 404 }));

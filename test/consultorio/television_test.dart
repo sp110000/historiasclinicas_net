@@ -68,6 +68,13 @@ void main() {
     });
   }
 
+  test('el trackpad no amplía la página desde el marco', () {
+    final tv = File('web/tv/tv.js').readAsStringSync();
+    expect(tv, contains("['wheel', 'gesturestart', 'gesturechange']"));
+    // Con `passive` el navegador ignora preventDefault y vuelve el fallo.
+    expect(tv, contains('passive: false'));
+  });
+
   test('aislada: la app no afloja su CSP ni la guarda sin conexión', () {
     final marco = File(
       'lib/features/consultorio/television/marco_tv_web.dart',
