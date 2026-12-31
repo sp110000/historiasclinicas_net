@@ -156,7 +156,7 @@ const destinosConsultorio = [
   ),
   DestinoConsultorio(
     ruta: 'sello/',
-    etiqueta: 'SELLO',
+    etiqueta: 'Sello Digital',
     icono: Icons.verified_outlined,
     iconoActivo: Icons.verified,
     externo: true,
