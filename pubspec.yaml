@@ -42,10 +42,10 @@ flutter:
     - assets/ihce/fhir.schema.json
     - assets/marca/logo.png
     - assets/vierordt/logo.png
-    - assets/vierordt/vista_1.jpg
-    - assets/vierordt/vista_2.jpg
-    - assets/vierordt/vista_3.jpg
-    - assets/vierordt/vista_4.jpg
+    - assets/vierordt/lili_inicio.jpg
+    - assets/vierordt/lili_documentos.jpg
+    - assets/vierordt/lili_telefono.jpg
+    - assets/vierordt/lili_ajustes.jpg
     - assets/videoscope/logo.png
     - assets/videoscope/films.png
 
