@@ -27,7 +27,7 @@ String urlTelemedicina([
 
 const aplicaciones = <String, ({String nombre, String resumen, String grupo})>{
   'vierordt/': (
-    nombre: 'Intelligence',
+    nombre: 'Lili',
     resumen: 'Asistente local para consultar documentos y programar.',
     grupo: 'Inteligencia artificial',
   ),
@@ -73,7 +73,7 @@ String direccionAplicacion(String ruta) => switch (ruta) {
   'academia/' => _urlAcademia,
   'sello/' => 'https://sello.historiasclinicas.net/',
   'calculadoras/' => ruta,
-  'vierordt/' => 'https://intelligence.historiasclinicas.net/',
+  'vierordt/' => 'https://lili.historiasclinicas.net/',
   'videoscope/' => _urlVideoScope,
   'videoscopestudio/' => _urlVideoScopeStudio,
   'videoscopefilms/' => _urlVideoScopeFilms,

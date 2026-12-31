@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:historiasclinicas_net/features/consultorio/descargas/catalogo.dart';
 import 'package:historiasclinicas_net/features/consultorio/descargas/descargas_page.dart';
 
 Future<void> _montar(
@@ -51,7 +52,7 @@ void main() {
     expect(find.textContaining('· 33 MB'), findsOneWidget);
     expect(find.text('Botón para detener la voz'), findsOneWidget);
     expect(find.text('Descargar'), findsNWidgets(3));
-    expect(find.text('Abrir Intelligence'), findsOneWidget);
+    expect(find.text('Abrir Lili'), findsOneWidget);
     expect(find.textContaining('Descomprime el ZIP'), findsOneWidget);
   });
 
@@ -61,5 +62,13 @@ void main() {
     expect(find.text('Novedades'), findsNothing);
     expect(find.textContaining('MB'), findsNothing);
     expect(t.takeException(), isNull);
+  });
+
+  test('Lili: nombre y dirección en el menú y la tienda', () {
+    expect(aplicaciones['vierordt/']!.nombre, 'Lili');
+    expect(
+      direccionAplicacion('vierordt/'),
+      'https://lili.historiasclinicas.net/',
+    );
   });
 }

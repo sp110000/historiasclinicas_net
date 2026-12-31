@@ -59,7 +59,7 @@ class _LogoVierordtState extends State<LogoVierordt>
   Widget build(BuildContext context) {
     final lado = widget.size ?? IconTheme.of(context).size ?? 24;
     return Semantics(
-      label: 'Intelligence',
+      label: 'Lili',
       image: true,
       child: RepaintBoundary(
         child: CustomPaint(size: Size.square(lado), painter: _Rostro(_c)),
@@ -81,7 +81,7 @@ class _Rostro extends CustomPainter {
     final piensa = gesto(5, 8);
     final habla = gesto(8, 11);
     final sonrisa = gesto(11, 12.75);
-    final tinta = Paint()..color = const Color(0xFFFF6A13);
+    final tinta = Paint()..color = Colors.white;
     void barra(double x, double y, double w, double h, double r, Paint p) {
       canvas.drawRRect(
         RRect.fromRectAndRadius(

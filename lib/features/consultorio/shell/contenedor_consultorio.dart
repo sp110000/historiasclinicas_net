@@ -165,7 +165,7 @@ const destinosConsultorio = [
   ),
   DestinoConsultorio(
     ruta: 'vierordt/',
-    etiqueta: 'Intelligence',
+    etiqueta: 'Lili',
     icono: Icons.auto_awesome_outlined,
     iconoActivo: Icons.auto_awesome,
     requiereDesbloqueo: false,

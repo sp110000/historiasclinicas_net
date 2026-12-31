@@ -137,7 +137,7 @@ const _apple = _Plataforma(
   icono: Icons.laptop_mac_outlined,
   detalle: 'Próximamente',
   instrucciones:
-      'Todavía no hay instalador: mientras tanto, usa Intelligence en Safari o '
+      'Todavía no hay instalador: mientras tanto, usa Lili en Safari o '
       'Chrome.',
 );
 
@@ -244,7 +244,7 @@ class _DescargasPageState extends State<DescargasPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Intelligence',
+          'Lili',
           style: TextStyle(
             fontSize: movil ? 34 : 44,
             fontWeight: FontWeight.w700,
@@ -393,7 +393,7 @@ class _DescargasPageState extends State<DescargasPage> {
         const _Titulo('Acerca de'),
         const SizedBox(height: 12),
         const Text(
-          'Intelligence es una inteligencia artificial que funciona en tu equipo, '
+          'Lili es una inteligencia artificial que funciona en tu equipo, '
           'sin conexión: ni tus preguntas ni tus documentos salen de él. Es '
           'una aplicación aparte y no recibe nada del consultorio.',
           style: TextStyle(
@@ -607,14 +607,14 @@ class _Dato extends StatelessWidget {
   }
 }
 
-/// Capturas reales de Intelligence (web, v1.3.9).
+/// Capturas reales de Lili (web, v1.3.9).
 class _VistaPrevia extends StatelessWidget {
   const _VistaPrevia();
 
   static const _imagenes = [
     ('assets/vierordt/vista_1.jpg', 1280 / 800, 'Chat en escritorio'),
     ('assets/vierordt/vista_2.jpg', 1280 / 800, 'Fuentes: tus documentos'),
-    ('assets/vierordt/vista_3.jpg', 390 / 800, 'Intelligence en el teléfono'),
+    ('assets/vierordt/vista_3.jpg', 390 / 800, 'Lili en el teléfono'),
     ('assets/vierordt/vista_4.jpg', 1280 / 800, 'Ajustes'),
   ];
 
@@ -684,7 +684,7 @@ class _FilaPlataforma extends StatelessWidget {
     final boton = FilledButton(
       style: estilo,
       onPressed: alPulsar,
-      child: Text(instalador ? 'Descargar' : 'Abrir Intelligence'),
+      child: Text(instalador ? 'Descargar' : 'Abrir Lili'),
     );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 18),
