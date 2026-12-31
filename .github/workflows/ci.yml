@@ -180,6 +180,43 @@ jobs:
           sleep 1
           BASE_URL=http://localhost:8768/ OUT_DIR=build/e2e-consultorio/respaldo-carpeta node tool/e2e/respaldo_carpeta.mjs
 
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-consultorio
+          path: build/e2e-consultorio
+          retention-days: 7
+
+  # Aparte: con el recorrido del consultorio pasaba de los 30 minutos.
+  e2e-historia:
+    name: Historia y app instalada sobre lo publicado
+    needs: consultorio
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: sitio-consultorio
+          path: build/web-consultorio
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Playwright, poppler y pikepdf
+        working-directory: tool/e2e
+        run: |
+          npm install
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y poppler-utils
+          pip install pikepdf
+
       # Las de siempre, sobre lo publicado: la historia y la receta sin
       # consultorio creado, y la app instalada (actualizar sin perder lo
       # escrito).
@@ -195,11 +232,11 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: e2e-consultorio
+          name: e2e-historia
           path: build/e2e-consultorio
           retention-days: 7
 
-  # Aparte: el trabajo anterior ya usa casi todo su tiempo.
+  # Aparte, por la misma razón.
   e2e-plantillas:
     name: Plantillas en Chromium
     needs: consultorio

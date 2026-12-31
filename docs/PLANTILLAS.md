@@ -3,7 +3,7 @@
 ## Mandato y estado al 30 de diciembre de 2026
 Santiago Polo dirige la revisión médica. Objetivo de la semana del 29 de diciembre al 4 de enero, hora de Colombia: publicar y verificar una biblioteca útil en consulta rural, incluida en el token existente. Medir el valor por tiempo ahorrado y calidad de la nota. Las fechas son metas, nunca evidencia de aprobación.
 
-Publicado con los PR #38, #39 y #40 (salvo urgencias, hospitalización y pediatría, que van en el siguiente), **sin aprobación médica**:
+Publicado con los PR #38 a #41 y comprobado en el sitio, **sin aprobación médica**. Desde el 30 de diciembre la biblioteca está en revisión de Santiago: no añadir formatos ni cambiar contenido clínico hasta que lo pida.
 - Los cuatro formatos de recién nacido que aportó Santiago, que son **el modelo de todas las demás plantillas**, y los 192 temas anteriores rehechos con esa forma: con los formatos posteriores, 217 temas en 24 áreas. Todos siguen siendo borradores hasta su revisión.
 - Cinco formatos de cuidado intensivo con la misma estructura. Estos y los neonatales se marcan «Nivel 4»: Santiago confirmó que los suyos se usan en un hospital de ese nivel, así que piden recursos que la consulta rural puede no tener.
 - Ocho formatos de maternidad y quirófano, también «Nivel 4». Los temas cortos de Obstetricia y Cirugía se conservan para los demás niveles.
