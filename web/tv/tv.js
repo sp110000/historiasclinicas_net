@@ -116,6 +116,13 @@
   $('reintentar').onclick = () => abrir();
   $('sonido').onclick = () => { video.muted = false; $('sonido').hidden = true; };
   video.addEventListener('volumechange', () => { if (!video.muted) $('sonido').hidden = true; });
+  // Pellizcar con el trackpad sobre el marco ampliaba la página entera: Flutter
+  // creía que la ventana se había encogido y la pantalla quedaba en blanco. El
+  // resto de la app ya ignora ese gesto. Ctrl/Cmd y + siguen funcionando.
+  const sinAmpliar = (e) => { if (e.type !== 'wheel' || e.ctrlKey) e.preventDefault(); };
+  for (const t of ['wheel', 'gesturestart', 'gesturechange']) {
+    document.addEventListener(t, sinAmpliar, { passive: false, capture: true });
+  }
   addEventListener('offline', () => { soltar(); intento++; mostrar('aviso', SIN_INTERNET, true); });
   addEventListener('online', () => abrir());
   abrir();
