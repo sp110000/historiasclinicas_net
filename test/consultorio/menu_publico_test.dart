@@ -119,7 +119,7 @@ void main() {
         for (final d in destinosConsultorio)
           if (d.publico) d.etiqueta,
       ],
-      ['Telemedicina', 'Academia', 'Calculadoras', 'Sello', 'Tienda'],
+      ['Telemedicina', 'Academia', 'Calculadoras', 'Sello Digital', 'Tienda'],
     );
   });
 
@@ -138,7 +138,7 @@ void main() {
         expect(abiertas, [urlTelemedicina(), _academia]);
         await _elegir(t, 'Calculadoras', tamano);
         expect(abiertas, [urlTelemedicina(), _academia, 'calculadoras/']);
-        await _elegir(t, 'Sello', tamano);
+        await _elegir(t, 'Sello Digital', tamano);
         expect(abiertas.last, 'https://sello.historiasclinicas.net/');
         expect(find.textContaining('Ingresa con tu token'), findsNothing);
       });
