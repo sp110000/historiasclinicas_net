@@ -149,7 +149,7 @@ void main() {
           await t.tap(find.byTooltip('Menú del consultorio'));
           await t.pumpAndSettle();
         }
-        expect(find.text('Desarrollado por sp110000'), findsOneWidget);
+        expect(find.text('sp110000'), findsOneWidget);
         expect(find.byType(TazaCafe), findsOneWidget);
         double y(String s) => t.getTopLeft(find.text(s)).dy;
         // «Herramientas», una sola vez y antes de Telemedicina.
@@ -212,6 +212,12 @@ void main() {
         await t.pumpAndSettle();
       }
       expect(abiertas, isEmpty);
+    });
+
+    testWidgets('$donde, el crédito abre el GitHub del autor', (t) async {
+      final abiertas = await _montar(t, conToken: false, tamano: tamano);
+      await _elegir(t, 'sp110000', tamano);
+      expect(abiertas, ['https://github.com/sp110000']);
     });
 
     testWidgets('$donde, tienda sin token protege las apps', (t) async {
