@@ -1,9 +1,12 @@
 // Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
 // Software propietario: ver el fichero LICENSE en la raíz del repositorio.
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import '../../../app/tema.dart';
 import '../../../core/vierordt/logo_vierordt.dart';
+import '../../../core/widgets/icono_animado.dart';
 import '../../../core/widgets/logos_menu.dart';
 
 const _urlVideoScope = 'https://videoscope.historiasclinicas.net/';
@@ -81,70 +84,47 @@ String direccionAplicacion(String ruta) => switch (ruta) {
   _ => throw ArgumentError.value(ruta),
 };
 
-/// Cámara de video con una cruz médica, de línea: el ícono de Telemedicina.
-class _PintorTelemedicina extends CustomPainter {
-  const _PintorTelemedicina(this.color);
+/// Las miniaturas de las apps flotan un poco: no tienen piezas que mover.
+Widget _flotar(int turno, bool encima, Widget logo) => Gesto(
+  turno: turno,
+  encima: encima,
+  construir: (p) {
+    final sube = math.sin(math.pi * p);
+    return Transform.translate(
+      offset: Offset(0, -2 * sube),
+      child: Transform.rotate(
+        angle: .16 * math.sin(4 * math.pi * p) * (1 - p),
+        child: Transform.scale(scale: 1 + .08 * sube, child: logo),
+      ),
+    );
+  },
+);
 
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / 24, size.height / 24);
-    final trazo = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    canvas
-      ..drawRRect(
-        RRect.fromLTRBR(1.5, 5, 16, 19, const Radius.circular(3)),
-        trazo,
-      )
-      ..drawPath(
-        Path()
-          // Lente
-          ..moveTo(16, 10.5)
-          ..lineTo(22.5, 7)
-          ..lineTo(22.5, 17)
-          ..lineTo(16, 13.5)
-          // Cruz
-          ..moveTo(8.75, 9)
-          ..lineTo(8.75, 15)
-          ..moveTo(5.75, 12)
-          ..lineTo(11.75, 12),
-        trazo,
-      );
-  }
-
-  @override
-  bool shouldRepaint(_PintorTelemedicina old) => old.color != color;
+Widget logoAplicacion(String ruta, {double size = 24, bool encima = false}) {
+  Widget icono(DibujoIcono d) => IconoAnimado(
+    d,
+    key: ValueKey('icono-${d.name}'),
+    size: size,
+    color: ColoresMarca.marca,
+    encima: encima,
+  );
+  return switch (ruta) {
+    'telemedicina/' => icono(DibujoIcono.telemedicina),
+    'academia/' => icono(DibujoIcono.academia),
+    'calculadoras/' => icono(DibujoIcono.calculadoras),
+    'sello/' => icono(DibujoIcono.sello),
+    'videoscope/' => _flotar(1, encima, LogoMenu.videoScope.icono(size)),
+    'videoscopestudio/' => _flotar(3, encima, LogoMenu.studio.icono(size)),
+    'videoscopefilms/' => _flotar(
+      5,
+      encima,
+      ClipOval(child: LogoMenu.films.icono(size)),
+    ),
+    'aerospace/' => _flotar(
+      7,
+      encima,
+      ClipOval(child: LogoMenu.aerospace.icono(size)),
+    ),
+    _ => LogoVierordt(size: size),
+  };
 }
-
-Widget logoAplicacion(String ruta, {double size = 24}) => switch (ruta) {
-  'telemedicina/' => CustomPaint(
-    key: const ValueKey('icono-telemedicina'),
-    size: Size.square(size),
-    painter: const _PintorTelemedicina(ColoresMarca.marca),
-  ),
-  'aerospace/' => ClipOval(child: LogoMenu.aerospace.icono(size)),
-  'videoscope/' => LogoMenu.videoScope.icono(size),
-  'videoscopestudio/' => LogoMenu.studio.icono(size),
-  'sello/' => Icon(
-    Icons.verified_outlined,
-    size: size,
-    color: ColoresMarca.marca,
-  ),
-  'calculadoras/' => Icon(
-    Icons.calculate_outlined,
-    size: size,
-    color: ColoresMarca.marca,
-  ),
-  'academia/' => Icon(
-    Icons.school_outlined,
-    size: size,
-    color: ColoresMarca.marca,
-  ),
-  'videoscopefilms/' => ClipOval(child: LogoMenu.films.icono(size)),
-  _ => LogoVierordt(size: size),
-};

@@ -15,6 +15,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/tema.dart';
 import '../descargas/catalogo.dart';
 import '../descargas/tienda_page.dart';
+import '../../../core/widgets/icono_animado.dart';
 import '../../../core/widgets/marca.dart';
 import '../acceso/acceso_provider.dart';
 import '../acceso/pantalla_acceso.dart';
@@ -774,7 +775,7 @@ class _Tecla extends StatelessWidget {
   );
 }
 
-class _ItemMenu extends StatelessWidget {
+class _ItemMenu extends StatefulWidget {
   const _ItemMenu({
     required this.destino,
     required this.activo,
@@ -789,7 +790,15 @@ class _ItemMenu extends StatelessWidget {
   final VoidCallback alPulsar;
 
   @override
+  State<_ItemMenu> createState() => _ItemMenuState();
+}
+
+class _ItemMenuState extends State<_ItemMenu> {
+  bool _encima = false;
+
+  @override
   Widget build(BuildContext context) {
+    final _ItemMenu(:destino, :activo, :bloqueado, :alPulsar) = widget;
     final color = activo ? ColoresMarca.tinteTexto : ColoresMarca.tintaSuave;
     // Contenedor propio: la barrera modal de cada pantalla (BlockSemantics)
     // ocultaría el menú a los lectores de pantalla.
@@ -810,6 +819,7 @@ class _ItemMenu extends StatelessWidget {
         child: InkWell(
           borderRadius: RadiosMarca.control,
           onTap: alPulsar,
+          onHover: (si) => setState(() => _encima = si),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             child: Row(
@@ -819,7 +829,7 @@ class _ItemMenu extends StatelessWidget {
                     bloqueado,
                     Row(
                       children: [
-                        _iconoDestino(destino, activo: activo),
+                        _iconoDestino(destino, activo: activo, encima: _encima),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
@@ -1016,61 +1026,35 @@ Widget _difuminar(bool si, Widget hijo) => si
 Widget _iconoDestino(
   DestinoConsultorio d, {
   bool activo = false,
+  bool encima = false,
   double size = 20,
 }) {
-  if (d.externo) return logoAplicacion(d.ruta, size: size);
+  if (d.externo) return logoAplicacion(d.ruta, size: size, encima: encima);
   final color = activo ? ColoresMarca.marca : ColoresMarca.textoSuave;
-  if (d.ruta == '/procedimientos') {
-    return CustomPaint(
-      size: Size.square(size),
-      painter: _PintorEstetoscopio(color),
-    );
+  final dibujo = switch (d.ruta) {
+    '/inicio' => DibujoIcono.inicio,
+    '/agenda' => DibujoIcono.agenda,
+    '/pacientes' => DibujoIcono.pacientes,
+    '/' => DibujoIcono.historia,
+    '/imagenes' => DibujoIcono.imagenes,
+    '/procedimientos' => DibujoIcono.procedimientos,
+    '/caja' => DibujoIcono.caja,
+    '/inventario' => DibujoIcono.inventario,
+    '/tienda' => DibujoIcono.tienda,
+    '/plantillas' => DibujoIcono.plantillas,
+    '/ajustes' => DibujoIcono.ajustes,
+    _ => null,
+  };
+  if (dibujo == null) {
+    return Icon(activo ? d.iconoActivo : d.icono, size: size, color: color);
   }
-  return Icon(activo ? d.iconoActivo : d.icono, size: size, color: color);
-}
-
-/// Estetoscopio de línea: Material no trae uno.
-class _PintorEstetoscopio extends CustomPainter {
-  const _PintorEstetoscopio(this.color);
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / 24, size.height / 24);
-    final trazo = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
-      ..strokeCap = StrokeCap.round;
-    canvas
-      ..drawPath(
-        Path()
-          ..moveTo(5.5, 3)
-          ..lineTo(3.5, 3)
-          ..lineTo(3.5, 8)
-          ..arcToPoint(
-            const Offset(13.5, 8),
-            radius: const Radius.circular(5),
-            clockwise: false,
-          )
-          ..lineTo(13.5, 3)
-          ..lineTo(11.5, 3)
-          ..moveTo(8.5, 13)
-          ..lineTo(8.5, 16)
-          ..arcToPoint(
-            const Offset(19.5, 16),
-            radius: const Radius.circular(5.5),
-            clockwise: false,
-          )
-          ..lineTo(19.5, 13.5),
-        trazo,
-      )
-      ..drawCircle(const Offset(19.5, 11), 2.3, trazo);
-  }
-
-  @override
-  bool shouldRepaint(_PintorEstetoscopio old) => old.color != color;
+  return IconoAnimado(
+    dibujo,
+    size: size,
+    color: color,
+    activo: activo,
+    encima: encima,
+  );
 }
 
 /// «Último respaldo hace N días» cuando se pasa del plazo configurado.
