@@ -607,15 +607,15 @@ class _Dato extends StatelessWidget {
   }
 }
 
-/// Capturas reales de Lili (web, v1.3.9).
+/// Capturas reales de Lili (web, v1.26.0).
 class _VistaPrevia extends StatelessWidget {
   const _VistaPrevia();
 
   static const _imagenes = [
-    ('assets/vierordt/vista_1.jpg', 1280 / 800, 'Chat en escritorio'),
-    ('assets/vierordt/vista_2.jpg', 1280 / 800, 'Fuentes: tus documentos'),
-    ('assets/vierordt/vista_3.jpg', 390 / 800, 'Lili en el teléfono'),
-    ('assets/vierordt/vista_4.jpg', 1280 / 800, 'Ajustes'),
+    ('assets/vierordt/lili_inicio.jpg', 1280 / 800, 'Lili en escritorio'),
+    ('assets/vierordt/lili_documentos.jpg', 1280 / 800, 'Documentos'),
+    ('assets/vierordt/lili_telefono.jpg', 390 / 800, 'Lili en el teléfono'),
+    ('assets/vierordt/lili_ajustes.jpg', 1280 / 800, 'Ajustes'),
   ];
 
   @override
