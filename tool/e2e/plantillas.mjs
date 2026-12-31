@@ -173,6 +173,24 @@ async function recorrer(ancho) {
     await boton(p, /Cerrar y descartar/).click();
     await biblioteca(p).waitFor();
 
+    // Importar un archivo de otro equipo y exportarlo de nuevo.
+    const compartido = {
+      tipo: 'historiasclinicas.net/plantillas',
+      version: 1,
+      plantillas: [{ nombre: 'Ensayo ficticio', lineas: ['# MOTIVO', '*', 'Peso [kg]; Talla [cm]'] }],
+    };
+    await p.mouse.move(ancho / 2, 500);
+    await p.mouse.wheel(0, -5000);
+    const [selector] = await Promise.all([p.waitForEvent('filechooser'), boton(p, /^Importar$/).click()]);
+    await selector.setFiles({ name: 'colega.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(compartido)) });
+    await p.getByText(/Ensayo ficticio/).first().waitFor({ state: 'attached' });
+    await foto(p, `importar_${ancho}`);
+    await p.getByRole('button', { name: /^Importar$/ }).last().click();
+    await boton(p, /^Exportar mis plantillas$/).click();
+    const [descarga] = await Promise.all([p.waitForEvent('download'), boton(p, /^Descargar$/).click()]);
+    assert.deepEqual(JSON.parse(fs.readFileSync(await descarga.path(), 'utf8')), compartido);
+    await foto(p, `mis_plantillas_${ancho}`);
+
     // El enlace corto, también sin conexión.
     await p.waitForFunction(async () => !!(await navigator.serviceWorker.ready).active && !!navigator.serviceWorker.controller, null, { timeout: 60000 });
     for (const [sinRed, enlace] of [[false, 'plantillas/'], [true, 'plantillas/'], [true, 'plantillas']]) {

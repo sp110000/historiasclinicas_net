@@ -1,16 +1,30 @@
 // Copyright (c) 2026 Santiago Polo Ballesteros. Todos los derechos reservados.
 // Software propietario: ver el fichero LICENSE en la raíz del repositorio.
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/archivos/archivo.dart';
+import '../../../core/archivos/archivos.dart' as archivos;
 import '../../../core/consultorio/notas/catalogo.dart';
 import '../../../core/consultorio/notas/formatos.dart';
+import '../../../core/consultorio/notas/intercambio.dart';
 import 'editor_nota.dart';
 
 class PlantillasPage extends StatefulWidget {
-  const PlantillasPage({super.key});
+  const PlantillasPage({
+    super.key,
+    this.descargar = archivos.descargar,
+    this.elegir = archivos.elegirJson,
+  });
+
+  /// Se cambian en las pruebas.
+  final void Function(String nombre, Uint8List bytes, {required String tipo})
+  descargar;
+  final Future<ArchivoAbierto?> Function() elegir;
+
   @override
   State<PlantillasPage> createState() => _Biblioteca();
 }
@@ -153,6 +167,101 @@ class _Biblioteca extends State<PlantillasPage> {
     }
   }
 
+  void avisar(String texto) => ScaffoldMessenger.of(
+    context,
+  ).showSnackBar(SnackBar(content: Text(texto)));
+
+  Future<bool> confirmar(String titulo, Widget contenido, String si) async =>
+      await showDialog<bool>(
+        context: context,
+        routeSettings: ajustesVentana,
+        builder: (ctx) => AlertDialog(
+          title: Text(titulo),
+          content: SizedBox(
+            width: 480,
+            child: SingleChildScrollView(child: contenido),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancelar'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(si),
+            ),
+          ],
+        ),
+      ) ??
+      false;
+
+  Future<void> exportar(List<Ficha> cuales) async {
+    final n = cuales.length;
+    final ok = await confirmar(
+      n == 1 ? 'Exportar «${cuales.single.nombre}»' : 'Exportar $n plantillas',
+      const Text(
+        'El archivo lleva solo el nombre y los campos, sin cifrar. Antes de compartirlo, comprueba que no escribiste datos de pacientes en ellos.',
+      ),
+      'Descargar',
+    );
+    if (!ok || !mounted) return;
+    try {
+      widget.descargar(
+        n == 1 ? 'plantilla.json' : 'mis-plantillas.json',
+        exportarPlantillas(cuales),
+        tipo: 'application/json',
+      );
+    } catch (_) {
+      avisar('No se pudo descargar el archivo.');
+    }
+  }
+
+  Future<void> importar() async {
+    final Importacion r;
+    try {
+      final archivo = await widget.elegir();
+      if (archivo == null) return;
+      r = leerPlantillas(archivo.bytes, propias);
+    } on ArchivoNoValido catch (e) {
+      if (mounted) avisar(e.mensaje);
+      return;
+    } catch (_) {
+      if (mounted) avisar('No se pudo leer el archivo.');
+      return;
+    }
+    if (!mounted) return;
+    final notas = [
+      if (r.repetidas > 0) 'Ya las tienes, iguales: ${r.repetidas}.',
+      if (r.descartadas > 0)
+        'No se pueden usar por estar incompletas o ser demasiado largas: ${r.descartadas}.',
+    ];
+    if (r.nuevas.isEmpty) {
+      avisar(['No hay plantillas nuevas en el archivo.', ...notas].join(' '));
+      return;
+    }
+    final n = r.nuevas.length;
+    final ok = await confirmar(
+      n == 1 ? 'Importar 1 plantilla' : 'Importar $n plantillas',
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Se añaden a «Mis plantillas» sin reemplazar ninguna. Revisa su contenido antes de usarlas: no tienen validación médica.',
+          ),
+          const SizedBox(height: 12),
+          for (final f in r.nuevas) Text('• ${f.nombre}'),
+          for (final t in notas)
+            Padding(padding: const EdgeInsets.only(top: 12), child: Text(t)),
+        ],
+      ),
+      'Importar',
+    );
+    if (!ok || !mounted) return;
+    if (await guardar([...r.nuevas, ...propias]) && mounted) {
+      avisar(n == 1 ? 'Plantilla importada.' : '$n plantillas importadas.');
+    }
+  }
+
   Future<void> eliminar(Ficha f) async {
     final ok = await showDialog<bool>(
       context: context,
@@ -244,10 +353,27 @@ class _Biblioteca extends State<PlantillasPage> {
                   'Borradores sin validación médica. Revisa y adapta cada nota antes de usarla.',
                 ),
                 const SizedBox(height: 16),
-                OutlinedButton.icon(
-                  onPressed: prefs == null ? null : () => personalizar(),
-                  icon: const Icon(Icons.add),
-                  label: const Text('Crear plantilla personal'),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: prefs == null ? null : () => personalizar(),
+                      icon: const Icon(Icons.add),
+                      label: const Text('Crear plantilla personal'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: prefs == null ? null : importar,
+                      icon: const Icon(Icons.file_open_outlined),
+                      label: const Text('Importar'),
+                    ),
+                    if (propias.isNotEmpty)
+                      OutlinedButton.icon(
+                        onPressed: () => exportar(propias),
+                        icon: const Icon(Icons.download),
+                        label: const Text('Exportar mis plantillas'),
+                      ),
+                  ],
                 ),
                 const SizedBox(height: 12),
                 TextField(
@@ -288,6 +414,8 @@ class _Biblioteca extends State<PlantillasPage> {
                       onSelected: (v) {
                         if (v == 'borrar') {
                           eliminar(f);
+                        } else if (v == 'exportar') {
+                          exportar([f]);
                         } else {
                           personalizar(f);
                         }
@@ -301,11 +429,16 @@ class _Biblioteca extends State<PlantillasPage> {
                                 : 'Adaptar ${formatosDe(f).first.toLowerCase()}',
                           ),
                         ),
-                        if (f.area == personales)
-                          const PopupMenuItem(
+                        if (f.area == personales) ...const [
+                          PopupMenuItem(
+                            value: 'exportar',
+                            child: Text('Exportar'),
+                          ),
+                          PopupMenuItem(
                             value: 'borrar',
                             child: Text('Eliminar'),
                           ),
+                        ],
                       ],
                     ),
                     title: Text(f.nombre),

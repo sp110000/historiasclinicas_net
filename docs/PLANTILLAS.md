@@ -11,6 +11,7 @@ Publicado con los PR #38 a #41 y comprobado en el sitio, **sin aprobación médi
 - Cada tema ofrece solo los formatos con sentido: procedimientos, documentación clínica, epicrisis, SOAP, entrega, interconsulta, remisión, revaloración y alta tienen uno propio; el resto, Valoración, Evolución y Remisión.
 - Cálculos de fechas (`calculos.dart`): edad, edad al ingreso, edad gestacional corregida, edad gestacional y FPP por FUM. Se ofrecen bajo la casilla y solo se escriben si el médico los acepta; si lo escrito no coincide, se avisa. «Lo vacío, no evaluado» completa el examen y la revisión por sistemas.
 - «Seguir con otro formato» (`traspaso.dart`): del ingreso a la evolución y al egreso pasan solo la identificación y los datos estables, en memoria. Signos, examen, diagnósticos, soportes y plan nunca se arrastran.
+- «Mis plantillas» se exportan e importan en un archivo JSON (`intercambio.dart`): solo nombre y líneas, sin favoritos ni notas. Importar no reemplaza: si el nombre existe con otro contenido, la nueva recibe un número. Un cambio de formato sube `version`.
 - Prototipo de control prenatal redactado: calcula edad gestacional y FPP con `core/clinica/gestacion.dart`, no redacta si hay datos imposibles o contradictorios y no califica nada.
 - «Atrás» y recargar preguntan antes de perder una nota, los favoritos siguen a la plantilla personal renombrada y `/plantillas` abre sin conexión (antes fallaba).
 
@@ -40,6 +41,6 @@ Publicado con los PR #38 a #41 y comprobado en el sitio, **sin aprobación médi
 1.4 · Escalar por lotes revisados a 500, 1000 y 1900 temas distintos. Los datos ya están separados del editor. Introducir identificadores estables y migrar preferencias con pruebas.
 1.5 · Campos condicionales y narración editable local, con trazabilidad de cada dato.
 1.6 · Reutilizar calculadoras existentes tras comprobar licencia, poblaciones, unidades, referencias y valores límite. Ninguna decisión automática.
-1.7 · Editor visual, bloques reutilizables, versiones, importación y exportación de esquemas sin datos clínicos.
+1.7 · Editor visual, bloques reutilizables y versiones. Hecha la importación y exportación de esquemas.
 2.0 · Intelligence local opcional para sugerir borradores y detectar contradicciones. Mantener uso sin modelo. Historia recibe solo contenido confirmado. SELLO firma después de revisión humana. Academia aporta formación. Telemedicina permanece aislada.
 Horizonte posterior · Dictado con consentimiento y revisión de privacidad previa, línea temporal, atlas anatómico, respaldos cifrados y contribuciones de especialistas moderadas. El micrófono permanece deshabilitado. Estas ideas no autorizan cambios de permisos ni transmisión de datos.
