@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:historiasclinicas_net/core/archivos/archivo.dart';
 import 'package:historiasclinicas_net/core/consultorio/notas/catalogo.dart';
 import 'package:historiasclinicas_net/features/consultorio/rutas_consultorio.dart';
 import 'package:historiasclinicas_net/features/consultorio/plantillas/editor_nota.dart';
@@ -287,5 +290,60 @@ void main() {
     expect(texto('Temperatura'), '');
     expect(find.textContaining('Dato ficticio'), findsNothing);
     expect((await SharedPreferences.getInstance()).getKeys(), isEmpty);
+  });
+
+  testWidgets('Exportar y volver a importar; cancelar no cambia nada', (
+    t,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      clavePropias: ['["Ensayo","Campo uno","Campo dos"]'],
+    });
+    Uint8List? archivo;
+    await t.pumpWidget(
+      MaterialApp(
+        home: PlantillasPage(
+          descargar: (nombre, bytes, {required tipo}) {
+            expect(nombre, 'plantilla.json');
+            archivo = bytes;
+          },
+          elegir: () async => archivo == null
+              ? null
+              : ArchivoAbierto(nombre: 'plantilla.json', bytes: archivo!),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    final p = await SharedPreferences.getInstance();
+    Future<void> boton(String x) => tocar(t, find.text(x));
+    await boton('Exportar mis plantillas');
+    await boton('Cancelar');
+    expect(archivo, isNull);
+    await boton('Exportar mis plantillas');
+    await boton('Descargar');
+    expect(utf8.decode(archivo!), contains('Campo dos'));
+
+    // Lo que ya está no se duplica.
+    await boton('Importar');
+    expect(find.textContaining('No hay plantillas nuevas'), findsOneWidget);
+    expect(p.getStringList(clavePropias), hasLength(1));
+
+    // Con otro contenido entra al lado, sin tocar la que había.
+    archivo = utf8.encode(utf8.decode(archivo!).replaceAll('dos', 'tres'));
+    await boton('Importar');
+    expect(find.text('• Ensayo (2)'), findsOneWidget);
+    await boton('Cancelar');
+    expect(p.getStringList(clavePropias), hasLength(1));
+    await boton('Importar');
+    await t.tap(find.widgetWithText(FilledButton, 'Importar'));
+    await t.pumpAndSettle();
+    expect(p.getStringList(clavePropias), [
+      '["Ensayo (2)","Campo uno","Campo tres"]',
+      '["Ensayo","Campo uno","Campo dos"]',
+    ]);
+
+    archivo = utf8.encode('{"otra": "cosa"}');
+    await boton('Importar');
+    await t.pumpAndSettle(const Duration(seconds: 5));
+    expect(p.getStringList(clavePropias), hasLength(2));
   });
 }
