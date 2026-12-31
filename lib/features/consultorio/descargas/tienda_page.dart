@@ -97,7 +97,6 @@ class _TiendaState extends ConsumerState<TiendaPage> {
                             label: Text(nombre),
                             selected: filtro == nombre,
                             showCheckmark: false,
-                            selectedColor: ColoresMarca.tinte,
                             onSelected: (_) => setState(() => filtro = nombre),
                           ),
                       ],
