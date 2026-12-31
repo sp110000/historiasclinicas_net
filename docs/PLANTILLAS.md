@@ -42,5 +42,5 @@ Publicado con los PR #38 a #41 y comprobado en el sitio, **sin aprobación médi
 1.5 · Campos condicionales y narración editable local, con trazabilidad de cada dato.
 1.6 · Reutilizar calculadoras existentes tras comprobar licencia, poblaciones, unidades, referencias y valores límite. Ninguna decisión automática.
 1.7 · Editor visual, bloques reutilizables y versiones. Hecha la importación y exportación de esquemas.
-2.0 · Intelligence local opcional para sugerir borradores y detectar contradicciones. Mantener uso sin modelo. Historia recibe solo contenido confirmado. Sello Digital firma después de revisión humana. Academia aporta formación. Telemedicina permanece aislada.
+2.0 · Lili local opcional para sugerir borradores y detectar contradicciones. Mantener uso sin modelo. Historia recibe solo contenido confirmado. Sello Digital firma después de revisión humana. Academia aporta formación. Telemedicina permanece aislada.
 Horizonte posterior · Dictado con consentimiento y revisión de privacidad previa, línea temporal, atlas anatómico, respaldos cifrados y contribuciones de especialistas moderadas. El micrófono permanece deshabilitado. Estas ideas no autorizan cambios de permisos ni transmisión de datos.

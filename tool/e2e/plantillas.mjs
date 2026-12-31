@@ -77,8 +77,8 @@ async function recorrer(ancho) {
     if (ancho < 1100) await boton(p, /Menú del consultorio/).click();
     await boton(p, /^Sello Digital/).waitFor({ state: 'attached' });
     const alto = async (n) => (await boton(p, n).boundingBox()).y;
-    const [calculadoras, sello, intelligence] = [await alto(/^Calculadoras/), await alto(/^Sello Digital/), await alto(/^Intelligence/)];
-    assert.ok(calculadoras < sello && sello < intelligence, 'Sello Digital va debajo de Calculadoras');
+    const [calculadoras, sello, lili] = [await alto(/^Calculadoras/), await alto(/^Sello Digital/), await alto(/^Lili/)];
+    assert.ok(calculadoras < sello && sello < lili, 'Sello Digital va debajo de Calculadoras');
     await foto(p, `menu_${ancho}`);
     const [t] = await Promise.all([contexto.waitForEvent('page'), pulsar(boton(p, /^Sello Digital/))]);
     await t.waitForURL('https://sello.historiasclinicas.net/');

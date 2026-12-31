@@ -105,7 +105,7 @@ void main() {
         'Academia',
         'Calculadoras',
         'Sello Digital',
-        'Intelligence',
+        'Lili',
         'Tienda',
         'Plantillas',
         'Ajustes',

@@ -219,15 +219,12 @@ void main() {
       await _elegir(t, 'Tienda', tamano);
       expect(find.text('Ver descargas'), findsNothing);
       expect(find.text('Ingresar con token'), findsNWidgets(5));
-      await t.tap(find.byTooltip('Guardar Intelligence en favoritas'));
+      await t.tap(find.byTooltip('Guardar Lili en favoritas'));
       await t.pumpAndSettle();
       await t.tap(find.text('Favoritas'));
       await t.pumpAndSettle();
       expect(find.text('VideoScope'), findsNothing);
-      expect(
-        find.byTooltip('Quitar Intelligence de favoritas'),
-        findsOneWidget,
-      );
+      expect(find.byTooltip('Quitar Lili de favoritas'), findsOneWidget);
       await t.tap(find.byKey(const ValueKey('abrir-vierordt/')));
       await t.pumpAndSettle();
       expect(abiertas, isEmpty);

@@ -17,7 +17,7 @@ Consultorio en el navegador: Flutter Web 3.38.10, Riverpod y go_router. Estátic
 
 ## Dónde está cada cosa
 - Menú: `lib/features/consultorio/shell/contenedor_consultorio.dart`. Dos versiones: `MenuEscritorio` (desde 1100 px) y `_MenuLateral`.
-- Un destino externo nuevo necesita su caso en `ir()` y en `_logoExterno`: el caso por defecto de ambos es Anticristo AI. `publico: true` lo abre sin token. El orden lo fija `test/consultorio/bandera_encendida_test.dart`.
+- Un destino externo nuevo necesita su caso en `ir()` y en `_logoExterno`: el caso por defecto de ambos es Lili (`vierordt/`). `publico: true` lo abre sin token. El orden lo fija `test/consultorio/bandera_encendida_test.dart`.
 - Colores y letra: `lib/app/tema.dart` manda (`docs/REDISENO.md` tiene valores viejos).
 - Páginas sueltas: `web/conoce.html`, `web/telemedicina.html`, `web/emitir.html`. El service worker las guarda solas.
 - Televisión de la entrada: `web/tv/` (el canal, en `canal.js`) y `docs/TELEVISION.md`. Se prueba con `tool/e2e/television.mjs`.
