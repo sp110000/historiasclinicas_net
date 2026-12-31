@@ -4,6 +4,26 @@ Cada casilla representa un tema pendiente. Revisar con casos ficticios, sin dato
 
 Prioridad inicial sugerida — control prenatal, sangrado temprano, hipertensión en gestación, ingreso a urgencias, dolor torácico, sospecha de ACV, sepsis, trauma craneoencefálico, fiebre en lactante y remisión.
 
+## Orden de revisión de los formatos de nivel 4
+
+Se abren escribiendo el atajo en el buscador de Plantillas. La casilla de cada uno está en su área, más abajo.
+
+1. **Recién nacido (aportados por Santiago; compararlos con los originales):** Valoración del recién nacido (`/rn`); Historia clínica de ingreso neonatal (`/rningreso`); Evolución diaria neonatal (`/rnevo`); Egreso del recién nacido (`/rnegreso`).
+2. **Urgencias:** Historia clínica de urgencias (`/urg4`); Atención en sala de reanimación (`/reanimacion`); Evolución en observación de urgencias (`/urgevo`).
+3. **Hospitalización y medicina interna:** Historia clínica de ingreso hospitalario (`/hosp`); Evolución diaria hospitalaria (`/hospevo`); Egreso hospitalario (`/hospegreso`).
+4. **Pediatría:** Historia clínica de ingreso pediátrico (`/ped`); Evolución diaria pediátrica (`/pedevo`).
+5. **Obstetricia:** Historia clínica de ingreso obstétrico (`/obs`); Evolución diaria obstétrica (`/obsevo`); Atención del parto o la cesárea (`/parto`); Egreso obstétrico (`/obsegreso`).
+6. **Cirugía y anestesiología:** Valoración preanestésica completa (`/preanestesia`); Nota operatoria (`/qx`); Recuperación posanestésica (`/qxrecuperacion`); Evolución posoperatoria diaria (`/qxevo`).
+7. **Cuidado intensivo:** Ingreso a UCI de adultos (`/uci`); Evolución diaria UCI de adultos (`/ucievo`); Ingreso a UCI pediátrica (`/ucip`); Evolución diaria UCI pediátrica (`/ucipevo`); Egreso o traslado desde UCI (`/uciegreso`).
+
+En cada formato:
+
+- Casillas que sobran, faltan o van en otro orden.
+- Unidades, opciones de respuesta y ayudas.
+- Lectura de la nota copiada, vacía y llena con datos ficticios.
+- Los signos de alarma de los egresos, que llegan al paciente.
+
+Dos preguntas abiertas de los formatos de recién nacido: la concentración de la vitamina K y la exposición a la luz del día (ver Neonatología).
 
 ## Obstetricia
 
